@@ -84,6 +84,9 @@ local function buildMap(maps: Folder, name: string, info: any)
 			MapBuilders.BuildMotel(map, origin)
 		end
 	end
+	if name == "City" then
+		MapBuilders.RetextureCity(map) -- the owner's ground photos on the city base (Maps.City.SkibidiSprings_Map)
+	end
 	if name == "Settlement" and not map:FindFirstChild("Ground") then
 		MapBuilders.BuildSettlementGround(map, origin) -- natural meadow instead of a square plate
 	end

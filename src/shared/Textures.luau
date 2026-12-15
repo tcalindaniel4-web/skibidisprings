@@ -56,4 +56,13 @@ return {
 	tree_bark = id(98490988854115),
 	wood_fence = id(80557297151290),
 	wood_planks = id(98447073514542),
+	-- the owner's ground photos (Texturi/, graded in blender/tex/grounds/), uploaded with the motel grounds import
+	owner_asphalt = id(110748599430785),
+	owner_concrete = id(114622734627903),
+	owner_dirt = id(133167461210302),
+	owner_grass = id(136403319782287),
+	owner_road2 = id(93219151398926),
+	owner_sand = id(94587410667085),
+	owner_tiles = id(79486500014676),
+	owner_wood = id(89924464368148),
 }
