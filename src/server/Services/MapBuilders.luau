@@ -1928,6 +1928,47 @@ local function findStored(name: string): Instance?
 	return nil
 end
 
+-- Skibidi Springs re-texture: the city base imported from blender/oras (Maps.City.SkibidiSprings_Map, pieces named
+-- "<object>__<palette colour>") gets the owner's ground photos. The photos are the place's material variants
+-- (MaterialService overrides SS_Sand, SS_Dirt, ... baked in by tools/build_place.py, see Textures.owner_*), so
+-- each ground piece only switches to the matching material and a near-white colour that lets the photo show.
+-- Props, paint, water, palms and lights keep their flat colours. Returns how many pieces were re-textured.
+local CITY_RETEXTURE: { [string]: { Material: Enum.Material, Color: Color3 } } = {
+	Sand = { Material = Enum.Material.Sand, Color = Color3.fromRGB(255, 248, 235) },
+	Ground = { Material = Enum.Material.Ground, Color = Color3.fromRGB(240, 235, 225) },
+	ParkPath = { Material = Enum.Material.Ground, Color = Color3.fromRGB(255, 245, 225) },
+	Grass = { Material = Enum.Material.Grass, Color = Color3.fromRGB(235, 245, 230) },
+	Asphalt = { Material = Enum.Material.Asphalt, Color = Color3.fromRGB(230, 230, 235) },
+	Parking = { Material = Enum.Material.Asphalt, Color = Color3.fromRGB(215, 215, 222) },
+	Sidewalk = { Material = Enum.Material.Pavement, Color = Color3.fromRGB(245, 245, 245) },
+	Coping = { Material = Enum.Material.Pavement, Color = Color3.fromRGB(245, 245, 245) },
+	PortConcrete = { Material = Enum.Material.Concrete, Color = Color3.fromRGB(235, 235, 235) },
+	QuayStone = { Material = Enum.Material.Concrete, Color = Color3.fromRGB(215, 212, 205) },
+	BridgeConcrete = { Material = Enum.Material.Concrete, Color = Color3.fromRGB(240, 238, 232) },
+	Pillar = { Material = Enum.Material.Concrete, Color = Color3.fromRGB(225, 225, 225) },
+	Wood = { Material = Enum.Material.WoodPlanks, Color = Color3.fromRGB(255, 245, 235) },
+	WoodDark = { Material = Enum.Material.WoodPlanks, Color = Color3.fromRGB(170, 140, 120) },
+}
+
+function MapBuilders.RetextureCity(map: Instance): number
+	local base = map:FindFirstChild("SkibidiSprings_Map")
+	if not base then
+		return 0
+	end
+	local count = 0
+	for _, d in base:GetDescendants() do
+		local colour = d:IsA("BasePart") and string.match(d.Name, "__(%w+)$")
+		local look = colour and CITY_RETEXTURE[colour]
+		if look then
+			d.Material = look.Material
+			d.MaterialVariant = ""
+			d.Color = look.Color
+			count += 1
+		end
+	end
+	return count
+end
+
 -- Places the grounds; false when the template can't be used (then the old parking and road are built instead).
 local function placeMotelGrounds(map: Instance, o: Vector3, template: Instance): boolean
 	if not template:IsA("Model") then

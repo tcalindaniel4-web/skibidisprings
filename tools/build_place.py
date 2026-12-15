@@ -44,14 +44,14 @@ spawn = item("SpawnLocation", "SpawnLocation", extra=(
 import re
 tex = dict(re.findall(r"(\w+)\s*=\s*id\((\d+)\)", (root / "src/shared/Textures.luau").read_text(encoding="utf-8")))
 # name, base material (enum name, value), texture key, studs per tile
-MATS = [("SS_Asphalt", "Asphalt", 1376, "asphalt", 16), ("SS_Sidewalk", "Pavement", 836, "sidewalk", 16),
-        ("SS_Concrete", "Concrete", 816, "cracked_concrete", 14), ("SS_Stucco", "Plaster", 2310, "stucco_beige", 14),
-        ("SS_Brick", "Brick", 848, "brick", 12), ("SS_Grass", "Grass", 1280, "dry_grass", 24),
-        ("SS_Sand", "Sand", 1296, "sand", 24), ("SS_Corrugated", "CorrodedMetal", 1040, "corrugated_metal", 10),
+MATS = [("SS_Asphalt", "Asphalt", 1376, "owner_asphalt", 20), ("SS_Sidewalk", "Pavement", 836, "owner_tiles", 12),
+        ("SS_Concrete", "Concrete", 816, "owner_concrete", 16), ("SS_Stucco", "Plaster", 2310, "stucco_beige", 14),
+        ("SS_Brick", "Brick", 848, "brick", 12), ("SS_Grass", "Grass", 1280, "owner_grass", 24),
+        ("SS_Sand", "Sand", 1296, "owner_sand", 32), ("SS_Corrugated", "CorrodedMetal", 1040, "corrugated_metal", 10),
         ("SS_TreeBark", "Wood", 512, "tree_bark", 6), ("SS_PalmBark", "Sandstone", 912, "palm_bark", 4),
-        ("SS_Planks", "WoodPlanks", 528, "wood_planks", 10), ("SS_DiamondPlate", "DiamondPlate", 1056, "diamond_plate", 6),
+        ("SS_Planks", "WoodPlanks", 528, "owner_wood", 10), ("SS_DiamondPlate", "DiamondPlate", 1056, "diamond_plate", 6),
         ("SS_Leaves", "LeafyGrass", 1284, "leaves", 8), ("SS_Cobblestone", "Cobblestone", 880, "cobblestone", 14),
-        ("SS_Dirt", "Ground", 1360, "dirt", 20)]
+        ("SS_Dirt", "Ground", 1360, "owner_dirt", 24)]
 variants = "".join(item("MaterialVariant", n, extra=(
     f'<token name="BaseMaterial">{v}</token>'
     f'<Content name="ColorMap"><url>rbxassetid://{tex[k]}</url></Content>'
