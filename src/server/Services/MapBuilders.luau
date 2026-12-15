@@ -1903,65 +1903,44 @@ local function addMotelColliders(building: Model)
 	folder.Parent = building
 end
 
--- The Blender motel grounds (blender/motel_grounds.py -> assets/MotelGroundsBlender.rbxmx -> ServerStorage).
--- Every piece is a slab from y = -1 up to its top; the sand disc is 600 studs wide round the motel origin.
+-- The Blender motel grounds (blender/motel_grounds.py -> ServerStorage.MotelGroundsBlender, imported in Studio).
+-- Every piece is a flat convex slab from y = -1 up to its top; the sand disc is 600 studs wide round the motel origin.
 -- Studio's 3D importer may rescale and recentre the model, so it is sized and placed by its bounding box.
--- The meshes don't collide; raised pieces get an invisible box each, the sand lets players stand on the terrain.
+-- The pieces collide themselves (their default collision fits a flat slab), and the whole grounds sit Lift studs
+-- higher, so the terrain sand underneath (surface near y = 0, voxel-rough) never shows through the textured sand.
 local MOTEL_GROUNDS = {
 	Width = 600,
-	Lift = 0.15, -- keeps the sand mesh just above the terrain surface (no flicker)
-	PadHeight = 0.65, -- top of OfficePad / TrailerPad in the game (0.5 in Blender + Lift): the office and the trailer stand on it
-	Solid = { "Road", "Parking", "Walkway", "PoolDeck", "OfficePad", "TrailerPad", "TrailerDeck" },
+	Lift = 0.5,
+	PadHeight = 1.0, -- top of OfficePad / TrailerPad in the game (0.5 in Blender + Lift): the office and the trailer stand on it
 }
 
-local function isSolidGround(name: string): boolean
-	if string.find(name, "Lines", 1, true) then
+-- Places the grounds; false when the template can't be used (then the old parking and road are built instead).
+local function placeMotelGrounds(map: Instance, o: Vector3, template: Instance): boolean
+	if not template:IsA("Model") then
+		warn("[MapBuilders] ServerStorage.MotelGroundsBlender should be a Model (import without merging meshes); skipped")
 		return false
 	end
-	for _, prefix in MOTEL_GROUNDS.Solid do
-		if string.find(name, prefix, 1, true) then
-			return true
-		end
-	end
-	return false
-end
-
-local function placeMotelGrounds(map: Instance, o: Vector3, template: Instance)
 	local grounds = template:Clone()
-	if not grounds:IsA("Model") then
-		warn("[MapBuilders] ServerStorage.MotelGroundsBlender should be a Model; skipped")
-		grounds:Destroy()
-		return
-	end
 	grounds.Name = "MotelGrounds"
 	local _, size = grounds:GetBoundingBox()
 	local width = math.max(size.X, size.Z)
-	if width > 0 then
-		grounds:ScaleTo(grounds:GetScale() * MOTEL_GROUNDS.Width / width)
+	if width <= 0 then
+		grounds:Destroy()
+		return false
 	end
+	grounds:ScaleTo(grounds:GetScale() * MOTEL_GROUNDS.Width / width)
 	local box, scaled = grounds:GetBoundingBox()
 	local bottom = box.Position - Vector3.new(0, scaled.Y / 2, 0)
 	grounds:PivotTo(grounds:GetPivot() + (o + Vector3.new(0, -1 + MOTEL_GROUNDS.Lift, 0) - bottom))
-	local colliders = folder(grounds, "Colliders")
 	for _, d in grounds:GetDescendants() do
-		if d:IsA("BasePart") and d.Parent ~= colliders then
+		if d:IsA("BasePart") then
 			d.Anchored = true
-			d.CanCollide = false
 			d.CanTouch = false
-			if isSolidGround(d.Name) then
-				local c = Instance.new("Part")
-				c.Name = d.Name .. "Collider"
-				c.Anchored = true
-				c.Transparency = 1
-				c.CanTouch = false
-				c.CastShadow = false
-				c.Size = d.Size
-				c.CFrame = d.CFrame
-				c.Parent = colliders
-			end
+			d.CanCollide = not string.find(d.Name, "Lines", 1, true) -- painted bay lines are decoration
 		end
 	end
 	grounds.Parent = map
+	return true
 end
 
 function MapBuilders.BuildMotel(map: Instance, origin: Vector3)
@@ -1976,11 +1955,10 @@ function MapBuilders.BuildMotel(map: Instance, origin: Vector3)
 	organicGround(o, MOTEL_GROUND.Radius, Enum.Material.Sand, Enum.Material.Sandstone, MOTEL_GROUND.Phase, MOTEL_GROUND.Rim, 12)
 	folder(map, "Ground") -- tells WorldBuilder not to add its flat placeholder plate
 	-- The textured Blender grounds (road, parking, paths, pads, pool deck) replace the plain parking and road parts.
+	-- They are laid out round the Blender motel, so they are only used together with it.
 	local groundsTemplate = ServerStorage:FindFirstChild("MotelGroundsBlender")
-	local grounds = groundsTemplate ~= nil
-	if groundsTemplate then
-		placeMotelGrounds(map, o, groundsTemplate)
-	else
+	local grounds = blender and groundsTemplate ~= nil and placeMotelGrounds(map, o, groundsTemplate)
+	if not grounds then
 		-- with the Blender motel the parking moves right, clear of its roadside sign at x = -58
 		local parkX = if blender then 20 else 0
 		part(map, {

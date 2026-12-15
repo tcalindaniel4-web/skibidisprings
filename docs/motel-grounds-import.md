@@ -8,6 +8,7 @@ Until then the motel looks exactly like before.
 3. In the import window:
    - leave **Upload textures** / **Import textures** on (the 9 textures are packed inside the file; Studio uploads them for you),
    - leave the scale as it is (the game resizes the grounds by itself),
+   - keep the pieces separate: do **not** tick "merge meshes" / "combine" (the game needs a Model of separate parts),
    - click **Import**.
 4. The import lands in Workspace as a Model. Rename it to exactly `MotelGroundsBlender`.
 5. Drag it from Workspace into **ServerStorage**.

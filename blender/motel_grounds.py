@@ -142,7 +142,7 @@ def circle(cu, cw, r, seg=20):
 
 
 # ================================================================ the grounds (heights: see the game's colliders)
-H = {"sand": 0.05, "dirt": 0.12, "grass": 0.15, "road": 0.3, "paint": 0.33, "tiles": 0.4, "pad": 0.5, "deck": 0.9}
+H = {"sand": 0.05, "dirt": 0.12, "grass": 0.15, "road": 0.3, "paint": 0.4, "tiles": 0.4, "pad": 0.5, "deck": 0.9}
 
 # a disc of radius 300 round the motel origin: its edge ends under the rising dunes of the terrain
 slab("Sand", circle(0, 0, 300, 72), H["sand"], M["sand"], 32)
@@ -165,7 +165,7 @@ lines.verts.ensure_lookup_table()
 finish("ParkingLines", lines, M["paint"])
 
 # tiled walkway along the motel front and the pool deck (4 sides around the pool)
-slab("Walkway", rrect(-140, 140, 30, 38, 2), H["tiles"], M["tiles"], 16)
+slab("Walkway", rrect(-140, 140, 30, 52, 2), H["tiles"], M["tiles"], 16)  # up to the canopy pad (z 50)
 for name, r in (("PoolDeck_N", rect(-32, 32, 158, 165)), ("PoolDeck_S", rect(-32, 32, 185, 192)),
                 ("PoolDeck_W", rect(-32, -17, 165, 185)), ("PoolDeck_E", rect(17, 32, 165, 185))):
     slab(name, r, H["tiles"], M["tiles"], 16)
@@ -180,7 +180,7 @@ PATHS = [
     [(-10, -80), (-35, -70), (-55, -45), (-62, -20), (-66, -6)],
     [(10, -80), (35, -70), (60, -50), (80, -30), (84, -18)],
     [(-140, 34), (-152, 80), (-145, 140), (-90, 168), (-33, 175)],
-    [(140, 34), (152, 80), (145, 140), (90, 168), (33, 175)],
+    [(140, 34), (160, 80), (147, 140), (90, 168), (33, 175)],  # wide of the decor pole at x 145..154, z 62
 ]
 for i, pts in enumerate(PATHS, 1):
     strip(f"DirtPath_{i}", pts, 8, H["dirt"], M["dirt"], 16)
@@ -206,7 +206,7 @@ leaves = mat("P_Leaves", None, (0.2, 0.6, 0.25))
 block("WingWest", -126, -36, 88, 112, 24.4, (0.95, 0.62, 0.55))
 block("WingEast", 36, 126, 88, 112, 24.4, (0.95, 0.62, 0.55))
 block("Reception", -36, 36, 70, 132, 26, (0.98, 0.78, 0.6))
-block("Canopy", -60, 60, 40, 66, 1.9, (0.95, 0.55, 0.3))
+block("Canopy", -60, 60, 50, 70, 1.9, (0.95, 0.55, 0.3))
 block("TitleOffice", 76, 92, -12, 2, 10.5, (0.27, 0.43, 0.78))
 block("BlackMarket", -89, -79, -16, 6, 9.5, (0.18, 0.16, 0.2))
 block("PoolEdge", -17, 17, 165, 185, 1.0, (0.94, 0.94, 0.92))
