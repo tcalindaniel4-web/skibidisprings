@@ -34,7 +34,8 @@ local function defaultData(): { [string]: any }
 		Money = if IS_STUDIO then Config.StudioTestMoney else Config.StartMoney,
 		SettlementLevel = 0,
 		Rebirths = 0,
-		Inventory = {},
+		Inventory = {}, -- [itemId] = how many you own
+		Unlocked = {}, -- [itemId] = true once researched at the Black Market
 		Base = {},
 		Stats = { Robberies = 0 },
 	}
@@ -218,6 +219,25 @@ function DataService.Set(player: Player, key: string, value: any)
 	end
 	profile.Data[key] = value
 	syncAttributes(player, profile)
+end
+
+-- Adds count of an item to the player's inventory (count may be negative to use items).
+function DataService.AddItem(player: Player, id: string, count: number)
+	local profile = profiles[player]
+	if not profile then
+		return
+	end
+	local inventory = profile.Data.Inventory
+	local amount = math.max(0, (inventory[id] or 0) + count)
+	inventory[id] = if amount > 0 then amount else nil
+end
+
+-- Marks a Black Market item as researched (permanent).
+function DataService.Unlock(player: Player, id: string)
+	local profile = profiles[player]
+	if profile then
+		profile.Data.Unlocked[id] = true
+	end
 end
 
 function DataService.Save(player: Player)

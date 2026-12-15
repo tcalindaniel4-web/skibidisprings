@@ -7,6 +7,7 @@
 --   Spawn       - where players appear
 --   ExitGate    - has a ProximityPrompt that opens the world map
 --   TitleOffice - (Motel only) has a ProximityPrompt to buy Settlement titles
+--   BlackMarket - (Motel only) the trailer; its ProximityPrompt opens the Black Market
 
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -138,6 +139,20 @@ local function buildMap(maps: Folder, name: string, info: any)
 		end)
 		if not office:FindFirstChildOfClass("ProximityPrompt") then
 			addPrompt(office, "Cumpără titlul următor", "Settlement")
+		end
+
+		local market = ensurePart(map, "BlackMarket", function()
+			local p = part({
+				Size = Vector3.new(10, 9, 22),
+				Position = origin + Vector3.new(-40, 4.5, 0),
+				Color = Color3.fromRGB(45, 40, 50),
+				Material = Enum.Material.DiamondPlate,
+			})
+			addLabel(p, "Black Market")
+			return p
+		end)
+		if not market:FindFirstChildOfClass("ProximityPrompt") then
+			addPrompt(market, "Deschide Black Market", "Black Market")
 		end
 	end
 

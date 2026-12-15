@@ -7,6 +7,7 @@
 --   Toasts       messages from the server
 --   WorldMap     the exit-gate travel window
 --   TitleOffice  buying Settlement titles
+--   BlackMarket  researching and buying items
 
 local Players = game:GetService("Players")
 
@@ -18,6 +19,7 @@ local SideMenu = require(UI:WaitForChild("SideMenu"))
 local Toasts = require(UI:WaitForChild("Toasts"))
 local WorldMap = require(UI:WaitForChild("WorldMap"))
 local TitleOffice = require(UI:WaitForChild("TitleOffice"))
+local BlackMarket = require(UI:WaitForChild("BlackMarket"))
 
 local player = Players.LocalPlayer
 
@@ -33,11 +35,12 @@ Toasts.Mount(hudGui)
 Hud.Mount(hudGui)
 WorldMap.Mount()
 TitleOffice.Mount()
+BlackMarket.Mount()
 
 -- Menu buttons on the left. Items without OnClick show a lock and "vine într-un update viitor".
 SideMenu.Mount(hudGui, {
 	{ Name = "Inventar", Icon = "🎒", Color = Theme.Colors.Pink, Key = Enum.KeyCode.G },
-	{ Name = "Black Market", Icon = "🛒", Color = Theme.Colors.Sunset, Key = Enum.KeyCode.B },
+	{ Name = "Black Market", Icon = "🛒", Color = Theme.Colors.Sunset, Key = Enum.KeyCode.B, OnClick = BlackMarket.Toggle },
 	{
 		Name = "Settlement",
 		Icon = "🏠",
