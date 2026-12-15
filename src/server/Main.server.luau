@@ -1,0 +1,25 @@
+--!strict
+-- Server entry point: starts every service in order.
+
+local Services = script.Parent.Services
+
+require(Services.Remotes)
+local WorldBuilder = require(Services.WorldBuilder)
+local DataService = require(Services.DataService)
+local TravelService = require(Services.TravelService)
+local TitleService = require(Services.TitleService)
+local MapBuilders = require(Services.MapBuilders)
+local BridgeService = require(Services.BridgeService)
+local DoorService = require(Services.DoorService)
+local StuntService = require(Services.StuntService)
+
+MapBuilders.ApplyLighting()
+WorldBuilder.Build()
+DataService.Start()
+TravelService.Start()
+TitleService.Start()
+BridgeService.Start()
+DoorService.Start()
+StuntService.Start()
+
+print("[Skibidi Springs] Server started")

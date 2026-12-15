@@ -1,0 +1,49 @@
+--!strict
+-- Client entry point: builds the interface. Each screen lives in its own module under UI/:
+--   Theme        colors, fonts, sizes, animations (change the look here)
+--   Kit          shared building blocks: panels, buttons, windows
+--   Hud          location chip, arrival banner, Criminal status card
+--   SideMenu     money and the menu buttons on the left
+--   Toasts       messages from the server
+--   WorldMap     the exit-gate travel window
+--   TitleOffice  buying Settlement titles
+
+local Players = game:GetService("Players")
+
+local UI = script.Parent:WaitForChild("UI")
+local Kit = require(UI:WaitForChild("Kit"))
+local Theme = require(UI:WaitForChild("Theme"))
+local Hud = require(UI:WaitForChild("Hud"))
+local SideMenu = require(UI:WaitForChild("SideMenu"))
+local Toasts = require(UI:WaitForChild("Toasts"))
+local WorldMap = require(UI:WaitForChild("WorldMap"))
+local TitleOffice = require(UI:WaitForChild("TitleOffice"))
+
+local player = Players.LocalPlayer
+
+local hudGui = Kit.make("ScreenGui", {
+	Name = "SkibidiHUD",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = false, -- stays below Roblox's top bar
+	ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, -- and inside phone notches
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, player:WaitForChild("PlayerGui"))
+
+Toasts.Mount(hudGui)
+Hud.Mount(hudGui)
+WorldMap.Mount()
+TitleOffice.Mount()
+
+-- Menu buttons on the left. Items without OnClick show a lock and "vine într-un update viitor".
+SideMenu.Mount(hudGui, {
+	{ Name = "Inventar", Icon = "🎒", Color = Theme.Colors.Pink, Key = Enum.KeyCode.G },
+	{ Name = "Black Market", Icon = "🛒", Color = Theme.Colors.Sunset, Key = Enum.KeyCode.B },
+	{
+		Name = "Settlement",
+		Icon = "🏠",
+		Color = Theme.Colors.Cyan,
+		Key = Enum.KeyCode.T,
+		OnClick = TitleOffice.Toggle,
+	},
+	{ Name = "Rebirth", Icon = "♻️", Color = Theme.Colors.Purple },
+})

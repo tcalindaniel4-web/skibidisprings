@@ -1,0 +1,24 @@
+# Rojo program downloaded for local use (install it from github.com/rojo-rbx/rojo instead)
+tools/rojo-*/
+*.exe
+
+# Rojo / Luau editor files that are generated on each machine
+sourcemap.json
+*.rbxl.lock
+*.rbxlx.lock
+
+# Blender's automatic backup copies (the .blend files themselves are kept)
+*.blend1
+*.blend2
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors and the operating system
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*

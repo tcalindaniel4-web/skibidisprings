@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8"><title>Skibidi Springs – UI preview</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0b0a12;color:#f6f3ff;font-family:"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bar button{background:#30304a;color:#fff;border:1px solid #555;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+.bar button.on{background:#ff8a3d;border-color:#ff8a3d}
+.wrap{width:min(100%,1280px);aspect-ratio:16/9;position:relative}
+.stage{position:absolute;inset:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:14px;
+background:linear-gradient(180deg,#2a1a4a 0%,#c4467a 45%,#ff9a52 62%,#3a2a55 63%,#1b1630 100%)}
+.topbar{position:absolute;top:0;left:0;right:0;height:36px;display:flex;gap:8px;padding:4px 12px}
+.topbar span{width:28px;height:28px;border-radius:8px;background:rgba(0,0,0,.45)}
+.plist{position:absolute;right:12px;top:40px;width:170px;background:rgba(0,0,0,.4);border-radius:8px;padding:6px 10px;font-size:13px;color:#ddd}
+.panel{background:rgba(18,16,30,.88);border:1.5px solid rgba(255,255,255,.15);border-radius:12px}
+.chip{position:absolute;left:50%;transform:translateX(-50%);top:46px;height:48px;border-radius:24px;display:flex;align-items:center;gap:14px;padding:0 18px;white-space:nowrap}
+.chip b{font-size:22px;font-weight:800}.chip i{width:2px;height:22px;background:#a8a2c4;opacity:.4}.chip em{font-style:normal;color:#a8a2c4;font-weight:700}
+.side{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:200px;display:flex;flex-direction:column;gap:12px}
+.money{height:48px;border-radius:24px;display:flex;align-items:center;padding:0 16px;font-size:26px;font-weight:800;color:#6ef08c;position:relative}
+.delta{position:absolute;left:212px;top:10px;font-size:20px;font-weight:800;color:#6ef08c;animation:up 1.2s forwards}
+@keyframes up{to{top:-24px;opacity:0}}
+.grid{display:grid;grid-template-columns:74px 74px;gap:10px}
+.btn{width:74px;height:74px;border-radius:12px;border:2px solid rgba(255,255,255,.4);position:relative;cursor:pointer;text-align:center;transition:transform .12s;
+background-image:linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,.33))}
+.btn:hover{transform:scale(1.05)}.btn:active{transform:scale(.94)}
+.btn .ic{font-size:30px;margin-top:8px;line-height:36px}.btn .cap{font-size:13px;font-weight:800;line-height:13px;text-shadow:0 0 3px #000,0 0 3px #000}
+.btn .key{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:6px;background:rgba(18,16,30,.85);font-size:12px;font-weight:800;line-height:20px}
+.btn .lk{position:absolute;left:4px;top:2px;font-size:13px}
+.status{position:absolute;right:12px;top:42%;transform:translateY(-50%);width:220px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.role{align-self:flex-start;background:#ff4858;color:#12101e;font-weight:800;font-size:14px;border-radius:13px;padding:4px 12px}
+.lbl{font-size:13px;color:#a8a2c4;font-weight:700}
+.pips{display:flex;gap:6px}.pips span{flex:1;height:14px;border-radius:4px;background:#58546c}.pips span.f{background:#ff4858}
+.stars{color:#ffcd46;font-size:24px}
+.toasts{position:absolute;left:50%;transform:translateX(-50%);top:106px;width:460px;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;gap:10px;align-items:center;padding:10px 14px 10px 16px;border-left:5px solid;border-radius:12px;font-weight:700;animation:pop .32s}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.banner{position:absolute;left:0;right:0;top:150px;text-align:center}
+.banner h1{font-size:54px;font-weight:900;background:linear-gradient(90deg,#ffaa3c,#ff646e,#dc46c8);-webkit-background-clip:text;color:transparent}
+.banner p{font-size:22px;font-weight:700}
+.backdrop{position:absolute;inset:0;background:rgba(6,5,12,.55);display:flex;align-items:center;justify-content:center}
+.win{position:relative;background:#12101e;border-radius:18px;border:2px solid;animation:pop .32s}
+.win .acc{position:absolute;left:20px;right:20px;top:0;height:4px}
+.win h2{position:absolute;left:24px;top:16px;font-size:30px;font-weight:900}
+.win .x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:8px;background:#ff4858;color:#fff;font-size:22px;font-weight:900;border:0;cursor:pointer}
+.body{position:absolute;left:24px;right:24px;top:68px;bottom:20px}
+.cards{display:flex;gap:14px;height:250px}
+.card{flex:1;border-radius:18px;position:relative;text-align:center;cursor:pointer;overflow:hidden;border:2px solid rgba(255,255,255,.3);transition:transform .12s}
+.card:hover{transform:scale(1.04)}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(30,25,50,.65))}
+.card *{position:relative}.card .ic{font-size:56px;margin-top:22px}.card .nm{font-size:22px;font-weight:900;margin-top:12px;text-shadow:0 0 4px #000}
+.card .tx{font-size:14px;padding:6px 12px;text-shadow:0 0 3px #000}
+.badge{position:absolute!important;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(18,16,30,.8);border-radius:13px;padding:4px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.lock{position:absolute!important;inset:0;background:rgba(6,5,12,.65);padding-top:70px;font-size:14px;font-weight:700}
+.lock div{font-size:44px}
+.squad{margin-top:16px}.squad p{font-size:14px;color:#a8a2c4;font-weight:700}
+.srow{display:flex;gap:12px;margin-top:10px}
+.gbtn{flex:1;height:56px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);color:#fff;font-weight:900;font-size:17px;cursor:pointer;background:linear-gradient(90deg,#ffaa3c,#ff646e,#dc46c8)}
+.gbtn.off{opacity:.45;cursor:default;background:#30304a}
+.ladder{display:flex;gap:6px;margin-top:6px}.ladder span{flex:1;height:30px;border-radius:6px;background:#58546c;text-align:center;line-height:30px;font-weight:800;font-size:14px}
+.ladder .own{background:#ff8a3d}.ladder .nx{background:#302b4a}.ladder .far{color:rgba(255,255,255,.5)}
+.tcard{margin-top:14px;background:#221e36;border:1.5px solid rgba(255,138,61,.4);border-radius:18px;padding:16px 20px;height:220px}
+.tname{font-size:36px;font-weight:900;background:linear-gradient(90deg,#ffaa3c,#ff646e,#dc46c8);-webkit-background-clip:text;color:transparent}
+.price{font-size:28px;font-weight:900;margin:4px 0 10px}
+.req{font-size:17px;line-height:26px}
+.note{color:#a8a2c4;font-size:13px;max-width:1280px;text-align:center}
+</style></head><body>
+<div class="bar">
+ <button data-v="motel" class="on">HUD – Triple T Motel</button>
+ <button data-v="city">HUD – în oraș</button>
+ <button data-v="map">Harta lumii</button>
+ <button data-v="office">Biroul de Titluri</button>
+ <button data-v="view">Settlement (din meniu)</button>
+</div>
+<div class="wrap" id="wrap"><div class="stage" id="stage"></div></div>
+<p class="note">Preview în browser: culorile, pozițiile și textele sunt cele din cod. În Roblox fontul e Builder Sans, iar fundalul e jocul real. Butoanele din stânga, cardurile și „Cumpără” se pot apăsa.</p>
+<script>
+const S=document.getElementById('stage'),W=document.getElementById('wrap');
+function fit(){S.style.transform='scale('+W.clientWidth/1280+')'}addEventListener('resize',fit);fit();
+let money=100000,level=0,view='motel';
+const titles=[["Teren Gol",50000],["Tabără",150000],["Cartier",400000,"Verde"],["Stradă Privată",1000000,"Verde"],["Mini-Fortăreață",2500000,"Mov",1],["Complex",6000000,"Mov",2],["Vilă",15000000,"Aurie",3],["Domeniu",35000000,"Aurie",5],["Citadelă",80000000,"Aurie",7],["Imperiu Brainrot",200000000,"Roșie",10]];
+const fmt=n=>(n<0?'-$':'$')+Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+let toasts=[];
+function toast(t,k){const c={info:['#40e0ff','💬'],success:['#50dc78','✅'],error:['#ff4858','⛔'],warning:['#ff8a3d','⚠️']}[k];toasts.push([t,c]);if(toasts.length>3)toasts.shift();render();setTimeout(()=>{toasts.shift();render()},3500)}
+function hud(loc){
+ const t=level?titles[level-1][0]+'  ·  nv. '+level:'Fără Settlement';
+ const icon={motel:'🏨  Triple T Motel',city:'🌆  Skibidi Springs'}[loc];
+ const btns=[['Inventar','🎒','#ff4da6','G',0],['Black Market','🛒','#ff8a3d','B',0],['Settlement','🏠','#40e0ff','T',1],['Rebirth','♻️','#a06eff','',0]];
+ return `<div class="topbar"><span></span><span></span></div><div class="plist">👤 Jucător1<br>👤 Jucător2</div>
+ <div class="chip panel"><b>${icon}</b><i></i><em>🏠 ${t}</em></div>
+ <div class="side"><div class="money panel" id="money">${fmt(money)}</div><div class="grid">${btns.map(b=>`<div class="btn" style="background-color:${b[2]}" data-b="${b[0]}" data-ok="${b[4]}">${b[4]?'':'<span class="lk">🔒</span>'}${b[3]?`<span class="key">${b[3]}</span>`:''}<div class="ic">${b[1]}</div><div class="cap">${b[0]}</div></div>`).join('')}</div></div>
+ ${loc=='city'?`<div class="status panel"><span class="role">CRIMINAL</span><span class="lbl">NIVEL CRIMINAL</span><div class="pips">${[1,2,3,4,5].map(i=>`<span class="${i<=3?'f':''}"></span>`).join('')}</div><div class="stars">★★☆☆☆</div></div>`:''}
+ <div class="toasts">${toasts.map(([t,c])=>`<div class="toast panel" style="border-left-color:${c[0]};border-color:${c[0]}"><span>${c[1]}</span><span>${t}</span></div>`).join('')}</div>`}
+function mapWin(){const d=[['🏨','Triple T Motel','Hub-ul de start: Black Market și Biroul de Titluri.','#b58c62',1,0],['🌆','Skibidi Springs','Jefuiește case, magazine și bănci. PvP liber.','#5a5a64',0,0],['🏡','Zona de Settlement-uri','Baza ta: fermă, laborator, apărare.','#608c50',0,!level]];
+ return `<div class="backdrop"><div class="win" style="width:760px;height:470px;border-color:rgba(64,224,255,.65)"><div class="acc" style="background:#40e0ff"></div><h2>🗺️  Harta lumii</h2><button class="x">✕</button>
+ <div class="body"><div class="cards">${d.map((c,i)=>`<div class="card" data-c="${i}" style="background:${c[3]};${c[4]?'border-color:rgba(255,255,255,.9)':''}"><div class="ic">${c[0]}</div><div class="nm">${c[1]}</div><div class="tx">${c[2]}</div>${c[4]?'<span class="badge">📍 Ești aici</span>':''}${c[5]?'<div class="lock"><div>🔒</div>Cumpără un titlu de Settlement la Biroul de Titluri</div>':''}</div>`).join('')}</div>
+ <div class="squad" id="squad" style="visibility:hidden"><p>Cum intri în oraș? Cu cât ești mai singur, cu atât începi cu un Nivel Criminal mai mare.</p><div class="srow"><button class="gbtn" data-go="city">Solo  ·  nv. 3</button><button class="gbtn off">Duo  ·  nv. 2  (în curând)</button><button class="gbtn off">Trio  ·  nv. 1  (în curând)</button></div></div></div></div></div>`}
+function officeWin(at){const n=titles[level],ok=v=>v?'<span style="color:#50dc78">✔</span>':'<span style="color:#ff4858">✘</span>';
+ let btn,on=false;if(!n){btn='Nivel maxim atins'}else if(!at)btn='📍 Mergi la Biroul de Titluri din Triple T Motel';else if((n[3]||0)>0)btn='Îți trebuie Rebirth '+n[3];else if(money<n[1])btn='Îți mai trebuie '+fmt(n[1]-money);else{btn='Cumpără „'+n[0]+'”';on=true}
+ const dc={Verde:'#50dc78',Mov:'#a06eff',Aurie:'#ffcd46','Roșie':'#ff4858'};
+ return `<div class="backdrop"><div class="win" style="width:620px;height:480px;border-color:rgba(255,138,61,.65)"><div class="acc" style="background:#ff8a3d"></div><h2>🏛️  Biroul de Titluri</h2><button class="x">✕</button>
+ <div class="body"><div class="lbl">PROGRESUL TĂU</div><div class="ladder">${titles.map((t,i)=>`<span class="${i<level?'own':i==level?'nx':'far'}">${i+1}</span>`).join('')}</div>
+ <div class="tcard">${n?`<div class="lbl">URMĂTORUL TITLU  ·  NIVEL ${level+1}</div><div class="tname">${n[0]}</div><div class="price" style="color:${money>=n[1]?'#6ef08c':'#ff4858'}">${fmt(n[1])}</div>
+ <div class="req">${ok(money>=n[1])}  Bani: ${fmt(money)} / ${fmt(n[1])}<br>${n[3]?ok(false)+'  Rebirth: 0 / '+n[3]:ok(true)+'  Fără Rebirth necesar'}<br>${n[2]?`⏳  Act de proprietate <span style="color:${dc[n[2]]}">${n[2]}</span> (se cere după ce apare sistemul de jaf)`:ok(true)+'  Fără act de proprietate'}</div>`:'<div class="lbl">AI TOATE TITLURILE</div><div class="price" style="color:#ffcd46">👑 Nivel maxim</div>'}</div>
+ <button class="gbtn ${on?'':'off'}" id="buy" style="width:100%;margin-top:16px;font-size:${at&&on?22:17}px">${btn}</button></div></div></div>`}
+function render(){const loc=view=='city'?'city':'motel';let h=hud(loc);
+ if(view=='city'&&!S.dataset.bn){h+=`<div class="banner"><h1>SKIBIDI SPRINGS</h1><p>Orașul de jefuit · PvP liber</p></div>`}
+ if(view=='map')h+=mapWin();if(view=='office')h+=officeWin(true);if(view=='view')h+=officeWin(false);S.innerHTML=h;
+ S.querySelectorAll('.x,.backdrop').forEach(e=>e.onclick=ev=>{if(ev.target==e)setView('motel')});
+ S.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{if(b.dataset.ok=='1')setView(view=='view'?'motel':'view');else toast(b.dataset.b+' vine într-un update viitor.','warning')});
+ S.querySelectorAll('.card').forEach(c=>c.onclick=()=>{if(c.dataset.c=='1')document.getElementById('squad').style.visibility='visible';else if(c.dataset.c=='2'&&level)setView('motel')});
+ const g=S.querySelector('[data-go]');if(g)g.onclick=()=>setView('city');
+ const b=document.getElementById('buy');if(b&&!b.classList.contains('off'))b.onclick=()=>{const t=titles[level];money-=t[1];level++;setView('office');toast('Felicitări! Ai cumpărat titlul „'+t[0]+'” (nivel '+level+').','success');const m=document.getElementById('money');m.insertAdjacentHTML('beforeend',`<span class="delta" style="color:#ff4858">-${fmt(t[1]).slice(1)}</span>`)};
+}
+function setView(v){view=v;delete S.dataset.bn;document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));render();if(v=='city')setTimeout(()=>{S.dataset.bn=1;if(view=='city')render()},2600)}
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+render();
+</script></body></html>
