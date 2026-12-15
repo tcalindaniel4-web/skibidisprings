@@ -1914,6 +1914,20 @@ local MOTEL_GROUNDS = {
 	PadHeight = 1.0, -- top of OfficePad / TrailerPad in the game (0.5 in Blender + Lift): the office and the trailer stand on it
 }
 
+-- A model in ServerStorage by name; hand-imported models sometimes get a stray space or tab in their name.
+local function findStored(name: string): Instance?
+	local exact = ServerStorage:FindFirstChild(name)
+	if exact then
+		return exact
+	end
+	for _, child in ServerStorage:GetChildren() do
+		if string.match(child.Name, "^%s*(.-)%s*$") == name then
+			return child
+		end
+	end
+	return nil
+end
+
 -- Places the grounds; false when the template can't be used (then the old parking and road are built instead).
 local function placeMotelGrounds(map: Instance, o: Vector3, template: Instance): boolean
 	if not template:IsA("Model") then
@@ -1956,7 +1970,7 @@ function MapBuilders.BuildMotel(map: Instance, origin: Vector3)
 	folder(map, "Ground") -- tells WorldBuilder not to add its flat placeholder plate
 	-- The textured Blender grounds (road, parking, paths, pads, pool deck) replace the plain parking and road parts.
 	-- They are laid out round the Blender motel, so they are only used together with it.
-	local groundsTemplate = ServerStorage:FindFirstChild("MotelGroundsBlender")
+	local groundsTemplate = findStored("MotelGroundsBlender")
 	local grounds = blender and groundsTemplate ~= nil and placeMotelGrounds(map, o, groundsTemplate)
 	if not grounds then
 		-- with the Blender motel the parking moves right, clear of its roadside sign at x = -58
