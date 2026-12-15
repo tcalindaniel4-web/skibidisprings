@@ -19,11 +19,11 @@ local Remotes = {
 	Travel = makeEvent("Travel"), -- client -> server: (destination, mode)
 	Notify = makeEvent("Notify"), -- server -> client: (text, kind?) message on screen; kind: info/success/error/money/warning
 	OpenTitleOffice = makeEvent("OpenTitleOffice"), -- server -> client: show the Settlement title window at the office
-	BuyTitle = makeEvent("BuyTitle"),
+	BuyTitle = makeEvent("BuyTitle"), -- client -> server: buy the next Settlement title (only right after the office was opened)
 	OpenBlackMarket = makeEvent("OpenBlackMarket"), -- server -> client: (state) open the Black Market window
 	BlackMarketState = makeEvent("BlackMarketState"), -- server -> client: (state) unlocks/inventory changed
 	BlackMarketAction = makeEvent("BlackMarketAction"), -- client -> server: ("research" | "buy", itemId)
-	RequestBlackMarket = makeEvent("RequestBlackMarket"), -- client -> server: side-menu button asks for the window -- client -> server: buy the next Settlement title (only right after the office was opened)
+	RequestBlackMarket = makeEvent("RequestBlackMarket"), -- client -> server: side-menu button asks for the window
 	Catapult = makeEvent("Catapult"), -- client -> server: (pad) asks to launch; server -> client: (pad) go
 }
 

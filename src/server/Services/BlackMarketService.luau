@@ -40,8 +40,14 @@ local function canTrade(player: Player, data: { [string]: any }): boolean
 	if hasLaptop(player, data) then
 		return true
 	end
+	-- Opened at the trailer and still standing next to it. The time window only limits how long a
+	-- player who walked away keeps the trailer's permission; standing at the trailer renews it.
 	local opened = openedAt[player]
-	return opened ~= nil and os.clock() - opened <= settings.Window and nearTrailer(player)
+	if opened == nil or not nearTrailer(player) then
+		return false
+	end
+	openedAt[player] = os.clock()
+	return true
 end
 
 local function stateFor(player: Player, data: { [string]: any })

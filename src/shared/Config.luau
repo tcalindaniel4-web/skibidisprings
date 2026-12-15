@@ -75,7 +75,6 @@ Config.Catapult = {
 -- The red fuse and red decoder are never sold (only from big heists).
 Config.BlackMarket = {
 	Reach = 30, -- studs from the trailer within which trading is accepted
-	Window = 120, -- seconds after opening at the trailer that trading is accepted
 	LaptopLevel = 4, -- from this Settlement level you can also trade from your base (laptop)
 
 	Categories = {
