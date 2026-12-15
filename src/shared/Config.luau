@@ -69,4 +69,90 @@ Config.Catapult = {
 	Reach = 14, -- how close to the pad the player must be for the server to accept
 }
 
+-- Black Market: research (unlock) an item once, then buy it as many times as you like.
+-- Level = Settlement level needed. Research = one-time cost. Price = cost of each purchase.
+-- All prices are first guesses, to be tuned after testing (the economy should stay grindy).
+-- The red fuse and red decoder are never sold (only from big heists).
+Config.BlackMarket = {
+	Reach = 30, -- studs from the trailer within which trading is accepted
+	Window = 120, -- seconds after opening at the trailer that trading is accepted
+	LaptopLevel = 4, -- from this Settlement level you can also trade from your base (laptop)
+
+	Categories = {
+		{ Id = "Weapons", Name = "Arme", Icon = "🔫" },
+		{ Id = "Armor", Name = "Armură și medicale", Icon = "🛡️" },
+		{ Id = "Tools", Name = "Unelte de hoț", Icon = "🔧" },
+		{ Id = "Defense", Name = "Apărare", Icon = "🔐" },
+		{ Id = "Vehicles", Name = "Vehicule", Icon = "🚗" },
+		{ Id = "Base", Name = "Blueprinturi", Icon = "🏗️" },
+	},
+
+	Items = {
+		-- Weapons and ammo
+		{ Id = "AmmoLight", Name = "Muniție ușoară", Category = "Weapons", Icon = "🔸", Level = 0, Research = 0, Price = 150, Text = "30 de gloanțe pentru pistol și SMG." },
+		{ Id = "Pistol", Name = "Pistol", Category = "Weapons", Icon = "🔫", Level = 1, Research = 8000, Price = 2500, Text = "Arma de start. Distanță scurtă–medie." },
+		{ Id = "SMG", Name = "SMG", Category = "Weapons", Icon = "💥", Level = 2, Research = 30000, Price = 9000, Text = "Foc rapid pe distanță scurtă." },
+		{ Id = "AmmoMedium", Name = "Muniție medie", Category = "Weapons", Icon = "🔶", Level = 4, Research = 20000, Price = 400, Text = "30 de gloanțe pentru pușca de asalt." },
+		{ Id = "AssaultRifle", Name = "Pușcă de asalt", Category = "Weapons", Icon = "🎯", Level = 4, Research = 120000, Price = 35000, Text = "Arma de bază pe distanță medie." },
+		{ Id = "Shotgun", Name = "Shotgun", Category = "Weapons", Icon = "💣", Level = 5, Research = 250000, Price = 60000, Text = "Damage mare, distanță foarte scurtă." },
+		{ Id = "Sniper", Name = "Sniper", Category = "Weapons", Icon = "🔭", Level = 7, Research = 900000, Price = 200000, Text = "Lovitură precisă de la distanță." },
+		{ Id = "LegendaryRifle", Name = "Pușcă Legendară", Category = "Weapons", Icon = "👑", Level = 9, Research = 5000000, Price = 1200000, Text = "Damage maxim, recul minim." },
+
+		-- Armor and medical
+		{ Id = "Bandage", Name = "Bandaj", Category = "Armor", Icon = "🩹", Level = 0, Research = 0, Price = 200, Text = "Vindecă puțină viață în câteva secunde." },
+		{ Id = "Medkit", Name = "Trusă medicală", Category = "Armor", Icon = "💊", Level = 1, Research = 5000, Price = 1200, Text = "Vindecă toată viața. Poate fi întreruptă." },
+		{ Id = "VestCommon", Name = "Vestă Comună", Category = "Armor", Icon = "🦺", Level = 1, Research = 6000, Price = 2000, Text = "+25 armură." },
+		{ Id = "VestRare", Name = "Vestă Rară", Category = "Armor", Icon = "🛡️", Level = 3, Research = 60000, Price = 15000, Text = "+50 armură." },
+		{ Id = "VestEpic", Name = "Vestă Epică", Category = "Armor", Icon = "🟪", Level = 6, Research = 600000, Price = 120000, Text = "+75 armură." },
+		{ Id = "VestLegendary", Name = "Vestă Legendară", Category = "Armor", Icon = "🟨", Level = 9, Research = 4000000, Price = 800000, Text = "+100 armură." },
+
+		-- Thief tools
+		{ Id = "DecoderGreen", Name = "Decoder Verde", Category = "Tools", Icon = "🟢", Level = 1, Research = 10000, Price = 3000, Text = "−1 apărare la o clădire. Se consumă." },
+		{ Id = "Lockpick", Name = "Lockpick", Category = "Tools", Icon = "🗝️", Level = 2, Research = 25000, Price = 4000, Text = "Deschide portbagajul altor jucători." },
+		{ Id = "MiniDrill", Name = "Mini-drill", Category = "Tools", Icon = "🪛", Level = 3, Research = 80000, Price = 12000, Text = "Deschide mai repede seifurile mici." },
+		{ Id = "DecoderRare", Name = "Decoder Rar", Category = "Tools", Icon = "🔵", Level = 5, Research = 300000, Price = 40000, Text = "−3 apărare la o clădire. Se consumă." },
+		{ Id = "UniversalKey", Name = "Cheia Universală", Category = "Tools", Icon = "🔑", Level = 6, Research = 1000000, Price = 150000, Text = "Deschide seifurile cu creaturi din baze." },
+		{ Id = "DecoderEpic", Name = "Decoder Epic", Category = "Tools", Icon = "🟣", Level = 8, Research = 3000000, Price = 400000, Text = "−5 apărare la o clădire. Se consumă." },
+
+		-- Base defense
+		{ Id = "FuseGreen", Name = "Siguranță Verde", Category = "Defense", Icon = "🟩", Level = 1, Research = 10000, Price = 3500, Text = "+1 apărare pentru o clădire." },
+		{ Id = "AlarmPersonal", Name = "Alarmă personală", Category = "Defense", Icon = "🚨", Level = 3, Research = 50000, Price = 10000, Text = "Te anunță când cineva îți sparge baza." },
+		{ Id = "FuseRare", Name = "Siguranță Rară", Category = "Defense", Icon = "🟦", Level = 4, Research = 250000, Price = 45000, Text = "+3 apărare pentru o clădire." },
+		{ Id = "AlarmClan", Name = "Alarmă de clan", Category = "Defense", Icon = "📢", Level = 5, Research = 400000, Price = 60000, Text = "Anunță tot clanul la o spargere." },
+		{ Id = "FuseEpic", Name = "Siguranță Epică", Category = "Defense", Icon = "🟪", Level = 7, Research = 2500000, Price = 350000, Text = "+5 apărare pentru o clădire." },
+		{ Id = "LaserTrap", Name = "Capcană cu lasere", Category = "Defense", Icon = "🔴", Level = 7, Research = 1500000, Price = 200000, Text = "Încetinește atacatorii din bază." },
+		{ Id = "ConcreteWalls", Name = "Ziduri de beton", Category = "Defense", Icon = "🧱", Level = 8, Research = 4000000, Price = 600000, Text = "Ziduri groase în jurul bazei." },
+
+		-- Vehicles (prices from the design document; research = 25% of the price)
+		{ Id = "Hatchback", Name = "Hatchback ruginit", Category = "Vehicles", Icon = "🚙", Level = 1, Research = 3750, Price = 15000, Text = "110 km/h · portbagaj 4." },
+		{ Id = "Sedan", Name = "Sedan de oraș", Category = "Vehicles", Icon = "🚗", Level = 2, Research = 15000, Price = 60000, Text = "140 km/h · portbagaj 6." },
+		{ Id = "Van", Name = "Dubă de livrări", Category = "Vehicles", Icon = "🚐", Level = 3, Research = 30000, Price = 120000, Text = "115 km/h · portbagaj 12." },
+		{ Id = "SportsCar", Name = "Mașină sport", Category = "Vehicles", Icon = "🏎️", Level = 4, Research = 100000, Price = 400000, Text = "190 km/h · portbagaj 5." },
+		{ Id = "SmallHeli", Name = "Elicopter mic", Category = "Vehicles", Icon = "🚁", Level = 5, Research = 375000, Price = 1500000, Text = "160 km/h în zbor · portbagaj 6." },
+		{ Id = "ArmoredSUV", Name = "SUV blindat", Category = "Vehicles", Icon = "🚓", Level = 6, Research = 225000, Price = 900000, Text = "150 km/h · portbagaj 10 · +50 armură." },
+		{ Id = "Supercar", Name = "Supercar", Category = "Vehicles", Icon = "🏁", Level = 7, Research = 1000000, Price = 4000000, Text = "240 km/h · portbagaj 4." },
+		{ Id = "ArmoredTruck", Name = "Camion blindat", Category = "Vehicles", Icon = "🚚", Level = 8, Research = 1500000, Price = 6000000, Text = "120 km/h · portbagaj 25 · +100 armură." },
+		{ Id = "TransportHeli", Name = "Elicopter de transport", Category = "Vehicles", Icon = "🛩️", Level = 9, Research = 2500000, Price = 10000000, Text = "200 km/h în zbor · portbagaj 15." },
+
+		-- Base blueprints
+		{ Id = "GrowCommon", Name = "Stație de creștere Comună", Category = "Base", Icon = "🌱", Level = 2, Research = 40000, Price = 15000, Text = "Ține o creatură Comună care face Esență." },
+		{ Id = "CargoBench", Name = "Bancul de Marfă", Category = "Base", Icon = "📦", Level = 2, Research = 50000, Price = 20000, Text = "Deschide marfa grea pentru pradă mai bună." },
+		{ Id = "SmallHouse", Name = "Casă mică", Category = "Base", Icon = "🏠", Level = 2, Research = 30000, Price = 25000, Text = "Prima clădire din Settlement." },
+		{ Id = "Garage", Name = "Garaj", Category = "Base", Icon = "🅿️", Level = 3, Research = 80000, Price = 50000, Text = "Ține vehiculele în bază." },
+		{ Id = "CollectionTable", Name = "Masa de Colecții", Category = "Base", Icon = "🗃️", Level = 3, Research = 90000, Price = 40000, Text = "Transformă seturi de obiecte în lăzi scumpe." },
+		{ Id = "Lab1", Name = "Laborator nivel 1", Category = "Base", Icon = "⚗️", Level = 4, Research = 400000, Price = 150000, Text = "Rafinează Esența în cristale." },
+		{ Id = "GrowRare", Name = "Stație de creștere Rară", Category = "Base", Icon = "🌿", Level = 5, Research = 600000, Price = 200000, Text = "Ține o creatură Rară." },
+		{ Id = "Lab2", Name = "Laborator nivel 2", Category = "Base", Icon = "🧪", Level = 7, Research = 3000000, Price = 900000, Text = "Rafinare mai rapidă, cristale mai pure." },
+		{ Id = "GrowEpic", Name = "Stație de creștere Epică", Category = "Base", Icon = "🍀", Level = 8, Research = 6000000, Price = 1500000, Text = "Ține o creatură Epică." },
+		{ Id = "Lab3", Name = "Laborator nivel 3", Category = "Base", Icon = "🔬", Level = 9, Research = 12000000, Price = 4000000, Text = "Cel mai bun laborator." },
+		{ Id = "GrowLegendary", Name = "Stație de creștere Legendară", Category = "Base", Icon = "🌳", Level = 10, Research = 30000000, Price = 10000000, Text = "Ține o creatură Legendară." },
+	},
+}
+
+-- Quick lookup: Config.BlackMarketById.Pistol -> the Pistol item.
+Config.BlackMarketById = {} :: { [string]: any }
+for _, item in Config.BlackMarket.Items do
+	Config.BlackMarketById[item.Id] = item
+end
+
 return Config
