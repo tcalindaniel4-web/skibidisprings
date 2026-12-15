@@ -1903,6 +1903,67 @@ local function addMotelColliders(building: Model)
 	folder.Parent = building
 end
 
+-- The Blender motel grounds (blender/motel_grounds.py -> assets/MotelGroundsBlender.rbxmx -> ServerStorage).
+-- Every piece is a slab from y = -1 up to its top; the sand disc is 600 studs wide round the motel origin.
+-- Studio's 3D importer may rescale and recentre the model, so it is sized and placed by its bounding box.
+-- The meshes don't collide; raised pieces get an invisible box each, the sand lets players stand on the terrain.
+local MOTEL_GROUNDS = {
+	Width = 600,
+	Lift = 0.15, -- keeps the sand mesh just above the terrain surface (no flicker)
+	PadHeight = 0.65, -- top of OfficePad / TrailerPad in the game (0.5 in Blender + Lift): the office and the trailer stand on it
+	Solid = { "Road", "Parking", "Walkway", "PoolDeck", "OfficePad", "TrailerPad", "TrailerDeck" },
+}
+
+local function isSolidGround(name: string): boolean
+	if string.find(name, "Lines", 1, true) then
+		return false
+	end
+	for _, prefix in MOTEL_GROUNDS.Solid do
+		if string.find(name, prefix, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+local function placeMotelGrounds(map: Instance, o: Vector3, template: Instance)
+	local grounds = template:Clone()
+	if not grounds:IsA("Model") then
+		warn("[MapBuilders] ServerStorage.MotelGroundsBlender should be a Model; skipped")
+		grounds:Destroy()
+		return
+	end
+	grounds.Name = "MotelGrounds"
+	local _, size = grounds:GetBoundingBox()
+	local width = math.max(size.X, size.Z)
+	if width > 0 then
+		grounds:ScaleTo(grounds:GetScale() * MOTEL_GROUNDS.Width / width)
+	end
+	local box, scaled = grounds:GetBoundingBox()
+	local bottom = box.Position - Vector3.new(0, scaled.Y / 2, 0)
+	grounds:PivotTo(grounds:GetPivot() + (o + Vector3.new(0, -1 + MOTEL_GROUNDS.Lift, 0) - bottom))
+	local colliders = folder(grounds, "Colliders")
+	for _, d in grounds:GetDescendants() do
+		if d:IsA("BasePart") and d.Parent ~= colliders then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			if isSolidGround(d.Name) then
+				local c = Instance.new("Part")
+				c.Name = d.Name .. "Collider"
+				c.Anchored = true
+				c.Transparency = 1
+				c.CanTouch = false
+				c.CastShadow = false
+				c.Size = d.Size
+				c.CFrame = d.CFrame
+				c.Parent = colliders
+			end
+		end
+	end
+	grounds.Parent = map
+end
+
 function MapBuilders.BuildMotel(map: Instance, origin: Vector3)
 	local rng = Random.new(777)
 	local o = origin
@@ -1914,23 +1975,30 @@ function MapBuilders.BuildMotel(map: Instance, origin: Vector3)
 	-- natural desert: flat around the motel, dunes at the edge (no square plate)
 	organicGround(o, MOTEL_GROUND.Radius, Enum.Material.Sand, Enum.Material.Sandstone, MOTEL_GROUND.Phase, MOTEL_GROUND.Rim, 12)
 	folder(map, "Ground") -- tells WorldBuilder not to add its flat placeholder plate
-	-- with the Blender motel the parking moves right, clear of its roadside sign at x = -58
-	local parkX = if blender then 20 else 0
-	part(map, {
-		Name = "Parking",
-		Size = Vector3.new(if blender then 140 else 120, 0.3, if blender then 50 else 60),
-		Position = o + Vector3.new(parkX, 0.15, if blender then 5 else 10),
-		Color = ASPHALT,
-		Material = Enum.Material.Asphalt,
-	})
-	for x = parkX - 50, parkX + 50, 12 do
+	-- The textured Blender grounds (road, parking, paths, pads, pool deck) replace the plain parking and road parts.
+	local groundsTemplate = ServerStorage:FindFirstChild("MotelGroundsBlender")
+	local grounds = groundsTemplate ~= nil
+	if groundsTemplate then
+		placeMotelGrounds(map, o, groundsTemplate)
+	else
+		-- with the Blender motel the parking moves right, clear of its roadside sign at x = -58
+		local parkX = if blender then 20 else 0
 		part(map, {
-			Name = "ParkingLine",
-			Size = Vector3.new(0.6, 0.1, 14),
-			Position = o + Vector3.new(x, 0.35, if blender then 20 else 30),
-			Color = Color3.new(1, 1, 1),
-			CanCollide = false,
+			Name = "Parking",
+			Size = Vector3.new(if blender then 140 else 120, 0.3, if blender then 50 else 60),
+			Position = o + Vector3.new(parkX, 0.15, if blender then 5 else 10),
+			Color = ASPHALT,
+			Material = Enum.Material.Asphalt,
 		})
+		for x = parkX - 50, parkX + 50, 12 do
+			part(map, {
+				Name = "ParkingLine",
+				Size = Vector3.new(0.6, 0.1, 14),
+				Position = o + Vector3.new(x, 0.35, if blender then 20 else 30),
+				Color = Color3.new(1, 1, 1),
+				CanCollide = false,
+			})
+		end
 	end
 
 	if template then
@@ -1946,7 +2014,7 @@ function MapBuilders.BuildMotel(map: Instance, origin: Vector3)
 		MapBuilders.BuildSimpleMotel(map, o)
 	end
 
-	MapBuilders.BuildMotelSurroundings(map, o, rng, blender)
+	MapBuilders.BuildMotelSurroundings(map, o, rng, blender, grounds)
 end
 
 -- Fallback when ServerStorage.MotelBlender is missing: the old simple block and pole sign
@@ -2026,25 +2094,27 @@ end
 
 -- Title office, Black Market, pool, palms, rocks and road. With the Blender motel (blender = true)
 -- the pool and palms move behind/beside it and nothing is scattered inside its footprint.
-function MapBuilders.BuildMotelSurroundings(map: Instance, o: Vector3, rng: Random, blender: boolean)
+function MapBuilders.BuildMotelSurroundings(map: Instance, o: Vector3, rng: Random, blender: boolean, grounds: boolean?)
 	local poolZ = if blender then 175 else 100
+	-- on the Blender grounds the office and the trailer stand on their concrete pads
+	local lift = if grounds then MOTEL_GROUNDS.PadHeight else 0
 
 	-- Title office: small blue building (TravelService/TitleService use the name)
 	local office = part(map, {
 		Name = "TitleOffice",
 		Size = Vector3.new(16, 10, 14),
-		Position = o + Vector3.new(84, 5, -5), -- next to the parking lot, not on it
+		Position = o + Vector3.new(84, 5 + lift, -5), -- next to the parking lot, not on it
 		Color = Color3.fromRGB(70, 110, 200),
 		Material = Enum.Material.Concrete,
 	})
 	label(office, "Biroul de Titluri", Color3.fromRGB(150, 200, 255))
-	neonSign(map, CFrame.new(o + Vector3.new(84, 11.5, -12.4)), "TITLURI", Color3.fromRGB(0, 230, 255), 12)
+	neonSign(map, CFrame.new(o + Vector3.new(84, 11.5 + lift, -12.4)), "TITLURI", Color3.fromRGB(0, 230, 255), 12)
 
 	-- Black Market trailer (logic comes later)
 	local trailer = part(map, {
 		Name = "BlackMarket",
 		Size = Vector3.new(10, 9, 22),
-		Position = o + Vector3.new(-84, 4.5, -5), -- next to the parking lot, not on it
+		Position = o + Vector3.new(-84, 4.5 + lift, -5), -- next to the parking lot, not on it
 		Color = Color3.fromRGB(45, 40, 50),
 		Material = Enum.Material.DiamondPlate,
 	})
@@ -2103,7 +2173,10 @@ function MapBuilders.BuildMotelSurroundings(map: Instance, o: Vector3, rng: Rand
 		end
 	end
 
-	-- Road out of the motel toward the exit gate
+	-- Road out of the motel toward the exit gate (part of the Blender grounds when they are there)
+	if grounds then
+		return
+	end
 	part(map, {
 		Name = "Road",
 		Size = Vector3.new(20, 0.3, 160),
