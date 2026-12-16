@@ -1171,6 +1171,47 @@ def group_by_material(objs):
 		out.append(ob)
 	return out
 
+# ---------------------------------------------------------------- Roblox export (stage 5 + fbx)
+COLLISION_BOXES = {
+	# name: (x0, x1, half width, z0, z1) — invisible boxes the game collides with
+	"Collision_Lower": (-2.38, 2.40, 1.00, 0.10, 0.82),
+	"Collision_Upper": (-1.80, 0.92, 0.80, 0.82, 1.42),
+	"Collision_Wing": (-2.39, -1.90, 0.91, 1.08, 1.40),
+}
+
+
+def build_collision():
+	obs = []
+	for name, (x0, x1, hw, z0, z1) in COLLISION_BOXES.items():
+		v, f = prism([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], "y", -hw, hw)
+		obs.append(new_obj(name, v, f, ["Under"], smooth=False))
+	return obs
+
+
+def export_fbx(path, light=False):
+	if light:
+		for ob in COLL.objects:
+			if ob.type == "MESH" and not ob.name.startswith("Collision") and tri_count(ob) > 1000:
+				m = ob.modifiers.new("Light", "DECIMATE")
+				m.ratio = 0.25
+	bpy.ops.object.select_all(action="DESELECT")
+	for ob in COLL.objects:
+		ob.select_set(True)
+	bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={"MESH", "EMPTY"},
+	                         apply_unit_scale=True, use_mesh_modifiers=True, path_mode="COPY", embed_textures=True)
+	tris = 0
+	dg = bpy.context.evaluated_depsgraph_get()
+	for ob in COLL.objects:
+		if ob.type == "MESH" and not ob.name.startswith("Collision"):
+			me = ob.evaluated_get(dg).to_mesh()
+			tris += sum(len(p.vertices) - 2 for p in me.polygons)
+			ob.evaluated_get(dg).to_mesh_clear()
+	print(f"EXPORTED {path} ({os.path.getsize(path) // 1024} KB, {tris} visible tris)")
+	if light:
+		for ob in COLL.objects:
+			for m in list(ob.modifiers):
+				ob.modifiers.remove(m)
+
 # ---------------------------------------------------------------- checks
 def tri_count(ob):
 	return sum(len(p.vertices) - 2 for p in ob.data.polygons)
@@ -1387,6 +1428,14 @@ def main():
 	good = check(objs) and good
 	if not good:
 		raise RuntimeError("CHECK FAIL")
+	if DO_FBX:
+		if STAGE < 5:
+			raise RuntimeError("fbx needs stage 5")
+		build_collision()
+		export_fbx(os.path.join(HERE, "m4_widebody.fbx"))
+		bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "m4_widebody.blend"))
+		print("SAVED", os.path.join(HERE, "m4_widebody.blend"))
+		export_fbx(os.path.join(HERE, "m4_widebody_light.fbx"), light=True)
 	global WHEELS_OBJ
 	WHEELS_OBJ = wheels
 	if DO_RENDER:
