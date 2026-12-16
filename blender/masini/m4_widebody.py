@@ -57,7 +57,8 @@ def table(points, smooth=0):
 	return lambda x: float(np.interp(x, xs, zs))
 
 
-z_top = table(PROF["top"], smooth=2)
+# the roof fin is its own part: drop its bump from the traced roof line
+z_top = table([p for p in PROF["top"] if not (-1.08 < p[0] < -0.78)], smooth=2)
 z_shoulder = table(PROF["shoulder"])
 z_belt = table(PROF["belt"])
 z_bottom_base = table([(-2.5, 0.31), (-1.92, 0.30), (-1.80, 0.19), (1.80, 0.19), (1.92, 0.225), (2.5, 0.225)])
@@ -170,7 +171,7 @@ def srgb(hexstr):
 
 
 def make_materials():
-	mat("Paint", srgb("8E4FC9"), metal=0.3, rough=0.38, coat=0.6)
+	mat("Paint", srgb("8E4FC9"), metal=0.3, rough=0.45, coat=0.35)
 	mat("Under", srgb("101113"), rough=0.9)
 	mat("Trim", srgb("17181A"), rough=0.55)
 	mat("Glass", srgb("0A0D12"), metal=0.0, rough=0.35)
@@ -314,21 +315,44 @@ def densify(poly, step, closed=True):
 	return out
 
 
+def inside_poly(pts, poly):
+	"""Even-odd test for many points (n, 2) against a closed polygon."""
+	x, y = pts[:, 0], pts[:, 1]
+	res = np.zeros(len(pts), bool)
+	px, py = poly[:, 0], poly[:, 1]
+	qx, qy = np.roll(px, -1), np.roll(py, -1)
+	for ax, ay, bx, by in zip(px, py, qx, qy):
+		c = ((ay > y) != (by > y)) & (x < (bx - ax) * (y - ay) / (by - ay + 1e-12) + ax)
+		res ^= c
+	return res
+
+
 def fill_polygon(poly, subdiv=1):
-	"""2D polygon -> triangles (verts as (u, v), faces)."""
-	bm = bmesh.new()
-	vs = [bm.verts.new((u, v, 0)) for (u, v) in poly]
-	f = bm.faces.new(vs)
-	bmesh.ops.triangulate(bm, faces=[f], quad_method="BEAUTY", ngon_method="BEAUTY")
-	for _ in range(subdiv):
-		bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
-		bmesh.ops.triangulate(bm, faces=bm.faces[:])
-	bmesh.ops.beautify_fill(bm, faces=bm.faces[:], edges=bm.edges[:])
-	verts = [(v.co.x, v.co.y) for v in bm.verts]
-	idx = {v: i for i, v in enumerate(bm.verts)}
-	faces = [tuple(idx[v] for v in f.verts) for f in bm.faces]
-	bm.free()
-	return verts, faces
+	"""2D polygon -> even triangles: the boundary plus an interior grid, constrained Delaunay.
+	Grid spacing = the boundary spacing x 1.6 (subdiv=1) — no long slivers, so a patch laid on a
+	curved panel follows it instead of cutting under it."""
+	from mathutils.geometry import delaunay_2d_cdt
+	b = np.array(poly, float)
+	seg = np.linalg.norm(np.roll(b, -1, 0) - b, axis=1)
+	step = float(np.median(seg)) * (1.6 if subdiv else 3.0)
+	lo, hi = b.min(0), b.max(0)
+	gx, gy = np.meshgrid(np.arange(lo[0] + step / 2, hi[0], step), np.arange(lo[1] + step / 2, hi[1], step))
+	g = np.c_[gx.ravel(), gy.ravel()]
+	g = g[inside_poly(g, b)]
+	if len(g):  # keep grid points away from the boundary
+		d = np.min(np.linalg.norm(g[:, None, :] - b[None, :, :], axis=2), axis=1)
+		g = g[d > step * 0.55]
+	pts = [Vector((u, v)) for (u, v) in b] + [Vector((u, v)) for (u, v) in g]
+	n = len(b)
+	edges = [(i, (i + 1) % n) for i in range(n)]
+	vs, _, faces, _, _, _ = delaunay_2d_cdt(pts, edges, [], 0, 1e-7)
+	verts = [(v.x, v.y) for v in vs]
+	keep = []
+	for f in faces:
+		c = np.mean([verts[i] for i in f], axis=0)
+		if inside_poly(np.array([c]), b)[0]:
+			keep.append(tuple(f))
+	return verts, keep
 
 
 class Projector:
@@ -534,14 +558,14 @@ def build_taillights(P):
 def build_glass(P):
 	g = []
 	win = PROF["window"]
-	g.append(patch("Glass_Side", P, "side", win, 0.008, ["Glass"], step=0.015))
+	g.append(patch("Glass_Side", P, "side", win, 0.008, ["Glass"], step=0.025))
 	# windscreen and rear window, laid from above (u = x, v = y)
 	xb, xt = WS_BASE_X - 0.03, PROF["roof_front"][0] + 0.03
 	ws = [(xb, 0.0), (xb, 0.66), (lerp(xb, xt, 0.5), 0.63), (xt, 0.57), (xt, 0.0)]
-	g.append(patch("Glass_Windscreen", P, "top", densify(ws, 0.03, closed=True), 0.008, ["Glass"], step=0.025))
+	g.append(patch("Glass_Windscreen", P, "top", densify(ws, 0.03, closed=True), 0.008, ["Glass"], step=0.035))
 	xa, xd = PROF["roof_rear"][0] - 0.03, DECK_X + 0.04
 	rw = [(xa, 0.0), (xa, 0.56), (lerp(xa, xd, 0.5), 0.62), (xd, 0.64), (xd, 0.0)]
-	g.append(patch("Glass_Rear", P, "top", densify(rw, 0.03, closed=True), 0.008, ["Glass"], step=0.025))
+	g.append(patch("Glass_Rear", P, "top", densify(rw, 0.03, closed=True), 0.008, ["Glass"], step=0.035))
 	# black frame around the side window
 	g.append(strip("WindowFrame", P, "side", win, 0.016, 0.009, ["Trim"], closed=True))
 	return g
@@ -1227,11 +1251,12 @@ def setup_render(sc):
 		d = Vector(rot_to) - Vector(loc)
 		ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 
-	light("Softbox", (0.5, 1.5, 6), 380, 5)
-	light("Key", (6, 5, 3.5), 550, 4)
-	light("Fill", (-5, -6, 3), 350, 4)
-	light("Rim", (-7, 3, 2.5), 350, 3)
-	light("FrontFill", (7, -3, 1.5), 250, 3)
+	light("Softbox", (0.5, 1.5, 6), 230, 5)
+	light("Key", (6, 5, 3.5), 420, 4)
+	light("Fill", (-5, -6, 3), 300, 4)
+	light("Rim", (-7, 3, 2.5), 300, 3)
+	light("FrontFill", (7, -3, 1.5), 220, 3)
+	light("RearFill", (-7, -2, 1.5), 200, 3)
 	bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0))
 	g = bpy.context.active_object; g.name = "Ground"; g.data.materials.append(MATS["Ground"])
 	sc.render.use_freestyle = True
@@ -1287,7 +1312,7 @@ def render_views(sc, names):
 		cfg = VIEWS[v]
 		cam = camera(sc, "Cam_" + v, cfg["loc"], cfg["target"], cfg.get("lens", 50), cfg.get("ortho"))
 		if v == "top":
-			cam.rotation_euler = (0, 0, -math.pi / 2)
+			cam.rotation_euler = (0, 0, math.pi)  # nose to the left, like the side view
 		sc.camera = cam
 		if WHEELS_OBJ:
 			steer(WHEELS_OBJ, 25 if v == "side_steer" else 0)
@@ -1309,6 +1334,27 @@ def overlay_side(path):
 	mix[..., 3] = 1
 	o = bpy.data.images.new("ov", w, h); o.pixels[:] = mix.ravel()
 	o.filepath_raw = path.replace("_side.png", "_side_overlay.png"); o.file_format = "PNG"; o.save()
+	print("RENDER", o.filepath_raw)
+	return o.filepath_raw
+
+
+def make_sheet(paths):
+	"""All views on one 3x3 sheet (half size each): preview/m4_sheet.png."""
+	tiles = []
+	for pth in paths:
+		im = bpy.data.images.load(pth)
+		w, h = im.size
+		a = np.array(im.pixels[:], np.float32).reshape(h, w, 4)
+		a = a[: h // 2 * 2, : w // 2 * 2].reshape(h // 2, 2, w // 2, 2, 4).mean((1, 3))
+		tiles.append(a)
+	th, tw = tiles[0].shape[:2]
+	sheet = np.zeros((th * 3, tw * 3, 4), np.float32)
+	for i, t in enumerate(tiles):
+		r, c = 2 - i // 3, i % 3  # first tile top-left (image rows are bottom-up)
+		sheet[r * th:(r + 1) * th, c * tw:(c + 1) * tw] = t
+	sheet[..., 3] = 1
+	o = bpy.data.images.new("sheet", tw * 3, th * 3); o.pixels[:] = sheet.ravel()
+	o.filepath_raw = os.path.join(PREVIEW, "m4_sheet.png"); o.file_format = "PNG"; o.save()
 	print("RENDER", o.filepath_raw)
 
 
@@ -1345,10 +1391,12 @@ def main():
 	WHEELS_OBJ = wheels
 	if DO_RENDER:
 		setup_render(sc)
-		names = OPT.get("views", "side,front,front34,rear34").split(",")
+		names = OPT.get("views", "front34,rear34,side,front,rear,top,side_steer,wheel").split(",")
 		paths = render_views(sc, names)
 		if "side" in names:
-			overlay_side(paths[names.index("side")])
+			paths.append(overlay_side(paths[names.index("side")]))
+		if len(paths) >= 9:
+			make_sheet(paths[:9])
 
 
 main()
