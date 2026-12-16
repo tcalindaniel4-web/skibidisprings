@@ -986,6 +986,167 @@ def check_clearance(body, wheels):
 	print("CHECK tyre sizes", sizes)
 	return ok and len(sizes) == 1
 
+# ---------------------------------------------------------------- materials, textures, export groups (stage 5)
+TEX = os.path.join(HERE, "tex")
+
+
+def save_png(name, rgb):
+	"""rgb: float array (h, w, 3) in 0..1, row 0 = top. Written to blender/masini/tex/<name>.png."""
+	os.makedirs(TEX, exist_ok=True)
+	h, w, _ = rgb.shape
+	img = bpy.data.images.new(name, w, h)
+	rgba = np.concatenate([np.clip(rgb, 0, 1), np.ones((h, w, 1))], -1)[::-1].astype(np.float32)
+	img.pixels[:] = rgba.ravel()
+	img.filepath_raw = os.path.join(TEX, name + ".png")
+	img.file_format = "PNG"
+	img.save()
+	return img
+
+
+def make_textures():
+	rng = np.random.default_rng(7)
+	# carbon: 2x2 twill, 8 tows per tile
+	n = 256
+	y, x = np.mgrid[0:n, 0:n]
+	cell = 16
+	cx, cy = x // cell, y // cell
+	horiz = ((cx + cy) // 2) % 2 == 0
+	t = np.where(horiz, (y % cell) / cell, (x % cell) / cell)
+	v = 0.075 + 0.05 * np.sin(np.pi * t) + 0.012 * rng.standard_normal((n, n))
+	carbon = np.dstack([v * 0.95, v * 0.97, v * 1.05])
+	# tyre: v runs along the tyre profile (outer sidewall, tread, inner sidewall, inside); u around
+	w, h = 1024, 256
+	y, x = np.mgrid[0:h, 0:w]
+	vv = 1 - y / h
+	base = 0.085 + 0.01 * rng.standard_normal((h, w))
+	tyre = np.dstack([base * 0.95, base * 0.97, base * 1.05])
+	lo, hi = TYRE_V_TREAD
+	tread = (vv > lo) & (vv < hi)
+	k = (vv - lo) / (hi - lo)                        # 0..1 across the tread
+	blocks = 48
+	phase = (x / w * blocks + np.where(k < 0.5, 0.0, 0.5) + (k - 0.5) * 0.6) % 1.0
+	groove = (phase < 0.16) | (np.abs(k - 0.5) < 0.035) | (np.abs(k - 0.2) < 0.02) | (np.abs(k - 0.8) < 0.02)
+	g = tread & groove
+	tyre[g] *= 0.35
+	tyre[tread & ~groove] *= 1.15
+	ring = (~tread) & (np.abs(vv - (lo * 0.55)) < 0.012)
+	tyre[ring] = 0.16                                 # thin raised ring on the sidewall
+	# disc: drilled holes in arcs, planar UV over the disc (0.4 m square)
+	n = 256
+	y, x = np.mgrid[0:n, 0:n]
+	px = (x / n - 0.5) * 0.4; pz = (0.5 - y / n) * 0.4
+	r = np.hypot(px, pz); a = np.arctan2(pz, px)
+	disc = np.full((n, n, 3), 0.30) + 0.03 * rng.standard_normal((n, n, 1))
+	disc *= (0.85 + 0.15 * np.cos(r * 220))[..., None]  # turned grooves
+	for arm in range(12):
+		for j, rr in enumerate((0.115, 0.135, 0.155, 0.175)):
+			aa = 2 * np.pi * arm / 12 + j * 0.10
+			hx, hz = rr * np.cos(aa), rr * np.sin(aa)
+			disc[np.hypot(px - hx, pz - hz) < 0.0055] = 0.05
+	disc[r < 0.088] = 0.18
+	return {"carbon": save_png("m4_carbon", carbon), "tyre": save_png("m4_tyre", tyre),
+	        "disc": save_png("m4_disc", disc)}
+
+
+def textured(matname, img):
+	m = MATS[matname]
+	nt = m.node_tree
+	tex = nt.nodes.new("ShaderNodeTexImage")
+	tex.image = img
+	nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+
+
+def uv_box(me, tile=0.25):
+	"""Box projection: each face takes the two world axes across its main normal."""
+	uv = me.uv_layers.new(name="UVMap") if not me.uv_layers else me.uv_layers[0]
+	for p in me.polygons:
+		n = p.normal
+		ax = max(range(3), key=lambda i: abs(n[i]))
+		i, j = [(1, 2), (0, 2), (0, 1)][ax]
+		for li in p.loop_indices:
+			co = me.vertices[me.loops[li].vertex_index].co
+			uv.data[li].uv = (co[i] / tile, co[j] / tile)
+
+
+def uv_wheel(me, kind, out=1):
+	"""Tyre: u = angle around the axle, v = position along the tyre profile. Disc: planar over x/z."""
+	uv = me.uv_layers.new(name="UVMap") if not me.uv_layers else me.uv_layers[0]
+	for p in me.polygons:
+		us = []
+		for li in p.loop_indices:
+			co = me.vertices[me.loops[li].vertex_index].co
+			if kind == "disc":
+				uv.data[li].uv = (co.x / 0.4 + 0.5, co.z / 0.4 + 0.5)
+				continue
+			a = (math.atan2(co.z, co.x) / (2 * math.pi)) % 1.0
+			us.append((li, a, co))
+		if kind == "tyre" and us:
+			amax = max(a for _, a, _ in us)
+			for li, a, co in us:
+				if amax - a > 0.5:
+					a += 1.0  # face across the seam
+				uv.data[li].uv = (a, tyre_v(co, out))
+
+
+TYRE_V_TREAD = (0.34, 0.60)
+
+
+def tyre_v(co, out=1):
+	"""v along the profile: outer bead 0 -> outer sidewall -> tread (TYRE_V_TREAD) -> inner sidewall -> 0.9."""
+	r = math.hypot(co.x, co.z)
+	y = co.y * out  # + toward the outside of the car on both sides
+	lo, hi = TYRE_V_TREAD
+	if r > TYRE_R * 0.995:                     # tread band, y from +0.10 (outer) to -0.10 (inner)
+		return lo + (0.10 - y) / 0.20 * (hi - lo)
+	f = (r - 0.276) / (TYRE_R - 0.276)         # 0 at the bead, 1 at the shoulder
+	return lo * f if y > 0 else 1 - 0.1 - (1 - 0.1 - hi) * f
+
+
+def apply_finish(objs):
+	imgs = make_textures()
+	textured("Carbon", imgs["carbon"]); textured("Tyre", imgs["tyre"]); textured("Disc", imgs["disc"])
+	for ob in objs:
+		if ob.type != "MESH":
+			continue
+		name = ob.name.split("_")[0]
+		if name == "Tyre":
+			# the right-hand wheels are mirrored: use |y| so both get the same tyre map
+			uv_wheel(ob.data, "tyre", 1 if ob.name.endswith("L") else -1)
+		elif name == "Disc":
+			uv_wheel(ob.data, "disc")
+		else:
+			uv_box(ob.data)
+
+
+def group_by_material(objs):
+	"""Body parts -> one object per material ('Body_Paint', 'Body_Carbon', ...). Wheel parts stay as they are."""
+	groups = {}
+	for ob in [o for o in objs if o.type == "MESH" and o.parent is None]:
+		me = ob.data
+		for mi, m in enumerate(me.materials):
+			bm = bmesh.new(); bm.from_mesh(me)
+			bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index != mi], context="FACES")
+			if bm.faces:
+				groups.setdefault(m.name, bmesh.new())
+				tmp = bpy.data.meshes.new("tmp"); bm.to_mesh(tmp)
+				groups[m.name].from_mesh(tmp)
+				bpy.data.meshes.remove(tmp)
+			bm.free()
+		bpy.data.objects.remove(ob)
+	out = []
+	for mname, bm in groups.items():
+		me = bpy.data.meshes.new("Body_" + mname)
+		bm.to_mesh(me); bm.free()
+		me.materials.append(MATS[mname])
+		for p in me.polygons:
+			p.material_index = 0
+		ob = bpy.data.objects.new("Body_" + mname, me)
+		COLL.objects.link(ob)
+		me.shade_smooth()
+		me.set_sharp_from_angle(angle=math.radians(40 if mname == "Paint" else 30))
+		out.append(ob)
+	return out
+
 # ---------------------------------------------------------------- checks
 def tri_count(ob):
 	return sum(len(p.vertices) - 2 for p in ob.data.polygons)
@@ -1026,7 +1187,7 @@ def check(objs):
 	if me > 0.002:
 		print("CHECK FAIL asymmetric"); ok = False
 	size = maxs - mins
-	body = next(o for o in objs if o.name == "Body")
+	body = next(o for o in objs if o.name in ("Body", "Body_Paint"))
 	size.z = max((body.matrix_world @ Vector(c)).z for c in body.bound_box)  # body height: no fin, no wing
 	print(f"CHECK size L {size.x:.3f} W {size.y:.3f} H {size.z:.3f}  (ref L 4.794 / H 1.393; W 2.007 at arches)"
 	      f"  total tris {total}")
@@ -1035,6 +1196,8 @@ def check(objs):
 	for v, ref, tol in ((size.x, ref_len, 0.03), (size.z, 1.393, 0.05)):
 		if abs(v - ref) / ref > tol:
 			print(f"CHECK FAIL size {v:.3f} vs {ref}"); ok = False
+	if total > 45000:
+		print(f"CHECK FAIL total triangles {total} > 45000"); ok = False
 	print("CHECK", "PASS" if ok else "FAIL")
 	return ok
 
@@ -1168,9 +1331,14 @@ def main():
 		objs += [o for o in COLL.objects if o.type == "MESH" and o.parent and o not in objs]
 	else:
 		objs += build_placeholder_wheels()
-	good = check(objs)
+	good = True
 	if wheels and not check_clearance(body, wheels):
 		print("CHECK FAIL clearance"); good = False
+	if STAGE >= 5:
+		apply_finish(objs)
+		wheel_parts_ = [o for o in objs if o.parent]
+		objs = group_by_material(objs) + wheel_parts_
+	good = check(objs) and good
 	if not good:
 		raise RuntimeError("CHECK FAIL")
 	global WHEELS_OBJ
