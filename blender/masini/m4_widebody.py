@@ -177,7 +177,7 @@ def make_materials():
 	mat("LightHousing", srgb("121416"), metal=0.6, rough=0.2)
 	mat("LED", (1, 1, 1), emit=(0.85, 0.92, 1.0), emit_k=6.0)
 	mat("TailRed", srgb("8E0B0B"), rough=0.2, emit=(1.0, 0.05, 0.03), emit_k=2.5)
-	mat("Carbon", srgb("1A1B1E"), metal=0.2, rough=0.35, coat=0.8)
+	mat("Carbon", srgb("1A1B1E"), metal=0.1, rough=0.55, coat=0.15)
 	mat("Tyre", srgb("16181B"), rough=0.85)
 	mat("Rim", srgb("1F2126"), metal=0.6, rough=0.35)
 	mat("Bronze", srgb("3D382B"), metal=0.8, rough=0.35)
@@ -282,6 +282,11 @@ def build_body():
 			faces.append((ri * n + j, ri * n + (j + 1) % n, ci))
 			mi.append(0)
 	ob = new_obj("Body", verts, faces, ["Paint", "Under"], mi, sharp_deg=50)
+	me = ob.data
+	up = max(me.polygons, key=lambda p: p.center.z).normal.z > 0  # are the normals outward?
+	for p in me.polygons:
+		nz = p.normal.z if up else -p.normal.z
+		p.material_index = 1 if nz < -0.55 else 0
 	return ob
 
 
@@ -516,8 +521,9 @@ def build_intakes(P):
 
 def build_taillights(P):
 	ox, sg = -1.55, -1
-	pts = [("F", 0.40, 0.885), ("F", 0.80, 0.905), ("S", -2.12, 0.912), ("S", -1.93, 0.898), ("S", -1.97, 0.878),
-	       ("S", -2.14, 0.80), ("F", 0.84, 0.775), ("F", 0.74, 0.79), ("F", 0.70, 0.858), ("F", 0.40, 0.862)]
+	pts = [("F", 0.33, 0.900), ("F", 0.60, 0.912), ("F", 0.80, 0.918), ("S", -2.12, 0.918), ("S", -1.93, 0.902),
+	       ("S", -1.97, 0.878), ("S", -2.14, 0.79), ("F", 0.86, 0.765), ("F", 0.72, 0.775), ("F", 0.66, 0.848),
+	       ("F", 0.45, 0.852), ("F", 0.33, 0.868)]
 	out = wrap_outline(P, pts, ox, sg)
 	t = patch("TailLights", P, "wrap", out, 0.006, ["TailRed"], step=0.012, subdiv=1, ox=ox, sign=sg)
 	return [t]
@@ -578,7 +584,7 @@ def build_wheel_wells(body_half):
 	verts, faces = [], []
 	for key, (cx, cz) in ARCH_C.items():
 		r = ARCH_R - 0.006
-		yi, yo = 0.52, WB_ARCH - 0.02
+		yi, yo = 0.45, WB_ARCH - 0.02
 		base = len(verts)
 		angs = np.radians(np.arange(0, 180.1, 7.5))
 		for a in angs:
@@ -612,6 +618,213 @@ def build_placeholder_wheels():
 		obs.append(ob)
 	return obs
 
+
+# ---------------------------------------------------------------- widebody kit (stage 3)
+def prism(outline, axis, a0, a1):
+	"""Closed 2D outline extruded between a0 and a1 along an axis ('y': outline is (x, z); 'z': (x, y);
+	'x': (y, z)). Returns verts, faces (one solid, capped)."""
+	n = len(outline)
+	verts = []
+	for a in (a0, a1):
+		for (u, v) in outline:
+			verts.append({"y": (u, a, v), "z": (u, v, a), "x": (a, u, v)}[axis])
+	faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
+	for i in range(n):
+		j = (i + 1) % n
+		faces.append((i, j, n + j, n + i))
+	return verts, faces
+
+
+def merge(parts):
+	verts, faces = [], []
+	for v, f in parts:
+		b = len(verts)
+		verts += list(v)
+		faces += [tuple(i + b for i in ff) for ff in f]
+	return verts, faces
+
+
+def loft_x(sections):
+	"""Closed (y, z) polygons at increasing x -> capped solid (all sections same point count)."""
+	n = len(sections[0][1])
+	verts = [(x, y, z) for (x, poly) in sections for (y, z) in poly]
+	faces = [tuple(range(n - 1, -1, -1))]
+	k = len(sections)
+	faces.append(tuple((k - 1) * n + i for i in range(n)))
+	for s_ in range(k - 1):
+		for i in range(n):
+			j = (i + 1) % n
+			faces.append((s_ * n + i, s_ * n + j, (s_ + 1) * n + j, (s_ + 1) * n + i))
+	return verts, faces
+
+
+def build_rivets_and_seams(P):
+	objs, rv, rf = [], [], []
+
+	def rivet(x, z):
+		o = Vector((x, 4, z)); d = Vector((0, -1, 0))
+		loc, nrm, _, _ = P.bvh.ray_cast(o, d)
+		if loc is None:
+			return
+		if nrm.dot(d) > 0:
+			nrm = -nrm
+		t1 = nrm.cross(Vector((0, 0, 1))).normalized(); t2 = nrm.cross(t1)
+		b = len(rv)
+		for k in range(8):
+			a = 2 * math.pi * k / 8
+			rv.append(tuple(loc + nrm * 0.002 + (t1 * math.cos(a) + t2 * math.sin(a)) * 0.0085))
+		rv.append(tuple(loc + nrm * 0.0065))
+		for k in range(8):
+			rf.append((b + k, b + (k + 1) % 8, b + 8))
+
+	for key, (cx, cz) in ARCH_C.items():
+		rs = ARCH_R + (0.095 if key == "F" else 0.105)
+		arc = [(cx + rs * math.cos(a), cz + rs * math.sin(a)) for a in np.radians(np.arange(0, 180.1, 5))]
+		line = [(arc[0][0], 0.21)] + arc + [(arc[-1][0], 0.21)]
+		objs.append(strip("FenderSeam_" + key, P, "side", line, 0.006, 0.0015, ["Trim"]))
+		rr = ARCH_R + (0.062 if key == "F" else 0.07)
+		for a in np.radians(np.linspace(8, 172, 11)):
+			rivet(cx + rr * math.cos(a), cz + rr * math.sin(a))
+		for z in (0.24, 0.30):
+			rivet(cx + rr + 0.01, z); rivet(cx - rr - 0.01, z)
+	v, f = mirror_y(rv, rf)
+	objs.append(new_obj("Rivets", v, f, ["Disc"], smooth=False))
+	return objs
+
+
+def build_splitter():
+	"""Carbon front splitter: blade under the bumper, vertical lip, and end fences."""
+	ys = np.linspace(0, 0.95, 20)
+	tip = [X_FRONT + 0.095 - 0.30 * (y ** 2.5) for y in ys]
+	plan = [(1.86, 0.0)] + [(1.86, 0.95)] + [(t, y) for t, y in reversed(list(zip(tip, ys)))]
+	plan = [(x, y) for (x, y) in plan]
+	full = plan + [(x, -y) for (x, y) in reversed(plan[1:-1])]
+	parts = [prism(full, "z", 0.125, 0.152)]
+	# vertical lip between the bumper bottom and the blade, following the nose curve
+	lip_pts = [(t - 0.06, y) for t, y in zip(tip, ys)]
+	lip = [(x, y) for (x, y) in lip_pts] + [(x - 0.02, y) for (x, y) in reversed(lip_pts)]
+	lip_full = lip  # left half only, mirrored below with the fences
+	fence = [(1.88, 0.125), (2.20, 0.125), (2.26, 0.17), (2.10, 0.245), (1.88, 0.24)]
+	vl, fl = merge([prism(lip_full, "z", 0.15, 0.232), prism(fence, "y", 0.925, 0.94)])
+	vl, fl = mirror_y(vl, fl)
+	v, f = merge(parts + [(vl, fl)])
+	return new_obj("Splitter", v, f, ["Carbon"], sharp_deg=30)
+
+
+def build_skirts():
+	sec = [(0.84, 0.205), (0.93, 0.205), (0.985, 0.14), (1.002, 0.088), (0.97, 0.082), (0.86, 0.10)]
+	xs = np.linspace(-1.02, 1.00, 24)
+	sections = []
+	for x in xs:
+		e = min(1.0, (x + 1.02) / 0.10, (1.00 - x) / 0.10)
+		sections.append((x, [(0.84 + (y - 0.84) * (0.4 + 0.6 * e), z) for (y, z) in sec]))
+	v1, f1 = loft_x(sections)
+	fin = [(-0.80, 0.088), (-1.03, 0.088), (-1.03, 0.19), (-0.98, 0.19)]
+	v, f = merge([(v1, f1), prism(fin, "y", 0.99, 1.003)])
+	v, f = mirror_y(v, f)
+	return new_obj("SideSkirts", v, f, ["Carbon"], sharp_deg=30)
+
+
+def build_diffuser():
+	parts = []
+	# main body: sloped floor rising to the rear, flat top against the bumper
+	prof = [(-1.84, 0.305), (-1.84, 0.16), (-2.36, 0.215), (-2.36, 0.305)]
+	parts.append(prism(prof, "y", -0.88, 0.88))
+	for y in (0.0, 0.22, -0.22, 0.80, -0.80):
+		fin = [(-1.96, 0.30), (-1.96, 0.15), (-2.39, 0.20), (-2.39, 0.30)]
+		parts.append(prism(fin, "y", y - 0.006, y + 0.006))
+	v, f = merge(parts)
+	return new_obj("Diffuser", v, f, ["Carbon"], sharp_deg=30)
+
+
+def build_exhausts():
+	parts_o, parts_i = [], []
+	for yc in (0.50, 0.625, -0.50, -0.625):
+		zc, r = 0.255, 0.046
+		circ = [(yc + r * math.cos(a), zc + r * math.sin(a)) for a in np.radians(np.arange(0, 360, 20))]
+		inner = [(yc + (r - 0.006) * math.cos(a), zc + (r - 0.006) * math.sin(a)) for a in np.radians(np.arange(0, 360, 20))]
+		n = len(circ)
+		verts = [(-2.22, y, z) for (y, z) in circ] + [(-2.41, y, z) for (y, z) in circ] + \
+		        [(-2.41, y, z) for (y, z) in inner] + [(-2.30, y, z) for (y, z) in inner]
+		faces = []
+		for i in range(n):
+			j = (i + 1) % n
+			faces += [(i, j, n + j, n + i), (n + i, n + j, 2 * n + j, 2 * n + i), (2 * n + i, 2 * n + j, 3 * n + j, 3 * n + i)]
+		parts_o.append((verts, faces))
+		parts_i.append(([(-2.30, y, z) for (y, z) in inner], [tuple(range(n))]))
+	v, f = merge(parts_o)
+	ob = new_obj("Exhausts", v, f, ["Chrome"], sharp_deg=60)
+	v, f = merge(parts_i)
+	ob2 = new_obj("ExhaustInner", v, f, ["Under"], smooth=False)
+	return [ob, ob2]
+
+
+def build_wing():
+	"""GT wing: airfoil main plane, end plates, two swan-neck mounts."""
+	parts = []
+	le, te, zc, aoa = -1.93, -2.35, 1.300, math.radians(7)
+	foil = []
+	for t in np.linspace(0, 1, 14):
+		x = lerp(le, te, t)
+		th = 0.036 * (1 - t) ** 0.6 * (t ** 0.35) * 2.2 + 0.004
+		foil.append((x, zc + (x - le) * -math.tan(aoa) + th * 0.65))
+	for t in np.linspace(1, 0, 14)[1:-1]:
+		x = lerp(le, te, t)
+		th = 0.036 * (1 - t) ** 0.6 * (t ** 0.35) * 2.2 + 0.004
+		foil.append((x, zc + (x - le) * -math.tan(aoa) - th * 0.35))
+	parts.append(prism(foil, "y", -0.90, 0.90))
+	gurney = [(te + 0.004, zc + (te - le) * -math.tan(aoa)), (te - 0.006, zc + (te - le) * -math.tan(aoa)),
+	          (te - 0.006, zc + (te - le) * -math.tan(aoa) + 0.035), (te + 0.004, zc + (te - le) * -math.tan(aoa) + 0.035)]
+	parts.append(prism(gurney, "y", -0.90, 0.90))
+	plate = [(-1.99, 1.12), (-2.30, 1.08), (-2.385, 1.13), (-2.385, 1.40), (-2.06, 1.395), (-1.98, 1.35)]
+	for y in (0.90, -0.912):
+		parts.append(prism(plate, "y", y, y + 0.012))
+	neck = [(-1.86, 0.975), (-1.99, 0.975), (-2.05, 1.18), (-2.13, 1.31), (-2.21, 1.345), (-2.24, 1.37),
+	        (-2.15, 1.395), (-2.05, 1.37), (-1.96, 1.22)]
+	for y in (0.33, -0.344):
+		parts.append(prism(neck, "y", y, y + 0.014))
+	v, f = merge(parts)
+	return new_obj("Wing", v, f, ["Carbon"], sharp_deg=30)
+
+
+def build_vents(P):
+	objs = []
+	# bonnet vents (laid from above): trapezoids either side of the centre bulge, with carbon louvres
+	bv = [(1.64, 0.10), (1.64, 0.33), (1.34, 0.29), (1.34, 0.125)]
+	objs.append(patch("BonnetVents", P, "top", densify(bv, 0.02), 0.003, ["Grille"], step=0.02))
+	for k, x in enumerate((1.39, 1.46, 1.53, 1.60)):
+		objs.append(strip(f"BonnetLouvre{k}", P, "top", [(x, 0.115), (x, 0.315)], 0.014, 0.007, ["Carbon"]))
+	# bonnet shut lines and the centre bulge creases
+	objs.append(strip("BonnetLine", P, "top", [(2.18, 0.40), (1.85, 0.62), (1.40, 0.70), (0.93, 0.72)], 0.005,
+	                  0.0015, ["Trim"]))
+	objs.append(strip("BonnetCrease", P, "top", [(2.16, 0.075), (1.70, 0.09), (1.10, 0.13)], 0.004, 0.0015, ["Trim"]))
+	# vent in each front fender, behind the wheel
+	(xa, za), (xb, zb) = PROF["fender_vent"]
+	fv = [(xa - 0.01, za - 0.01), (xa - 0.075, za), (xb + 0.005, zb + 0.005), (xb + 0.07, zb - 0.005)]
+	objs.append(patch("FenderVents", P, "side", densify(fv, 0.015), 0.003, ["Grille"], step=0.015))
+	objs.append(strip("FenderVentFin", P, "side", [(xa - 0.035, za - 0.02), (xb + 0.04, zb + 0.01)], 0.012, 0.008, ["Carbon"]))
+	return objs
+
+
+def build_roof(P):
+	x0, x1 = PROF["roof_front"][0] - 0.02, PROF["roof_rear"][0] + 0.03
+	roof = rrect(-0.555, 0.555, x1, x0, 0.12, 6)  # (y, x) rounded rectangle
+	outline = [(x, y) for (y, x) in roof]
+	ob = patch("CarbonRoof", P, "top", densify(outline, 0.03), 0.003, ["Carbon"], step=0.03, mirror=False)
+	# small antenna fin at the back of the roof
+	fin = [(-0.86, 0.0), (-1.02, 0.0), (-0.99, 0.045), (-0.94, 0.05)]
+	zr = P.place("top", -0.94, 0.0, 0).z
+	v, f = prism([(x, z + zr - 0.01) for (x, z) in fin], "y", -0.03, 0.03)
+	return [ob, new_obj("RoofFin", v, f, ["Carbon"], sharp_deg=30)]
+
+
+def build_rear_details(P):
+	objs = []
+	# red reflectors at the bumper corners and the boot lid shut line
+	objs.append(strip("RearReflector", P, "rear", [(0.86, 0.36), (0.86, 0.50)], 0.012, 0.004, ["TailRed"]))
+	objs.append(strip("BootLine", P, "rear", [(0.0, 0.64), (0.27, 0.64), (0.33, 0.70), (0.33, 0.985)], 0.005, 0.0015,
+	                  ["Trim"]))
+	return objs
 
 # ---------------------------------------------------------------- checks
 def tri_count(ob):
@@ -653,6 +866,8 @@ def check(objs):
 	if me > 0.002:
 		print("CHECK FAIL asymmetric"); ok = False
 	size = maxs - mins
+	body = next(o for o in objs if o.name == "Body")
+	size.z = max((body.matrix_world @ Vector(c)).z for c in body.bound_box)  # body height: no fin, no wing
 	print(f"CHECK size L {size.x:.3f} W {size.y:.3f} H {size.z:.3f}  (ref L 4.794 / H 1.393; W 2.007 at arches)"
 	      f"  total tris {total}")
 	# before the kit (stage 2) the length is the traced bumper face to bumper face
@@ -689,7 +904,7 @@ def setup_render(sc):
 		d = Vector(rot_to) - Vector(loc)
 		ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 
-	light("Softbox", (0, 0, 6), 700, 7)
+	light("Softbox", (0.5, 1.5, 6), 380, 5)
 	light("Key", (6, 5, 3.5), 550, 4)
 	light("Fill", (-5, -6, 3), 350, 4)
 	light("Rim", (-7, 3, 2.5), 350, 3)
@@ -780,9 +995,13 @@ def main():
 	P = Projector(bvh_of(body))
 	objs = [body, build_kidneys(P), build_mirrors(P), build_wheel_wells(body)]
 	objs += build_headlights(P) + build_intakes(P) + build_taillights(P) + build_glass(P) + build_shutlines(P)
+	if STAGE >= 3:
+		objs += build_rivets_and_seams(P) + [build_splitter(), build_skirts(), build_diffuser(), build_wing()]
+		objs += build_exhausts() + build_vents(P) + build_roof(P) + build_rear_details(P)
 	if STAGE < 4:
 		objs += build_placeholder_wheels()
-	check(objs)
+	if not check(objs):
+		raise RuntimeError("CHECK FAIL")
 	if DO_RENDER:
 		setup_render(sc)
 		names = OPT.get("views", "side,front,front34,rear34").split(",")
