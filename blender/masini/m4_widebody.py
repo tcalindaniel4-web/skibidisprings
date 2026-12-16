@@ -1,0 +1,794 @@
+"""M4 G82 widebody, built from the owner's references (blender/masini/ref/).
+
+Run:  blender --background --python blender/masini/m4_widebody.py -- [stage=N] [render] [views=a,b] [fbx]
+  stage 2 base body · 3 + widebody kit · 4 + wheels · 5 + final materials (default 5)
+  render  -> preview/m4_s<stage>_<view>.png  (+ preview/m4_s<stage>_side_overlay.png)
+  fbx     -> blender/masini/m4_widebody.fbx (+ _light.fbx), .blend saved next to it
+
+Car frame: 1 unit = 1 m, X forward (+X = nose), Y left, Z up, ground Z = 0,
+X = 0 halfway between the axles. The model is built as the left half (+Y) and mirrored.
+Profile numbers come from m4_profile.json (traced from the side drawing by m4_trace.py).
+"""
+import bpy, bmesh, json, math, os, sys
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+PREVIEW = os.path.join(ROOT, "preview")
+PROF = json.load(open(os.path.join(HERE, "m4_profile.json")))
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+OPT = dict(a.split("=", 1) for a in ARGS if "=" in a)
+STAGE = int(OPT.get("stage", 5))
+DO_RENDER = "render" in ARGS
+DO_FBX = "fbx" in ARGS
+
+# ---------------------------------------------------------------- dimensions
+TYRE_R = 0.328                      # traced tyre radius (0.655 m tyre)
+WHEELS = {"FL": (PROF["wheels"][0][0], +1), "FR": (PROF["wheels"][0][0], -1),
+          "RL": (PROF["wheels"][1][0], +1), "RR": (PROF["wheels"][1][0], -1)}
+ARCH_C = {"F": (PROF["wheels"][0][0], PROF["wheels"][0][1]), "R": (PROF["wheels"][1][0], PROF["wheels"][1][1])}
+ARCH_R = PROF["arch_r"]             # 0.39 m arch opening
+WB_SIDE = 0.925                     # body half width along the doors
+WB_ARCH = 1.0035                    # 1.887/2 + 0.06 widebody at the arches
+X_FRONT, X_REAR = PROF["front_face_x"], PROF["rear_face_x"]
+TRACK_OUT = WB_ARCH - 0.035         # outer face of the tyres
+TYRE_W = 0.30
+
+
+def lerp(a, b, t):
+	return a + (b - a) * t
+
+
+def smoothstep(t):
+	t = min(max(t, 0.0), 1.0)
+	return t * t * (3 - 2 * t)
+
+
+def table(points, smooth=0):
+	pts = sorted(points)
+	xs = np.array([p[0] for p in pts]); zs = np.array([p[1] for p in pts])
+	if smooth:
+		k = np.ones(2 * smooth + 1) / (2 * smooth + 1)
+		zs = np.convolve(np.pad(zs, smooth, mode="edge"), k, mode="valid")
+	return lambda x: float(np.interp(x, xs, zs))
+
+
+z_top = table(PROF["top"], smooth=2)
+z_shoulder = table(PROF["shoulder"])
+z_belt = table(PROF["belt"])
+z_bottom_base = table([(-2.5, 0.31), (-1.92, 0.30), (-1.80, 0.19), (1.80, 0.19), (1.92, 0.225), (2.5, 0.225)])
+
+
+def plateau(d, inner, outer):
+	d = abs(d)
+	if d <= inner:
+		return 1.0
+	if d >= outer:
+		return 0.0
+	return 0.5 * (1 + math.cos(math.pi * (d - inner) / (outer - inner)))
+
+
+def half_width(x):
+	f = plateau(x - ARCH_C["F"][0], 0.30, 0.66)
+	r = plateau(x - ARCH_C["R"][0], 0.34, 0.74)
+	return WB_SIDE + (WB_ARCH - WB_SIDE) * max(f, r)
+
+
+def z_bottom(x):
+	z = z_bottom_base(x)
+	for cx, cz in ARCH_C.values():
+		d = x - cx
+		if abs(d) < ARCH_R:
+			z = max(z, cz + math.sqrt(ARCH_R * ARCH_R - d * d))
+	return z
+
+
+WS_BASE_X = PROF["windscreen_base"][0]
+DECK_X = PROF["deck_front"][0]
+
+
+def cabin(x):
+	"""1 where the greenhouse (glass + roof) sits on the body, 0 over the bonnet and boot."""
+	return smoothstep((WS_BASE_X + 0.25 - x) / 0.25) * smoothstep((x - DECK_X + 0.22) / 0.22)
+
+
+def nose_pull(x, y):
+	"""Plan-view rounding of the nose and tail corners (how far a point at |y| sits back)."""
+	a = abs(y)
+	front = 0.30 * smoothstep((x - 1.70) / (X_FRONT - 1.70)) * (a / 1.0) ** 2.5
+	rear = 0.20 * smoothstep((-1.86 - x) / (-1.86 - X_REAR)) * (a / 1.0) ** 2.6
+	return -front + rear
+
+
+def chaikin(pts, tags, it=1):
+	for _ in range(it):
+		out, ot = [pts[0]], [tags[0]]
+		for i in range(len(pts) - 1):
+			p, q = np.array(pts[i]), np.array(pts[i + 1])
+			out += [tuple(0.75 * p + 0.25 * q), tuple(0.25 * p + 0.75 * q)]
+			ot += [tags[i], tags[i]]
+		out.append(pts[-1]); ot.append(tags[-1])
+		pts, tags = out, ot
+	return pts, tags
+
+
+def section_half(x):
+	"""Control points (y, z) of the left half section at x, bottom centre to top centre."""
+	zt = z_top(x)
+	zs = min(z_shoulder(x), zt - 0.06)
+	zb = z_bottom(x)
+	w = half_width(x)
+	c = cabin(x)
+	zu1 = max(min(z_belt(x) + 0.01, zt - 0.03), zs + 0.02)
+	h = zt - zu1
+	zl = max(0.42, zb + 0.035)
+	zm = max(zs - 0.10, zl + 0.02)
+	pts = [(0, zb), (0.55 * w, zb), (0.90 * w, zb + 0.004), (0.975 * w, zb + 0.035), (w, zl), (0.997 * w, zm),
+	       (0.978 * w, zs - 0.012), (0.945 * w, zs + 0.012),
+	       (lerp(0.885 * w, 0.86 * WB_SIDE, c), zu1), (lerp(0.74 * w, 0.63, c), zu1 + 0.78 * h),
+	       (lerp(0.42 * w, 0.43, c), zu1 + 0.955 * h), (0, zt)]
+	tags = list(range(len(pts)))
+	return chaikin(pts, tags, 1)
+
+
+# ---------------------------------------------------------------- scene & materials
+def reset():
+	bpy.ops.wm.read_factory_settings(use_empty=True)
+	sc = bpy.context.scene
+	sc.unit_settings.system = "METRIC"
+	return sc
+
+
+MATS = {}
+
+
+def mat(name, rgb, metal=0.0, rough=0.5, coat=0.0, emit=None, emit_k=0.0):
+	m = bpy.data.materials.new(name)
+	m.use_nodes = True
+	b = m.node_tree.nodes["Principled BSDF"]
+	b.inputs["Base Color"].default_value = (*rgb, 1)
+	b.inputs["Metallic"].default_value = metal
+	b.inputs["Roughness"].default_value = rough
+	if coat:
+		b.inputs["Coat Weight"].default_value = coat
+		b.inputs["Coat Roughness"].default_value = 0.05
+	if emit:
+		b.inputs["Emission Color"].default_value = (*emit, 1)
+		b.inputs["Emission Strength"].default_value = emit_k
+	m.diffuse_color = (*rgb, 1)
+	MATS[name] = m
+	return m
+
+
+def srgb(hexstr):
+	v = [int(hexstr[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+	return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in v)
+
+
+def make_materials():
+	mat("Paint", srgb("8E4FC9"), metal=0.3, rough=0.38, coat=0.6)
+	mat("Under", srgb("101113"), rough=0.9)
+	mat("Trim", srgb("17181A"), rough=0.55)
+	mat("Glass", srgb("0A0D12"), metal=0.0, rough=0.22)
+	mat("Grille", srgb("0B0B0C"), rough=0.6)
+	mat("LightHousing", srgb("121416"), metal=0.6, rough=0.2)
+	mat("LED", (1, 1, 1), emit=(0.85, 0.92, 1.0), emit_k=6.0)
+	mat("TailRed", srgb("8E0B0B"), rough=0.2, emit=(1.0, 0.05, 0.03), emit_k=2.5)
+	mat("Carbon", srgb("1A1B1E"), metal=0.2, rough=0.35, coat=0.8)
+	mat("Tyre", srgb("16181B"), rough=0.85)
+	mat("Rim", srgb("1F2126"), metal=0.6, rough=0.35)
+	mat("Bronze", srgb("3D382B"), metal=0.8, rough=0.35)
+	mat("Caliper", srgb("C89B32"), metal=0.3, rough=0.4)
+	mat("Disc", srgb("4A4C50"), metal=0.9, rough=0.4)
+	mat("Chrome", srgb("8C8F94"), metal=1.0, rough=0.15)
+	mat("Ground", srgb("151615"), rough=1.0)
+
+
+COLL = None
+
+
+def new_obj(name, verts, faces, mats, mat_idx=None, smooth=True, sharp_deg=38, parent=None):
+	me = bpy.data.meshes.new(name)
+	me.from_pydata([tuple(v) for v in verts], [], [tuple(f) for f in faces])
+	me.validate(clean_customdata=False)
+	for m in mats:
+		me.materials.append(MATS[m])
+	if mat_idx is not None:
+		me.polygons.foreach_set("material_index", mat_idx)
+	ob = bpy.data.objects.new(name, me)
+	COLL.objects.link(ob)
+	bm = bmesh.new(); bm.from_mesh(me)
+	bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+	bm.to_mesh(me); bm.free()
+	if smooth:
+		me.shade_smooth()
+		me.set_sharp_from_angle(angle=math.radians(sharp_deg))
+	if parent:
+		ob.parent = parent
+	return ob
+
+
+def mirror_y(verts, faces):
+	"""Left half -> both halves (mirrored copy with flipped winding)."""
+	n = len(verts)
+	v2 = list(verts) + [(x, -y, z) for (x, y, z) in verts]
+	f2 = list(faces) + [tuple(i + n for i in reversed(f)) for f in faces]
+	return v2, f2
+
+
+# ---------------------------------------------------------------- body
+def x_samples():
+	xs = list(np.arange(X_REAR, X_FRONT, 0.04)) + [X_FRONT]
+	for cx, _ in ARCH_C.values():
+		xs = [x for x in xs if abs(x - cx) > ARCH_R + 0.01]
+		xs += [cx + ARCH_R * math.cos(a) for a in np.radians(np.arange(0, 180.1, 6))]
+		xs += [cx - ARCH_R - 0.003, cx + ARCH_R + 0.003, cx - ARCH_R - 0.03, cx + ARCH_R + 0.03]
+	xs = sorted(set(round(x, 5) for x in xs))
+	out = [xs[0]]
+	for x in xs[1:]:
+		if x - out[-1] > 0.002:
+			out.append(x)
+	return out
+
+
+def build_body():
+	xs = x_samples()
+	rings, tags = [], None
+	for x in xs:
+		half, tg = section_half(x)
+		tags = tg
+		ring = [(x, y, z) for (y, z) in half] + [(x, -y, z) for (y, z) in reversed(half[1:-1])]
+		rings.append(ring)
+	n = len(rings[0])
+	half_n = len(half)
+
+	def ring_tag(j):
+		return tags[j] if j < half_n else tags[n - j]
+
+	# closing caps: shrink the end section toward its middle
+	def cap(ring, dirn, k):
+		zs_ = [p[2] for p in ring]
+		zc = 0.5 * (min(zs_) + max(zs_))
+		out = []
+		for s, dx in k:
+			out.append([(p[0] + dirn * dx, p[1] * s, zc + (p[2] - zc) * s) for p in ring])
+		return out
+
+	front = cap(rings[-1], +1, [(0.96, 0.006), (0.85, 0.013), (0.62, 0.018), (0.32, 0.021)])
+	rear = cap(rings[0], -1, [(0.96, 0.006), (0.85, 0.012), (0.62, 0.016), (0.32, 0.018)])
+	all_rings = list(reversed(rear)) + rings + front
+	verts, faces, mi = [], [], []
+	for r in all_rings:
+		for (x, y, z) in r:
+			verts.append((x + nose_pull(x, y), y, z))
+	R = len(all_rings)
+	for i in range(R - 1):
+		for j in range(n):
+			a, b = i * n + j, i * n + (j + 1) % n
+			c_, d = (i + 1) * n + (j + 1) % n, (i + 1) * n + j
+			faces.append((a, b, c_, d))
+			t = ring_tag(j)
+			mi.append(1 if t <= 1 else 0)  # underside -> Under
+	# end fans
+	for ri, sign in ((0, -1), (R - 1, +1)):
+		cx_ = sum(verts[ri * n + j][0] for j in range(n)) / n + sign * 0.002
+		cz_ = sum(verts[ri * n + j][2] for j in range(n)) / n
+		verts.append((cx_, 0.0, cz_))
+		ci = len(verts) - 1
+		for j in range(n):
+			faces.append((ri * n + j, ri * n + (j + 1) % n, ci))
+			mi.append(0)
+	ob = new_obj("Body", verts, faces, ["Paint", "Under"], mi, sharp_deg=50)
+	return ob
+
+
+def bvh_of(ob):
+	bm = bmesh.new(); bm.from_mesh(ob.data)
+	bm.transform(ob.matrix_world)
+	t = BVHTree.FromBMesh(bm)
+	bm.free()
+	return t
+
+
+# ---------------------------------------------------------------- conforming patches
+def densify(poly, step, closed=True):
+	out = []
+	m = len(poly)
+	for i in range(m if closed else m - 1):
+		p, q = np.array(poly[i], float), np.array(poly[(i + 1) % m], float)
+		k = max(1, int(math.ceil(np.linalg.norm(q - p) / step)))
+		for t in range(k):
+			out.append(tuple(p + (q - p) * t / k))
+	if not closed:
+		out.append(tuple(poly[-1]))
+	return out
+
+
+def fill_polygon(poly, subdiv=1):
+	"""2D polygon -> triangles (verts as (u, v), faces)."""
+	bm = bmesh.new()
+	vs = [bm.verts.new((u, v, 0)) for (u, v) in poly]
+	f = bm.faces.new(vs)
+	bmesh.ops.triangulate(bm, faces=[f], quad_method="BEAUTY", ngon_method="BEAUTY")
+	for _ in range(subdiv):
+		bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
+		bmesh.ops.triangulate(bm, faces=bm.faces[:])
+	bmesh.ops.beautify_fill(bm, faces=bm.faces[:], edges=bm.edges[:])
+	verts = [(v.co.x, v.co.y) for v in bm.verts]
+	idx = {v: i for i, v in enumerate(bm.verts)}
+	faces = [tuple(idx[v] for v in f.verts) for f in bm.faces]
+	bm.free()
+	return verts, faces
+
+
+class Projector:
+	"""Places 2D points onto the body surface. Modes:
+	side  (u=x, v=z) ray along -Y from the left;  top (u=x, v=y) ray along -Z;
+	front (u=y, v=z) ray along -X;  rear (u=y, v=z) ray along +X;
+	wrap  (u=angle rad, v=z) ray toward an axis at x=ox (nose corners / tail corners)."""
+
+	def __init__(self, bvh):
+		self.bvh = bvh
+		self._cache = {}
+
+	def ray(self, mode, u, v, ox=0.0, sign=1):
+		if mode == "side":
+			o, d = Vector((u, 4, v)), Vector((0, -1, 0))
+		elif mode == "top":
+			o, d = Vector((u, v, 5)), Vector((0, 0, -1))
+		elif mode == "front":
+			o, d = Vector((5, u, v)), Vector((-1, 0, 0))
+		elif mode == "rear":
+			o, d = Vector((-5, u, v)), Vector((1, 0, 0))
+		else:
+			dirv = Vector((sign * math.cos(u), math.sin(u), 0))
+			o, d = Vector((ox, 0, v)) + dirv * 4, -dirv
+		return o, d
+
+	def place(self, mode, u, v, off, **kw):
+		o, d = self.ray(mode, u, v, **kw)
+		loc, nrm, _, _ = self.bvh.ray_cast(o, d)
+		if loc is None:
+			return None
+		if nrm.dot(d) > 0:  # always offset toward the side the ray came from (outside)
+			nrm = -nrm
+		return loc + nrm * off
+
+	def wrap_table(self, z, ox, sign):
+		key = (round(z, 3), ox, sign)
+		if key not in self._cache:
+			rows = []
+			for a in np.radians(np.arange(0, 100.01, 0.25)):
+				o, d = self.ray("wrap", a, z, ox=ox, sign=sign)
+				loc, _, _, _ = self.bvh.ray_cast(o, d)
+				if loc is not None:
+					rows.append((a, loc.x, loc.y))
+			self._cache[key] = np.array(rows)
+		return self._cache[key]
+
+	def wrap_angle(self, kind, val, z, ox, sign):
+		"""kind 'F' = a y position on the end face, 'S' = an x position on the side."""
+		t = self.wrap_table(z, ox, sign)
+		a, xs, ys = t[:, 0], t[:, 1], t[:, 2]
+		if kind == "F":
+			i = int(np.argmax(ys >= val))
+			if i == 0:
+				return a[0]
+			return float(np.interp(val, [ys[i - 1], ys[i]], [a[i - 1], a[i]]))
+		sx = sign * xs
+		ok = np.nonzero((ys > 0.5) & (sx <= sign * val))[0]
+		i = int(ok[0]) if len(ok) else len(a) - 1
+		return float(np.interp(sign * val, [sx[i], sx[i - 1]], [a[i], a[i - 1]]))
+
+
+def patch(name, P, mode, outline, off, mats, step=0.02, subdiv=1, ox=0.0, sign=1, mirror=True, parent=None,
+          smooth=True):
+	"""Outline (in the mode's 2D coordinates) filled and laid on the body, offset along its normal."""
+	poly = densify(outline, step)
+	uv, faces = fill_polygon(poly, subdiv)
+	verts = []
+	for (u, v) in uv:
+		p = P.place(mode, u, v, off, ox=ox, sign=sign)
+		if p is None:
+			p = Vector((u, 0, v))
+			print("PATCH-MISS", name, round(u, 3), round(v, 3))
+		verts.append(tuple(p))
+	if mirror:
+		verts, faces = mirror_y(verts, faces)
+	return new_obj(name, verts, faces, mats, parent=parent, smooth=smooth)
+
+
+def wrap_outline(P, pts, ox, sign):
+	"""Mixed ('F', y, z) / ('S', x, z) points -> (angle*0.9, z) for the wrap projector."""
+	return [(P.wrap_angle(k, a, z, ox, sign) * 0.9, z) for (k, a, z) in pts]
+
+
+def strip(name, P, mode, line, width, off, mats, closed=False, step=0.015, ox=0.0, sign=1, mirror=True,
+          scale_u=1.0):
+	"""A thin band along a 2D line, laid on the body (shut lines, LED rings, seams)."""
+	pts = densify(line, step, closed=closed)
+	m = len(pts)
+	verts, faces = [], []
+	for i, p in enumerate(pts):
+		a = np.array(pts[(i - 1) % m] if (closed or i > 0) else p)
+		b = np.array(pts[(i + 1) % m] if (closed or i < m - 1) else p)
+		t = b - a
+		t = t / (np.linalg.norm(t) + 1e-9)
+		nrm = np.array([-t[1], t[0]])
+		for s in (-0.5, 0.5):
+			q = np.array(p) + nrm * width * s * np.array([1 / scale_u, 1])
+			v = P.place(mode, q[0], q[1], off, ox=ox, sign=sign)
+			verts.append(tuple(v) if v is not None else (q[0], 0, q[1]))
+	for i in range(m if closed else m - 1):
+		j = (i + 1) % m
+		faces.append((2 * i, 2 * i + 1, 2 * j + 1, 2 * j))
+	if mirror:
+		verts, faces = mirror_y(verts, faces)
+	return new_obj(name, verts, faces, mats, smooth=True)
+
+
+# ---------------------------------------------------------------- base-body details
+def rrect(y0, y1, z0, z1, r, n=6, r_tl=None):
+	"""Rounded rectangle outline in (y, z), counter-clockwise; r_tl = top-outer corner radius."""
+	corners = [((y1 - r, z0 + r), r, -90), ((y1 - (r_tl or r), z1 - (r_tl or r)), r_tl or r, 0),
+	           ((y0 + r, z1 - r), r, 90), ((y0 + r, z0 + r), r, 180)]
+	out = []
+	for (cy, cz), rr, a0 in corners:
+		for a in np.radians(np.linspace(a0, a0 + 90, n)):
+			out.append((cy + rr * math.cos(a), cz + rr * math.sin(a)))
+	return out
+
+
+def build_kidneys(P):
+	"""Two tall kidney grilles: body-colour frame, black recess, horizontal slats."""
+	parts = []
+	y0, y1, z0, z1 = 0.048, 0.327, 0.235, 0.620
+	o = rrect(y0, y1, z0, z1, 0.05, 7, r_tl=0.085)
+	inner = rrect(y0 + 0.022, y1 - 0.022, z0 + 0.022, z1 - 0.022, 0.032, 7, r_tl=0.066)
+	xc = P.place("front", (y0 + y1) / 2, (z0 + z1) / 2, 0).x
+	xf, xb, xr = xc + 0.03, xc - 0.04, xc - 0.045
+	verts, faces, mi = [], [], []
+	n = len(o)
+
+	def add_ring(pts, x):
+		base = len(verts)
+		verts.extend((x, y, z) for (y, z) in pts)
+		return base
+
+	a = add_ring(o, xf); b = add_ring(inner, xf); c = add_ring(o, xb); d = add_ring(inner, xb); e = add_ring(inner, xr)
+	for i in range(n):
+		j = (i + 1) % n
+		faces.append((a + i, a + j, b + j, b + i)); mi.append(0)   # frame face
+		faces.append((c + i, c + j, a + j, a + i)); mi.append(0)   # frame outer wall
+		faces.append((b + i, b + j, e + j, e + i)); mi.append(1)   # recess wall
+	verts.append((xr, (y0 + y1) / 2, (z0 + z1) / 2)); ci = len(verts) - 1
+	for i in range(n):
+		faces.append((e + (i + 1) % n, e + i, ci)); mi.append(1)
+	# slats
+	for k in range(9):
+		z = lerp(z0 + 0.045, z1 - 0.045, k / 8)
+		ys = [p[0] for p in inner if abs(p[1] - z) < 0.06] or [y0 + 0.03, y1 - 0.03]
+		ya, yb = y0 + 0.024, y1 - 0.024
+		if z > z1 - 0.09:
+			yb = y1 - 0.06
+		base = len(verts)
+		for (y, zz, xx) in ((ya, z - 0.007, xr), (yb, z - 0.007, xr), (yb, z + 0.007, xr), (ya, z + 0.007, xr),
+		                    (ya, z - 0.007, xf - 0.012), (yb, z - 0.007, xf - 0.012), (yb, z + 0.007, xf - 0.02),
+		                    (ya, z + 0.007, xf - 0.02)):
+			verts.append((xx, y, zz))
+		for f in ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)):
+			faces.append(tuple(base + i for i in f)); mi.append(1)
+	verts, faces = mirror_y(verts, faces)
+	mi = mi + mi
+	return new_obj("Grille", verts, faces, ["Paint", "Grille"], mi, sharp_deg=30)
+
+
+def build_headlights(P):
+	ox, sg = 1.55, 1
+	pts = [("F", 0.385, 0.585), ("F", 0.50, 0.624), ("F", 0.665, 0.677), ("F", 0.80, 0.712), ("S", 2.04, 0.716),
+	       ("S", 1.90, 0.705), ("S", 1.80, 0.688), ("S", 1.86, 0.662), ("S", 2.04, 0.600), ("F", 0.774, 0.592),
+	       ("F", 0.698, 0.568), ("F", 0.533, 0.548), ("F", 0.395, 0.542)]
+	out = wrap_outline(P, pts, ox, sg)
+	h = patch("HeadLights", P, "wrap", out, 0.006, ["LightHousing"], step=0.012, subdiv=1, ox=ox, sign=sg)
+	# two LED rings ("angel eyes") and an LED brow along the top edge
+	rings = []
+	for (yc, zc, r) in ((0.745, 0.662, 0.034), (0.585, 0.612, 0.034)):
+		a_c = P.wrap_angle("F", yc, zc, ox, sg) * 0.9
+		loop = [(a_c + 0.9 * r * math.cos(t) / 0.95, zc + r * math.sin(t))
+		        for t in np.radians(np.arange(30, 331, 30))]  # open C facing inward
+		rings.append(strip("LED_Ring", P, "wrap", loop, 0.006, 0.010, ["LED"], ox=ox, sign=sg))
+	brow = [(a, z - 0.010) for (a, z) in out[1:4]]
+	rings.append(strip("LED_Brow", P, "wrap", brow, 0.005, 0.010, ["LED"], ox=ox, sign=sg))
+	return [h] + rings
+
+
+def build_intakes(P):
+	"""Dark openings in the front bumper: outer vertical air curtains and the lower side intakes."""
+	ox, sg = 1.55, 1
+	cur = wrap_outline(P, [("F", 0.80, 0.52), ("F", 0.872, 0.50), ("F", 0.888, 0.275), ("F", 0.815, 0.262)], ox, sg)
+	low = wrap_outline(P, [("F", 0.36, 0.37), ("F", 0.60, 0.335), ("F", 0.67, 0.245), ("F", 0.36, 0.245)], ox, sg)
+	return [patch("Intake_Curtain", P, "wrap", cur, 0.003, ["Grille"], step=0.012, ox=ox, sign=sg),
+	        patch("Intake_Lower", P, "wrap", low, 0.003, ["Grille"], step=0.012, ox=ox, sign=sg)]
+
+
+def build_taillights(P):
+	ox, sg = -1.55, -1
+	pts = [("F", 0.40, 0.885), ("F", 0.80, 0.905), ("S", -2.12, 0.912), ("S", -1.93, 0.898), ("S", -1.97, 0.878),
+	       ("S", -2.14, 0.80), ("F", 0.84, 0.775), ("F", 0.74, 0.79), ("F", 0.70, 0.858), ("F", 0.40, 0.862)]
+	out = wrap_outline(P, pts, ox, sg)
+	t = patch("TailLights", P, "wrap", out, 0.006, ["TailRed"], step=0.012, subdiv=1, ox=ox, sign=sg)
+	return [t]
+
+
+def build_glass(P):
+	g = []
+	win = PROF["window"]
+	g.append(patch("Glass_Side", P, "side", win, 0.008, ["Glass"], step=0.015))
+	# windscreen and rear window, laid from above (u = x, v = y)
+	xb, xt = WS_BASE_X - 0.03, PROF["roof_front"][0] + 0.03
+	ws = [(xb, 0.0), (xb, 0.66), (lerp(xb, xt, 0.5), 0.63), (xt, 0.57), (xt, 0.0)]
+	g.append(patch("Glass_Windscreen", P, "top", densify(ws, 0.03, closed=True), 0.008, ["Glass"], step=0.025))
+	xa, xd = PROF["roof_rear"][0] - 0.03, DECK_X + 0.04
+	rw = [(xa, 0.0), (xa, 0.56), (lerp(xa, xd, 0.5), 0.62), (xd, 0.64), (xd, 0.0)]
+	g.append(patch("Glass_Rear", P, "top", densify(rw, 0.03, closed=True), 0.008, ["Glass"], step=0.025))
+	# black frame around the side window
+	g.append(strip("WindowFrame", P, "side", win, 0.016, 0.009, ["Trim"], closed=True))
+	return g
+
+
+def build_shutlines(P):
+	lines = []
+	door = [(0.80, 0.93), (0.79, 0.55), (0.76, 0.26), (-0.42, 0.26), (-0.48, 0.55), (-0.52, 0.93)]
+	lines.append(strip("ShutLines", P, "side", door, 0.005, 0.0012, ["Trim"]))
+	handle = [(-0.30, 0.80), (-0.16, 0.80)]
+	lines.append(strip("DoorHandle", P, "side", handle, 0.024, 0.008, ["Trim"]))
+	return lines
+
+
+def build_mirrors(P):
+	"""Mirror housing on a short arm at the front corner of the side window."""
+	(xa, za), (xb, zb) = PROF["mirror"]
+	verts, faces = [], []
+	ys = P.place("side", (xa + xb) / 2, za - 0.02, 0).y
+	# housing: a lofted rounded box from the arm (inner) to the cap (outer)
+	prof = [(math.cos(t), math.sin(t)) for t in np.radians(np.arange(0, 360, 30))]
+	secs = [(ys - 0.01, 0.45), (ys + 0.05, 0.85), (ys + 0.15, 1.0), (ys + 0.21, 0.93), (ys + 0.225, 0.6)]
+	cx, cz = (xa + xb) / 2, (za + zb) / 2 + 0.01
+	hx, hz = (xa - xb) / 2 * 1.25, (za - zb) / 2 * 1.45
+	for (y, s) in secs:
+		for (c, sn) in prof:
+			verts.append((cx + c * hx * s - (y - ys) * 0.12, y, cz + sn * hz * s))
+	m = len(prof)
+	for i in range(len(secs) - 1):
+		for j in range(m):
+			faces.append((i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j))
+	verts.append((cx - 0.225 * 0.12, secs[-1][0] + 0.004, cz)); c_ = len(verts) - 1
+	k = (len(secs) - 1) * m
+	for j in range(m):
+		faces.append((k + j, k + (j + 1) % m, c_))
+	verts, faces = mirror_y(verts, faces)
+	return new_obj("Mirrors", verts, faces, ["Carbon"], sharp_deg=50)
+
+
+def build_wheel_wells(body_half):
+	"""Dark liners so the arches show a wheel well, not the far side of the car."""
+	verts, faces = [], []
+	for key, (cx, cz) in ARCH_C.items():
+		r = ARCH_R - 0.006
+		yi, yo = 0.52, WB_ARCH - 0.02
+		base = len(verts)
+		angs = np.radians(np.arange(0, 180.1, 7.5))
+		for a in angs:
+			for y in (yi, yo):
+				verts.append((cx + r * math.cos(a), y, cz + r * math.sin(a)))
+		for i in range(len(angs) - 1):
+			faces.append((base + 2 * i, base + 2 * i + 1, base + 2 * i + 3, base + 2 * i + 2))
+		# inner wall (disc segment down to the sill)
+		b2 = len(verts)
+		for a in angs:
+			verts.append((cx + r * math.cos(a), yi, cz + r * math.sin(a)))
+		verts.append((cx + r, yi, 0.17)); verts.append((cx - r, yi, 0.17))
+		cidx = len(verts); verts.append((cx, yi, 0.25))
+		pts = list(range(b2, b2 + len(angs))) + [len(verts) - 2, len(verts) - 3]
+		ring = [b2 + i for i in range(len(angs))] + [cidx - 1, cidx - 2]
+		for i in range(len(ring)):
+			faces.append((ring[i], ring[(i + 1) % len(ring)], cidx))
+	verts, faces = mirror_y(verts, faces)
+	return new_obj("WheelWells", verts, faces, ["Under"], smooth=False)
+
+
+def build_placeholder_wheels():
+	obs = []
+	for name, (cx, side) in WHEELS.items():
+		bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=TYRE_R, depth=TYRE_W,
+		                                    location=(cx, side * (TRACK_OUT - TYRE_W / 2), TYRE_R),
+		                                    rotation=(math.pi / 2, 0, 0))
+		ob = bpy.context.active_object
+		ob.name = "Tyre_" + name
+		ob.data.materials.append(MATS["Tyre"])
+		obs.append(ob)
+	return obs
+
+
+# ---------------------------------------------------------------- checks
+def tri_count(ob):
+	return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+def mirror_error(vs):
+	kd = KDTree(len(vs))
+	for i, v in enumerate(vs):
+		kd.insert(v, i)
+	kd.balance()
+	worst = 0.0
+	for v in vs[:: max(1, len(vs) // 3000)]:
+		_, _, d = kd.find(Vector((v.x, -v.y, v.z)))
+		worst = max(worst, d)
+	return worst
+
+
+def check(objs):
+	ok = True
+	mins = Vector((1e9, 1e9, 1e9)); maxs = -mins
+	total = 0
+	allv = []
+	for ob in objs:
+		if ob.type != "MESH":
+			continue
+		for c in ob.bound_box:
+			w = ob.matrix_world @ Vector(c)
+			mins = Vector(map(min, mins, w)); maxs = Vector(map(max, maxs, w))
+		t = tri_count(ob)
+		total += t
+		allv += [ob.matrix_world @ v.co for v in ob.data.vertices]
+		flag = ""
+		if t > 20000:
+			flag += " OVER-20k"; ok = False
+		print(f"CHECK {ob.name:22s} tris {t:6d}{flag}")
+	me = mirror_error(allv)  # whole car: one-sided parts (a wheel) have their twin on the other side
+	print(f"CHECK mirror error (whole car) {me * 1000:.2f} mm")
+	if me > 0.002:
+		print("CHECK FAIL asymmetric"); ok = False
+	size = maxs - mins
+	print(f"CHECK size L {size.x:.3f} W {size.y:.3f} H {size.z:.3f}  (ref L 4.794 / H 1.393; W 2.007 at arches)"
+	      f"  total tris {total}")
+	# before the kit (stage 2) the length is the traced bumper face to bumper face
+	ref_len = 4.794 if STAGE >= 3 else X_FRONT - X_REAR + 0.04
+	for v, ref, tol in ((size.x, ref_len, 0.03), (size.z, 1.393, 0.05)):
+		if abs(v - ref) / ref > tol:
+			print(f"CHECK FAIL size {v:.3f} vs {ref}"); ok = False
+	print("CHECK", "PASS" if ok else "FAIL")
+	return ok
+
+
+# ---------------------------------------------------------------- render
+def setup_render(sc):
+	for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+		try:
+			sc.render.engine = eng
+			break
+		except TypeError:
+			pass
+	sc.render.resolution_x, sc.render.resolution_y = 1344, 756
+	sc.view_settings.view_transform = "Standard"
+	try:
+		sc.eevee.taa_render_samples = 48
+	except AttributeError:
+		pass
+	w = bpy.data.worlds.new("W"); sc.world = w
+	w.use_nodes = True
+	w.node_tree.nodes["Background"].inputs[0].default_value = (0.011, 0.012, 0.011, 1)
+	w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+
+	def light(name, loc, energy, size, rot_to=(0, 0, 0.6)):
+		ld = bpy.data.lights.new(name, "AREA"); ld.energy = energy; ld.size = size
+		ob = bpy.data.objects.new(name, ld); COLL.objects.link(ob); ob.location = loc
+		d = Vector(rot_to) - Vector(loc)
+		ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+	light("Softbox", (0, 0, 6), 700, 7)
+	light("Key", (6, 5, 3.5), 550, 4)
+	light("Fill", (-5, -6, 3), 350, 4)
+	light("Rim", (-7, 3, 2.5), 350, 3)
+	light("FrontFill", (7, -3, 1.5), 250, 3)
+	bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0))
+	g = bpy.context.active_object; g.name = "Ground"; g.data.materials.append(MATS["Ground"])
+	sc.render.use_freestyle = True
+	sc.render.line_thickness_mode = "ABSOLUTE"
+	sc.render.line_thickness = 1.4
+	vl = sc.view_layers[0]
+	vl.use_freestyle = True
+	ls = vl.freestyle_settings.linesets[0] if vl.freestyle_settings.linesets else vl.freestyle_settings.linesets.new("L")
+	ls.select_silhouette = True; ls.select_border = True; ls.select_crease = False
+	ls.select_material_boundary = True; ls.select_external_contour = True
+	ls.select_by_collection = True; ls.collection = COLL
+	if ls.linestyle is None:
+		ls.linestyle = bpy.data.linestyles.new("Ink")
+	ls.linestyle.color = (0.02, 0.02, 0.03)
+	ls.linestyle.thickness = 1.1
+
+
+S_PX = PROF["scale_m_per_px"]
+
+
+def camera(sc, name, loc, target, lens=50, ortho=None):
+	cd = bpy.data.cameras.new(name)
+	cam = bpy.data.objects.new(name, cd)
+	sc.collection.objects.link(cam)
+	cam.location = loc
+	d = Vector(target) - Vector(loc)
+	cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+	if ortho:
+		cd.type = "ORTHO"; cd.ortho_scale = ortho
+	else:
+		cd.lens = lens
+	return cam
+
+
+VIEWS = {
+	# side matches the reference picture's scale and framing exactly (for the overlay)
+	"side": dict(loc=((689.5 - 672) * S_PX, 12, (569.5 - 378) * S_PX), target=((689.5 - 672) * S_PX, 0, (569.5 - 378) * S_PX),
+	             ortho=1344 * S_PX),
+	"front": dict(loc=(6.0, 0, 1.55), target=(0, 0, 0.70), lens=42),
+	"rear": dict(loc=(-7.4, 0, 1.85), target=(0, 0, 0.68), lens=55),
+	"front34": dict(loc=(7.6, 6.2, 2.6), target=(0, 0, 0.55), lens=50),
+	"rear34": dict(loc=(-7.6, -6.2, 2.9), target=(0, 0, 0.55), lens=50),
+	"top": dict(loc=(0, 0, 14), target=(0, 0, 0), ortho=5.6),
+	"side_steer": dict(loc=(0.8, 11, 0.9), target=(0.8, 0, 0.62), ortho=5.9),
+}
+
+
+def render_views(sc, names):
+	out = []
+	for v in names:
+		cfg = VIEWS[v]
+		cam = camera(sc, "Cam_" + v, cfg["loc"], cfg["target"], cfg.get("lens", 50), cfg.get("ortho"))
+		if v == "top":
+			cam.rotation_euler = (0, 0, -math.pi / 2)
+		sc.camera = cam
+		path = os.path.join(PREVIEW, f"m4_s{STAGE}_{v}.png")
+		sc.render.filepath = path
+		bpy.ops.render.render(write_still=True)
+		out.append(path)
+		print("RENDER", path)
+	return out
+
+
+def overlay_side(path):
+	ref = bpy.data.images.load(os.path.join(HERE, "ref", "m4_side.jpg"))
+	ren = bpy.data.images.load(path)
+	w, h = ref.size
+	a = np.array(ref.pixels[:], np.float32).reshape(h, w, 4)
+	b = np.array(ren.pixels[:], np.float32).reshape(h, w, 4)
+	mix = a * 0.5 + b * 0.5
+	mix[..., 3] = 1
+	o = bpy.data.images.new("ov", w, h); o.pixels[:] = mix.ravel()
+	o.filepath_raw = path.replace("_side.png", "_side_overlay.png"); o.file_format = "PNG"; o.save()
+	print("RENDER", o.filepath_raw)
+
+
+# ---------------------------------------------------------------- main
+def main():
+	global COLL
+	sc = reset()
+	make_materials()
+	COLL = bpy.data.collections.new("M4Widebody"); sc.collection.children.link(COLL)
+	body = build_body()
+	P = Projector(bvh_of(body))
+	objs = [body, build_kidneys(P), build_mirrors(P), build_wheel_wells(body)]
+	objs += build_headlights(P) + build_intakes(P) + build_taillights(P) + build_glass(P) + build_shutlines(P)
+	if STAGE < 4:
+		objs += build_placeholder_wheels()
+	check(objs)
+	if DO_RENDER:
+		setup_render(sc)
+		names = OPT.get("views", "side,front,front34,rear34").split(",")
+		paths = render_views(sc, names)
+		if "side" in names:
+			overlay_side(paths[names.index("side")])
+
+
+main()
