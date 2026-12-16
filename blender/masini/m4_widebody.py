@@ -30,7 +30,8 @@ TYRE_R = 0.328                      # traced tyre radius (0.655 m tyre)
 WHEELS = {"FL": (PROF["wheels"][0][0], +1), "FR": (PROF["wheels"][0][0], -1),
           "RL": (PROF["wheels"][1][0], +1), "RR": (PROF["wheels"][1][0], -1)}
 ARCH_C = {"F": (PROF["wheels"][0][0], PROF["wheels"][0][1]), "R": (PROF["wheels"][1][0], PROF["wheels"][1][1])}
-ARCH_R = PROF["arch_r"]             # 0.39 m arch opening
+ARCH_R = PROF["arch_r"]             # 0.39 m arch opening (traced)
+ARCH_RS = {"F": ARCH_R + 0.01, "R": ARCH_R}  # front 1 cm larger: room for the tyre at 30 deg steer
 WB_SIDE = 0.925                     # body half width along the doors
 WB_ARCH = 1.0035                    # 1.887/2 + 0.06 widebody at the arches
 X_FRONT, X_REAR = PROF["front_face_x"], PROF["rear_face_x"]
@@ -79,10 +80,10 @@ def half_width(x):
 
 def z_bottom(x):
 	z = z_bottom_base(x)
-	for cx, cz in ARCH_C.values():
-		d = x - cx
-		if abs(d) < ARCH_R:
-			z = max(z, cz + math.sqrt(ARCH_R * ARCH_R - d * d))
+	for key, (cx, cz) in ARCH_C.items():
+		d, R = x - cx, ARCH_RS[key]
+		if abs(d) < R:
+			z = max(z, cz + math.sqrt(R * R - d * d))
 	return z
 
 
@@ -172,12 +173,12 @@ def make_materials():
 	mat("Paint", srgb("8E4FC9"), metal=0.3, rough=0.38, coat=0.6)
 	mat("Under", srgb("101113"), rough=0.9)
 	mat("Trim", srgb("17181A"), rough=0.55)
-	mat("Glass", srgb("0A0D12"), metal=0.0, rough=0.22)
+	mat("Glass", srgb("0A0D12"), metal=0.0, rough=0.35)
 	mat("Grille", srgb("0B0B0C"), rough=0.6)
 	mat("LightHousing", srgb("121416"), metal=0.6, rough=0.2)
 	mat("LED", (1, 1, 1), emit=(0.85, 0.92, 1.0), emit_k=6.0)
 	mat("TailRed", srgb("8E0B0B"), rough=0.2, emit=(1.0, 0.05, 0.03), emit_k=2.5)
-	mat("Carbon", srgb("1A1B1E"), metal=0.1, rough=0.55, coat=0.15)
+	mat("Carbon", srgb("141517"), metal=0.05, rough=0.7)
 	mat("Tyre", srgb("16181B"), rough=0.85)
 	mat("Rim", srgb("1F2126"), metal=0.6, rough=0.35)
 	mat("Bronze", srgb("3D382B"), metal=0.8, rough=0.35)
@@ -222,10 +223,11 @@ def mirror_y(verts, faces):
 # ---------------------------------------------------------------- body
 def x_samples():
 	xs = list(np.arange(X_REAR, X_FRONT, 0.04)) + [X_FRONT]
-	for cx, _ in ARCH_C.values():
-		xs = [x for x in xs if abs(x - cx) > ARCH_R + 0.01]
-		xs += [cx + ARCH_R * math.cos(a) for a in np.radians(np.arange(0, 180.1, 6))]
-		xs += [cx - ARCH_R - 0.003, cx + ARCH_R + 0.003, cx - ARCH_R - 0.03, cx + ARCH_R + 0.03]
+	for key, (cx, _) in ARCH_C.items():
+		R = ARCH_RS[key]
+		xs = [x for x in xs if abs(x - cx) > R + 0.01]
+		xs += [cx + R * math.cos(a) for a in np.radians(np.arange(0, 180.1, 6))]
+		xs += [cx - R - 0.003, cx + R + 0.003, cx - R - 0.03, cx + R + 0.03]
 	xs = sorted(set(round(x, 5) for x in xs))
 	out = [xs[0]]
 	for x in xs[1:]:
@@ -514,7 +516,7 @@ def build_intakes(P):
 	"""Dark openings in the front bumper: outer vertical air curtains and the lower side intakes."""
 	ox, sg = 1.55, 1
 	cur = wrap_outline(P, [("F", 0.80, 0.52), ("F", 0.872, 0.50), ("F", 0.888, 0.275), ("F", 0.815, 0.262)], ox, sg)
-	low = wrap_outline(P, [("F", 0.36, 0.37), ("F", 0.60, 0.335), ("F", 0.67, 0.245), ("F", 0.36, 0.245)], ox, sg)
+	low = wrap_outline(P, [("F", 0.36, 0.40), ("F", 0.62, 0.40), ("F", 0.76, 0.34), ("F", 0.78, 0.245), ("F", 0.36, 0.245)], ox, sg)
 	return [patch("Intake_Curtain", P, "wrap", cur, 0.003, ["Grille"], step=0.012, ox=ox, sign=sg),
 	        patch("Intake_Lower", P, "wrap", low, 0.003, ["Grille"], step=0.012, ox=ox, sign=sg)]
 
@@ -583,7 +585,7 @@ def build_wheel_wells(body_half):
 	"""Dark liners so the arches show a wheel well, not the far side of the car."""
 	verts, faces = [], []
 	for key, (cx, cz) in ARCH_C.items():
-		r = ARCH_R - 0.006
+		r = ARCH_RS[key] - 0.006
 		yi, yo = 0.45, WB_ARCH - 0.02
 		base = len(verts)
 		angs = np.radians(np.arange(0, 180.1, 7.5))
@@ -678,11 +680,11 @@ def build_rivets_and_seams(P):
 			rf.append((b + k, b + (k + 1) % 8, b + 8))
 
 	for key, (cx, cz) in ARCH_C.items():
-		rs = ARCH_R + (0.095 if key == "F" else 0.105)
+		rs = ARCH_RS[key] + (0.085 if key == "F" else 0.105)
 		arc = [(cx + rs * math.cos(a), cz + rs * math.sin(a)) for a in np.radians(np.arange(0, 180.1, 5))]
 		line = [(arc[0][0], 0.21)] + arc + [(arc[-1][0], 0.21)]
 		objs.append(strip("FenderSeam_" + key, P, "side", line, 0.006, 0.0015, ["Trim"]))
-		rr = ARCH_R + (0.062 if key == "F" else 0.07)
+		rr = ARCH_RS[key] + (0.052 if key == "F" else 0.07)
 		for a in np.radians(np.linspace(8, 172, 11)):
 			rivet(cx + rr * math.cos(a), cz + rr * math.sin(a))
 		for z in (0.24, 0.30):
@@ -808,9 +810,10 @@ def build_vents(P):
 
 def build_roof(P):
 	x0, x1 = PROF["roof_front"][0] - 0.02, PROF["roof_rear"][0] + 0.03
-	roof = rrect(-0.555, 0.555, x1, x0, 0.12, 6)  # (y, x) rounded rectangle
-	outline = [(x, y) for (y, x) in roof]
-	ob = patch("CarbonRoof", P, "top", densify(outline, 0.03), 0.003, ["Carbon"], step=0.03, mirror=False)
+	r, w = 0.12, 0.555
+	outline = [(x0, 0.0)] + [(x0 - r + r * math.cos(a), w - r + r * math.sin(a)) for a in np.radians(np.linspace(0, 90, 6))] + \
+	          [(x1 + r + r * math.cos(a), w - r + r * math.sin(a)) for a in np.radians(np.linspace(90, 180, 6))] + [(x1, 0.0)]
+	ob = patch("CarbonRoof", P, "top", densify(outline, 0.03), 0.003, ["Carbon"], step=0.03)
 	# small antenna fin at the back of the roof
 	fin = [(-0.86, 0.0), (-1.02, 0.0), (-0.99, 0.045), (-0.94, 0.05)]
 	zr = P.place("top", -0.94, 0.0, 0).z
@@ -825,6 +828,163 @@ def build_rear_details(P):
 	objs.append(strip("BootLine", P, "rear", [(0.0, 0.64), (0.27, 0.64), (0.33, 0.70), (0.33, 0.985)], 0.005, 0.0015,
 	                  ["Trim"]))
 	return objs
+
+# ---------------------------------------------------------------- wheels (stage 4)
+FACETS = 12                                    # the wheel sheet's low-poly tyre: 12 flat facets
+TYRE_RV = TYRE_R / math.cos(math.pi / FACETS)  # vertex radius so a flat facet sits on the ground
+PHASE = math.pi / FACETS                       # flat facet at the bottom
+
+
+def revolve(profile, n, phase=0.0, closed=True):
+	"""(r, y) profile turned about the wheel axle (local Y, outward +). x = forward, z = up."""
+	m = len(profile)
+	verts, faces = [], []
+	for k in range(n):
+		a = phase + 2 * math.pi * k / n
+		for (r, y) in profile:
+			verts.append((r * math.cos(a), y, r * math.sin(a)))
+	for k in range(n):
+		k2 = (k + 1) % n
+		for i in range(m if closed else m - 1):
+			j = (i + 1) % m
+			faces.append((k * m + i, k * m + j, k2 * m + j, k2 * m + i))
+	return verts, faces
+
+
+def box_between(p0, p1, w0, w1, t, up=(0, 1, 0)):
+	"""Tapered bar from p0 to p1 (local), width w0 -> w1 across, thickness t along local Y (toward -Y)."""
+	p0, p1 = Vector(p0), Vector(p1)
+	d = (p1 - p0).normalized()
+	side = d.cross(Vector(up)).normalized()
+	vs = []
+	for p, w in ((p0, w0), (p1, w1)):
+		for s_ in (-0.5, 0.5):
+			for dy in (0.0, -t):
+				vs.append(tuple(p + side * w * s_ + Vector((0, dy, 0))))
+	f = [(0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6), (0, 1, 3, 2), (4, 6, 7, 5)]
+	return vs, f
+
+
+def nut(cx, cz, y0, y1, r, sides=6):
+	ring = [(cx + r * math.cos(a), cz + r * math.sin(a)) for a in np.radians(np.arange(0, 360, 360 / sides))]
+	n = len(ring)
+	vs = [(x, y0, z) for (x, z) in ring] + [(x, y1, z) for (x, z) in ring]
+	f = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+	return vs, f
+
+
+def wheel_parts():
+	"""Left-hand wheel parts in wheel-local coordinates: {part: (verts, faces, material)}."""
+	parts = {}
+	tyre = [(0.276, 0.135), (0.300, 0.150), (0.323, 0.146), (TYRE_RV - 0.004, 0.128), (TYRE_RV, 0.10),
+	        (TYRE_RV, -0.10), (TYRE_RV - 0.004, -0.128), (0.323, -0.146), (0.300, -0.150), (0.276, -0.135)]
+	parts["Tyre"] = (*revolve(tyre, FACETS, PHASE), "Tyre")
+	# rim: barrel, six spokes, hub, centre nut
+	barrel = [(0.262, 0.126), (0.243, 0.118), (0.243, -0.12), (0.262, -0.13), (0.268, -0.13), (0.268, 0.126)]
+	rim = [revolve(barrel, 24)]
+	for k in range(6):
+		a = math.radians(90 + 60 * k)
+		u = (math.cos(a), math.sin(a))
+		rim.append(box_between((u[0] * 0.062, 0.084, u[1] * 0.062), (u[0] * 0.248, 0.124, u[1] * 0.248),
+		                       0.060, 0.044, 0.028, up=(0, 1, 0)))
+	rim.append(revolve([(0.001, 0.088), (0.078, 0.088), (0.082, 0.062), (0.001, 0.062)], 12, PHASE))
+	rim.append(nut(0, 0, 0.088, 0.112, 0.030))
+	parts["Rim"] = (*merge(rim), "Rim")
+	# bronze outer ring with rivets, and the five lug nuts
+	lip = [(0.2745, 0.149), (0.247, 0.149), (0.243, 0.136), (0.243, 0.124), (0.2745, 0.124)]
+	ring = [revolve(lip, FACETS, PHASE)]
+	for k in range(30):
+		a = 2 * math.pi * k / 30
+		ring.append(nut(0.259 * math.cos(a), 0.259 * math.sin(a), 0.149, 0.155, 0.0045, 5))
+	for k in range(5):
+		a = math.radians(90 + 72 * k)
+		ring.append(nut(0.050 * math.cos(a), 0.050 * math.sin(a), 0.088, 0.101, 0.010))
+	parts["RimRing"] = (*merge(ring), "Bronze")
+	# brake disc with its hat
+	disc = [(0.200, 0.020), (0.200, -0.008), (0.088, -0.008), (0.088, 0.020)]
+	hat = [(0.088, 0.062), (0.088, 0.020), (0.070, 0.020), (0.070, 0.062)]
+	parts["Disc"] = (*merge([revolve(disc, 32), revolve(hat, 16)]), "Disc")
+	# caliper on the rear of the disc (stays put when the wheel spins)
+	secs = []
+	for a in np.radians(np.linspace(137, 193, 8)):
+		c, s_ = math.cos(a), math.sin(a)
+		poly = [(0.132, -0.040), (0.218, -0.040), (0.218, 0.046), (0.132, 0.046)]
+		secs.append([(r * c, y, r * s_) for (r, y) in poly])
+	n = 4
+	cv = [v for sec in secs for v in sec]
+	cf = [(3, 2, 1, 0), tuple((len(secs) - 1) * n + i for i in range(n))]
+	for i in range(len(secs) - 1):
+		for j in range(n):
+			k = (j + 1) % n
+			cf.append((i * n + j, i * n + k, (i + 1) * n + k, (i + 1) * n + j))
+	parts["Caliper"] = (cv, cf, "Caliper")
+	return parts
+
+
+def build_wheels():
+	"""Four wheels. Wheel_XX (steers, at the wheel centre) > Spin_XX (spins) > Tyre/Rim/RimRing/Disc;
+	the Caliper hangs on Wheel_XX so it steers but does not spin."""
+	parts = wheel_parts()
+	out = {}
+	for name, (cx, side) in WHEELS.items():
+		w = bpy.data.objects.new("Wheel_" + name, None)
+		COLL.objects.link(w)
+		w.empty_display_size = 0.35
+		w.location = (cx, side * (TRACK_OUT - TYRE_W / 2), TYRE_R)
+		spin = bpy.data.objects.new("Spin_" + name, None)
+		COLL.objects.link(spin)
+		spin.parent = w
+		for pname, (v, f, m) in parts.items():
+			if side < 0:
+				v = [(x, -y, z) for (x, y, z) in v]
+				f = [tuple(reversed(ff)) for ff in f]
+			sharp = 25 if pname in ("Tyre", "RimRing") else 40
+			ob = new_obj(f"{pname}_{name}", v, f, [m], parent=spin if pname != "Caliper" else w, sharp_deg=sharp)
+		out[name] = w
+	bpy.context.view_layer.update()
+	return out
+
+
+def steer(wheels, deg):
+	for name in ("FL", "FR"):
+		wheels[name].rotation_euler.z = math.radians(deg)
+	bpy.context.view_layer.update()
+
+
+def check_clearance(body, wheels):
+	"""Gap between every tyre vertex and the body: distance to the nearest body surface, negative when the
+	vertex is inside the body (odd number of crossings on a ray going up)."""
+	bvh = bvh_of(body)
+	up = Vector((0.013, 0.021, 1.0)).normalized()
+
+	def inside(p):
+		n, o = 0, p.copy()
+		while True:
+			loc, _, _, _ = bvh.ray_cast(o, up)
+			if loc is None:
+				return n % 2 == 1
+			n += 1
+			o = loc + up * 1e-4
+
+	ok = True
+	for deg in (0, 30):
+		steer(wheels, deg)
+		worst, where = 9.0, None
+		for name in WHEELS:
+			ob = bpy.data.objects["Tyre_" + name]
+			for v in ob.data.vertices:
+				w = ob.matrix_world @ v.co
+				loc, _, _, dist = bvh.find_nearest(w)
+				d = -dist if inside(w) else dist
+				if d < worst:
+					worst, where = d, (name, tuple(round(c, 3) for c in w), tuple(round(c, 3) for c in loc))
+		print(f"CHECK tyre clearance at {deg:2d} deg steer: {worst * 1000:.1f} mm  (worst: wheel, tyre point, body point) {where}")
+		if worst < 0.02:
+			ok = False
+	steer(wheels, 0)
+	sizes = {round(bpy.data.objects["Tyre_" + n].dimensions.z, 4) for n in WHEELS}
+	print("CHECK tyre sizes", sizes)
+	return ok and len(sizes) == 1
 
 # ---------------------------------------------------------------- checks
 def tri_count(ob):
@@ -927,6 +1087,7 @@ def setup_render(sc):
 
 
 S_PX = PROF["scale_m_per_px"]
+WHEELS_OBJ = None
 
 
 def camera(sc, name, loc, target, lens=50, ortho=None):
@@ -952,7 +1113,8 @@ VIEWS = {
 	"front34": dict(loc=(7.6, 6.2, 2.6), target=(0, 0, 0.55), lens=50),
 	"rear34": dict(loc=(-7.6, -6.2, 2.9), target=(0, 0, 0.55), lens=50),
 	"top": dict(loc=(0, 0, 14), target=(0, 0, 0), ortho=5.6),
-	"side_steer": dict(loc=(0.8, 11, 0.9), target=(0.8, 0, 0.62), ortho=5.9),
+	"wheel": dict(loc=(2.25, 2.75, 0.55), target=(1.43, 0.85, 0.33), lens=55),
+	"side_steer": dict(loc=(5.2, 8.6, 1.25), target=(0.35, 0, 0.52), lens=50),
 }
 
 
@@ -964,6 +1126,8 @@ def render_views(sc, names):
 		if v == "top":
 			cam.rotation_euler = (0, 0, -math.pi / 2)
 		sc.camera = cam
+		if WHEELS_OBJ:
+			steer(WHEELS_OBJ, 25 if v == "side_steer" else 0)
 		path = os.path.join(PREVIEW, f"m4_s{STAGE}_{v}.png")
 		sc.render.filepath = path
 		bpy.ops.render.render(write_still=True)
@@ -998,10 +1162,19 @@ def main():
 	if STAGE >= 3:
 		objs += build_rivets_and_seams(P) + [build_splitter(), build_skirts(), build_diffuser(), build_wing()]
 		objs += build_exhausts() + build_vents(P) + build_roof(P) + build_rear_details(P)
-	if STAGE < 4:
+	wheels = None
+	if STAGE >= 4:
+		wheels = build_wheels()
+		objs += [o for o in COLL.objects if o.type == "MESH" and o.parent and o not in objs]
+	else:
 		objs += build_placeholder_wheels()
-	if not check(objs):
+	good = check(objs)
+	if wheels and not check_clearance(body, wheels):
+		print("CHECK FAIL clearance"); good = False
+	if not good:
 		raise RuntimeError("CHECK FAIL")
+	global WHEELS_OBJ
+	WHEELS_OBJ = wheels
 	if DO_RENDER:
 		setup_render(sc)
 		names = OPT.get("views", "side,front,front34,rear34").split(",")
