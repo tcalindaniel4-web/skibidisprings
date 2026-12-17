@@ -8,8 +8,10 @@
 --   WorldMap     the exit-gate travel window
 --   TitleOffice  buying Settlement titles
 --   BlackMarket  researching and buying items
+-- The "Mașina" button spawns your Supercar (CarService); driving is in Cars.client.luau.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UI = script.Parent:WaitForChild("UI")
 local Kit = require(UI:WaitForChild("Kit"))
@@ -47,6 +49,15 @@ SideMenu.Mount(hudGui, {
 		Color = Theme.Colors.Cyan,
 		Key = Enum.KeyCode.T,
 		OnClick = TitleOffice.Toggle,
+	},
+	{
+		Name = "Mașina",
+		Icon = "🏎️",
+		Color = Theme.Colors.Purple,
+		Key = Enum.KeyCode.V,
+		OnClick = function()
+			(ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SpawnCar") :: RemoteEvent):FireServer()
+		end,
 	},
 	{ Name = "Rebirth", Icon = "♻️", Color = Theme.Colors.Purple },
 })
