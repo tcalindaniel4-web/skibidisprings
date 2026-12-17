@@ -25,6 +25,9 @@
       },
       "Supercar": {
         "$path": "assets/Supercar.rbxm"
+      },
+      "PalmTree": {
+        "$path": "assets/PalmTree.rbxm"
       }
     }
   }
