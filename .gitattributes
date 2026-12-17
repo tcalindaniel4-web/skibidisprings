@@ -1,0 +1,5 @@
+.githooks/* text eol=lf
+*.rbxm binary
+*.rbxl binary
+*.fbx binary
+*.blend binary

@@ -1,0 +1,8 @@
+#!/bin/sh
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/backup/*)
+      echo "Ramură protejată: $remote_ref. Folosește o ramură feature/ și un pull request." >&2
+      exit 1 ;;
+  esac
+done

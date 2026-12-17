@@ -1,0 +1,25 @@
+name: Skibidi Springs
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, ui-nou-harta-masina]
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Rojo build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tools/check.cjs
+      - name: Build with Rojo 7.8.0
+        run: |
+          curl -fsSL --retry 3 https://github.com/rojo-rbx/rojo/releases/download/v7.8.0/rojo-7.8.0-linux-x86_64.zip -o "$RUNNER_TEMP/rojo.zip"
+          echo "a49c4ea3e0ec04eef8c15a3549e2b601ba4f9225b161729b163f291690931681  $RUNNER_TEMP/rojo.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/rojo.zip" -d "$RUNNER_TEMP/rojo-bin"
+          chmod +x "$RUNNER_TEMP/rojo-bin/rojo"
+          "$RUNNER_TEMP/rojo-bin/rojo" build default.project.json -o "$RUNNER_TEMP/check.rbxl"

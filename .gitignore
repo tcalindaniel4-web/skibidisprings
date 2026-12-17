@@ -6,6 +6,10 @@ tools/rojo-*/
 sourcemap.json
 *.rbxl.lock
 *.rbxlx.lock
+*.rbxl
+*.rbxlx
+team-*.project.json
+*.bundle
 
 # Blender's automatic backup copies (the .blend files themselves are kept)
 *.blend1
