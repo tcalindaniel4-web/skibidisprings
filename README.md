@@ -1,70 +1,70 @@
-# Skibidi Springs – proiect Roblox (Rojo)
+﻿# Skibidi Springs
 
-Joc Roblox scris în Luau și sincronizat în Studio cu Rojo. Hărțile sunt făcute în Blender și cu texturile din `Texturi/`.
+**Începe din main și testează într-o copie locală.** Jocul complet se află în Roblox Studio. Fișierul vechi SkibidiSprings.rbxlx din repository este un prototip. Păstrează-l doar ca referință.
 
-## Ce conține jocul acum
-- **Salvarea datelor**: bani, nivel de Settlement, Rebirth-uri, inventar și ce ai deblocat la Black Market (DataStore, cu protecție să nu se încarce același cont pe două servere).
-- **Trei hărți**: Triple T Motel, Skibidi Springs și Zona de Settlement-uri (deocamdată în același place, la distanță una de alta).
-- **Harta lumii**: porțile galbene „Ieșire” deschid un meniu din care alegi unde mergi. Skibidi Springs cere alegerea Solo/Duo/Trio (doar Solo merge acum). Settlement-ul e blocat până îți cumperi titlul.
-- **Biroul de Titluri** (Triple T Motel): cumperi titlul de Settlement următor. Primul („Teren Gol”) costă $50.000; titlurile mari cer Rebirth-uri.
-- **Black Market** (remorca de lângă motel): obiectele se **cercetează** o dată (le deblochezi pentru totdeauna) și apoi se **cumpără** de câte ori vrei. Fiecare obiect cere un nivel de Settlement. Categorii: arme, armură și medicale, unelte de hoț, apărare, vehicule, blueprinturi. De la nivelul 4 de Settlement poți cumpăra și de la laptopul din bază.
-- **Interfața**: meniul din stânga (bani, Inventar `G`, Black Market `B`, Settlement `T`, Rebirth), sus locația și titlul, în oraș rolul, nivelul de Criminal și stelele de wanted, plus notificări.
-- **Orașul**: insule făcute în Blender, poduri cu bariere de poliție (polițiștii le închid, criminalii le pot sparge), catapulte de evadare pe insule și ușile camerelor de motel care se deschid.
+| Ce modifici | Unde lucrezi |
+| --- | --- |
+| Scripturi, UI și module | Git, în src |
+| MotelBlender, PalmTree, Supercar | Git, în assets. Stabiliți cine editează fiecare model |
+| Oraș, teren, lumini, Inputs și restul scenei | Roblox Studio, cu o copie înainte de schimbări mari |
 
-În Studio primești automat **$100.000 de test** (doar în Studio, nu în jocul publicat).
+## Prima configurare pe fiecare calculator
 
-## Retexturările cu pozele din `Texturi/`
-- **Motelul (Motel Re-texture)**: parcarea, drumul, aleile, curtea piscinei, platformele biroului și ale remorcii, potecile și iarba sunt un model din Blender (`blender/motel_grounds.py` → `blender/motel_grounds.fbx`). Jocul îl folosește când găsește `ServerStorage.MotelGroundsBlender`. Cum se importă: [docs/motel-grounds-import.md](docs/motel-grounds-import.md).
-- **Orașul (City Re-texture)**: materialele place-ului (nisip, pământ, iarbă, asfalt, trotuar, beton, lemn) folosesc pozele tale. Când se încarcă orașul, piesele de teren din `Workspace/Maps/City/SkibidiSprings_Map` trec pe materialul potrivit (`MapBuilders.RetextureCity`).
-  - Materialele sunt comune tuturor hărților, deci și piesele de pe motel și Settlement cu aceste materiale arată pozele tale.
-  - ID-urile pozelor încărcate pe Roblox sunt în `src/shared/Textures.luau` (`owner_*`).
+Instalează Git, Node.js 22 sau mai nou, [Rojo 7.8.0](https://github.com/rojo-rbx/rojo/releases/tag/v7.8.0) și pluginul Rojo pentru Studio. Deschide terminalul în clonă. Dacă ai deja un hook pre-push, integrează regulile lui înainte de a schimba directorul hooks.
 
-## Pași de instalare (o singură dată)
-1. Instalează **Rojo** (github.com/rojo-rbx/rojo) și **pluginul Rojo** pentru Roblox Studio. Merge și extensia Rojo din VS Code, care le instalează pe amândouă.
-2. Opțional, pentru modelele 3D: **Blender** (scripturile rulează cu `blender --background --python <script>.py`).
+~~~powershell
+git status -sb
+git fetch origin
+git config --local core.hooksPath .githooks
+git config --local pull.ff only
+~~~
 
-## Cum pornești jocul de fiecare dată
-1. Pornește serverul Rojo din folderul proiectului: `rojo serve default.project.json` (port 34872).
-2. Deschide place-ul jocului în **Roblox Studio** (are deja hărțile, modelele importate și materialele).
-3. În Studio: tab-ul **Plugins** → **Rojo** → **Connect**. Scripturile se sincronizează automat.
-4. Ca să se salveze datele în Studio: **Home → Game Settings → Security → Enable Studio Access to API Services**.
-5. Apasă **Play**.
+Dacă ai modificări locale, salvează-le întâi pe o ramură proprie. Pentru test, folosește File → Download a Copy în Team Create și deschide copia .rbxl prin Open from File. Păstrează originalul separat. Nu urca harta completă pe GitHub.
 
-Un place nou se poate face și fără Rojo: `python tools/build_place.py` scrie `SkibidiSprings.rbxlx`, cu scripturile, modelele din `assets/` și materialele cu pozele tale.
+## Exemplu pentru o modificare
 
-## Ce să testezi
-1. Apari la Triple T Motel cu $100.000.
-2. Mergi la Biroul de Titluri și ține apăsat E → cumperi „Teren Gol” cu $50.000.
-3. Apasă `B` sau mergi la remorca Black Market → cercetează și cumpără un obiect.
-4. Mergi la poarta galbenă „Ieșire” și ține apăsat E → se deschide harta lumii.
-5. Încearcă Skibidi Springs → Solo, apoi Zona de Settlement-uri.
-6. Ieși din joc și reintră: banii, titlul și obiectele trebuie să fie salvate (dacă ai activat API Services).
+~~~powershell
+git fetch origin
+git switch --no-track -c feature/masina-frane origin/main
+node tools/check.cjs
+rojo serve default.project.json
+~~~
 
-## Hărțile
-`WorldBuilder` construiește o hartă doar dacă `Workspace/Maps/<nume>` e gol, iar piesele lipsă (spawn, poartă) le adaugă oricum. Dacă construiești o hartă de mână, pune-o în `Workspace/Maps/Motel` (sau `City`, `Settlement`) și păstrează piesele cu aceste nume:
-- `Spawn` – unde apar jucătorii
-- `ExitGate` – poarta care deschide harta lumii
-- `TitleOffice` – doar la Motel, biroul de titluri
+Alege alt nume pentru fiecare modificare. În Studio conectează pluginul pe portul 34872 numai în copia locală (PlaceId 0). Verifică diferențele înainte de acceptare. Oprește Rojo cu Ctrl+C înainte de schimbarea ramurii. Pentru un test rapid, verifică G, tastele 1–5, V și Motel → Skibidi Springs → Solo. Fișierul local poate folosi date temporare. Testează persistența în Studio pe experiența cu API activ, folosind PlayerData_Studio_v1. Jocul public folosește PlayerData_v1.
 
-Modelele din Blender stau în `ServerStorage` și jocul le folosește când le găsește:
+~~~powershell
+git status -sb
+git add -p
+git diff --cached
+git commit -m "Reglez frânarea mașinii"
+git fetch origin
+git merge origin/main
+node tools/check.cjs
+git push -u origin HEAD
+~~~
 
-| Model în ServerStorage | Din | Ce face |
-|---|---|---|
-| `MotelBlender` | `assets/MotelBlender.rbxmx` (sincronizat de Rojo) | clădirea motelului |
-| `MotelGroundsBlender` | `blender/motel_grounds.fbx` (import manual) | terenul motelului cu texturile tale |
-| `NeonStripBlender`, `PalmCivicBlender` | `blender/insule/*.fbx` (import manual) | străzile, trotuarele și decorul insulelor |
+Adaugă separat fișierele noi cu git add urmat de calea exactă. În caz de conflict, comparați ambele modificări și retestați rezultatul. Deschide un [pull request](https://github.com/tcalindaniel4-web/skibidisprings/compare) spre main. Celălalt coleg verifică diferențele și aprobă după ce trece Rojo build. Acest test verifică structura și construirea proiectului. Gameplay-ul se verifică în Studio.
 
-## Structura
-- `src/shared` – folosit de server și client: `Config.luau` (prețuri, titluri, Black Market), `Textures.luau` (ID-urile texturilor), `Format.luau`
-- `src/server` – logica de pe server (`Services/`: date, titluri, călătorie, Black Market, poduri, catapulte, uși, construirea hărților)
-- `src/client` – interfața jucătorului (`UI/`) și catapultele
-- `blender/` – scripturile și modelele Blender (motelul, terenul motelului, insulele, orașul)
-- `Texturi/` – pozele tale pentru texturi; `blender/tex/grounds/` are copiile ajustate de `tools/grade_textures.py`
-- `docs/` – instrucțiuni de import și planurile/design-urile fiecărei schimbări (`docs/superpowers/`)
-- `preview/` – randări și capturi pentru verificare
-- `tools/` – `build_place.py` (place fără Rojo), `grade_textures.py`
+## Sincronizarea comună
 
-## Ramuri pe GitHub
-- `main` – versiunea stabilă (ultimele: „Motel Re-texture”, „City Re-texture”)
-- `muiuirl` – ramura de lucru
-- `toma` – ramura proprietarului
+Un singur integrator pe sesiune. După merge, anunțați-vă reciproc, faceți o copie a hărții și verificați că nimeni nu editează scripturile direct în Studio. Pe Windows, dintr-o clonă curată, folosiți PowerShell.
+
+~~~powershell
+git switch main
+git pull --ff-only origin main
+git log -1 --format=%H
+~~~
+
+Compară identificatorul cu cel aprobat pe GitHub. Folosește-l în comanda următoare.
+
+~~~powershell
+.\tools\team-sync.ps1 -ExpectedCommit <înlocuiește-cu-hash-ul-complet>
+~~~
+
+Conectează Rojo pe portul 34873 la experiența comună. Scriptul servește o copie fixă a surselor din main. Respinge modificările neașteptate, în special ștergerea obiectelor create în Studio. Deconectează pluginul, oprește serverul, testează și salvează cu o notă care include commitul. Publicarea este o decizie separată.
+
+## Revenire
+
+Pentru cod, creează o ramură de remediere și folosește git revert pe commitul problematic (pentru un merge verifică părintele principal). Trimite remedierea la review. Pentru hartă, deschide separat o copie sau versiunea potrivită din istoricul Roblox și recuperează doar obiectele afectate. Păstrează grupul ContururTest în ServerStorage. Copiile .rbxl nu includ înregistrările DataStore.
+
+[Notele prototipului](docs/prototip-istoric.md) sunt arhivate și nu descriu fluxul actual.
