@@ -22,6 +22,9 @@
     "ServerStorage": {
       "MotelBlender": {
         "$path": "assets/MotelBlender.rbxmx"
+      },
+      "Supercar": {
+        "$path": "assets/Supercar.rbxm"
       }
     }
   }
