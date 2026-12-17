@@ -47,7 +47,7 @@ function TitleOffice.Mount()
 	local openEvent = remotes:WaitForChild("OpenTitleOffice") :: RemoteEvent
 	local buyEvent = remotes:WaitForChild("BuyTitle") :: RemoteEvent
 
-	window = Kit.window("🏛️  Biroul de Titluri", Theme.Colors.Sunset, Vector2.new(620, 480))
+	window = Kit.window("🏛️  Biroul de Titluri", Theme.Colors.Sunset, Vector2.new(620, 460))
 	window.OnClose(function()
 		atOffice = false
 	end)
@@ -105,7 +105,8 @@ function TitleOffice.Mount()
 		Size = UDim2.new(1, 0, 0, 44),
 		TextColor3 = Color3.new(1, 1, 1),
 	}, card)
-	Kit.gradient(titleName, Theme.SunsetGradient, 0)
+	Kit.gradient(titleName, Theme.TitleGradient, 0)
+	Kit.textStroke(titleName, 2.5)
 	local price = Kit.label({
 		FontFace = Theme.Fonts.Black,
 		TextSize = 28,

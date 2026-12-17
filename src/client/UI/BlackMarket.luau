@@ -53,8 +53,8 @@ local function itemCard(grid: ScrollingFrame, item: any, order: number, act: (st
 		BorderSizePixel = 0,
 		LayoutOrder = order,
 	}, grid)
-	Kit.corner(card, Theme.Radius.Medium)
-	Kit.stroke(card, if researched and not locked then Theme.Colors.Danger else Color3.new(1, 1, 1), 1.5, if researched and not locked then 0.5 else 0.88)
+	Kit.corner(card, Theme.Radius.Large)
+	Kit.stroke(card, if researched and not locked then Theme.Colors.Danger else Color3.new(1, 1, 1), 2.5, if researched and not locked then 0.1 else 0.8)
 	Kit.padding(card, 10, 12)
 
 	Kit.label({
@@ -111,7 +111,7 @@ local function itemCard(grid: ScrollingFrame, item: any, order: number, act: (st
 	button.Position = UDim2.fromScale(0, 1)
 
 	if locked then
-		button.Text = "🔒 Necesită Settlement nivel " .. item.Level
+		button.Text = "🔒 Settlement nv. " .. item.Level
 		button.TextSize = 13
 		Kit.setEnabled(button, false)
 		return
@@ -144,13 +144,15 @@ function BlackMarket.Mount()
 	-- Money, in the title bar left of the close button.
 	local moneyLabel = Kit.label({
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -60, 0, -50),
+		Position = UDim2.new(1, -46, 0, -64),
 		Size = UDim2.fromOffset(220, 30),
 		FontFace = Theme.Fonts.Black,
 		TextSize = Theme.TextSize.Large,
 		TextColor3 = Theme.Colors.Money,
 		TextXAlignment = Enum.TextXAlignment.Right,
+		ZIndex = 5,
 	}, body)
+	Kit.textStroke(moneyLabel, 2)
 
 	-- Category tabs.
 	local tabs = Kit.make("Frame", {

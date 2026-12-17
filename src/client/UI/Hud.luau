@@ -17,6 +17,7 @@ local Hud = {}
 local player = Players.LocalPlayer
 
 local LOCATION_ICONS = { Motel = "🏨", City = "🌆", Settlement = "🏡" }
+local LOCATION_COLORS = { Motel = Theme.Colors.Sunset, City = Theme.Colors.Pink, Settlement = Theme.Colors.Success }
 
 local ROLE_STYLE = {
 	Civil = { Text = "CIVIL", Color = Theme.Colors.Civil },
@@ -31,42 +32,51 @@ local function buildLocationChip(gui: ScreenGui)
 		Name = "LocationChip",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 10),
-		Size = UDim2.fromOffset(0, 48),
+		Size = UDim2.fromOffset(0, 50),
 		AutomaticSize = Enum.AutomaticSize.X,
-	}, gui, 24)
-	Kit.padding(chip, 0, 18)
-	Kit.list(chip, 14, true)
+	}, gui, 25)
+	Kit.make("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 8) }, chip)
+	Kit.list(chip, 10, true)
 	Kit.autoScale(chip)
 
+	local icon = Kit.iconBadge({
+		Size = UDim2.fromOffset(36, 36),
+		TextSize = 19,
+		LayoutOrder = 1,
+	}, chip)
 	local place = Kit.label({
 		FontFace = Theme.Fonts.Black,
 		TextSize = Theme.TextSize.Large,
-		Size = UDim2.fromOffset(0, 48),
+		Size = UDim2.fromOffset(0, 50),
 		AutomaticSize = Enum.AutomaticSize.X,
-		LayoutOrder = 1,
-	}, chip)
-	Kit.make("Frame", {
-		Size = UDim2.fromOffset(2, 22),
-		BackgroundColor3 = Theme.Colors.Muted,
-		BackgroundTransparency = 0.6,
-		BorderSizePixel = 0,
 		LayoutOrder = 2,
 	}, chip)
+	Kit.textStroke(place, 2)
+
+	-- Settlement title, as a smaller pill inside the chip.
 	local settlement = Kit.label({
-		TextColor3 = Theme.Colors.Muted,
-		Size = UDim2.fromOffset(0, 48),
+		TextSize = 15,
+		TextColor3 = Theme.Colors.Text,
+		BackgroundTransparency = 0,
+		BackgroundColor3 = Theme.Colors.PanelLighter,
+		Size = UDim2.fromOffset(0, 32),
 		AutomaticSize = Enum.AutomaticSize.X,
 		LayoutOrder = 3,
 	}, chip)
+	Kit.corner(settlement, 16)
+	Kit.padding(settlement, 0, 12)
 
 	local function refresh()
 		local location = player:GetAttribute("Location") :: string?
 		local info = location and Config.Locations[location]
-		place.Text = if info and location then (LOCATION_ICONS[location] or "📍") .. "  " .. info.DisplayName else "..."
+		place.Text = if info then info.DisplayName else "..."
+		icon.Text = if location then LOCATION_ICONS[location] or "📍" else "📍"
+		icon.BackgroundColor3 = if location then LOCATION_COLORS[location] or Theme.Colors.Sunset else Theme.Colors.Sunset
 
 		local level = (player:GetAttribute("SettlementLevel") :: number?) or 0
 		local title = Config.SettlementTitles[level]
-		settlement.Text = if title then "🏠 " .. title.Name .. "  ·  nv. " .. level else "🏠 Fără Settlement"
+		settlement.Text = if title then "🏠 " .. title.Name .. " · nv. " .. level else "🏠 Fără Settlement"
+		settlement.BackgroundColor3 = if title then Theme.Colors.Sunset else Theme.Colors.PanelLighter
 	end
 	player:GetAttributeChangedSignal("Location"):Connect(refresh)
 	player:GetAttributeChangedSignal("SettlementLevel"):Connect(refresh)
@@ -80,29 +90,31 @@ local function buildBanner(gui: ScreenGui)
 		Name = "ArrivalBanner",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.28),
-		Size = UDim2.fromOffset(900, 110),
+		Size = UDim2.fromOffset(900, 120),
 		BackgroundTransparency = 1,
 		GroupTransparency = 1,
 	}, gui)
 	Kit.autoScale(banner)
+	local pop = Kit.make("UIScale", { Scale = 0.8 }, banner)
 
 	local title = Kit.label({
 		FontFace = Theme.Fonts.Black,
 		TextSize = Theme.TextSize.Huge,
 		TextXAlignment = Enum.TextXAlignment.Center,
-		Size = UDim2.new(1, 0, 0, 64),
+		Size = UDim2.new(1, 0, 0, 74),
 		TextColor3 = Color3.new(1, 1, 1),
 	}, banner)
-	Kit.gradient(title, Theme.SunsetGradient, 0)
-	Kit.make("UIStroke", { Thickness = 2, Transparency = 0.5, Color = Theme.Colors.Backdrop }, title)
+	Kit.gradient(title, Theme.TitleGradient, 0)
+	Kit.textStroke(title, 4)
 
 	local subtitle = Kit.label({
-		Position = UDim2.fromOffset(0, 66),
+		Position = UDim2.fromOffset(0, 78),
 		TextXAlignment = Enum.TextXAlignment.Center,
 		TextColor3 = Theme.Colors.Text,
 		TextSize = Theme.TextSize.Large,
 		Size = UDim2.new(1, 0, 0, 30),
 	}, banner)
+	Kit.textStroke(subtitle, 2)
 
 	local SUBTITLES = {
 		Motel = "Hub-ul tău de start",
@@ -127,7 +139,9 @@ local function buildBanner(gui: ScreenGui)
 		local mine = token
 		title.Text = string.upper(info.DisplayName)
 		subtitle.Text = SUBTITLES[location] or ""
-		Kit.tween(banner, Theme.Tweens.Slow, { GroupTransparency = 0 })
+		pop.Scale = 0.8
+		Kit.tween(pop, Theme.Tweens.Pop, { Scale = 1 })
+		Kit.tween(banner, Theme.Tweens.Normal, { GroupTransparency = 0 })
 		task.delay(2.6, function()
 			if mine == token then
 				Kit.tween(banner, Theme.Tweens.Slow, { GroupTransparency = 1 })
@@ -144,26 +158,27 @@ local function buildStatusCard(gui: ScreenGui)
 	local card = Kit.panel({
 		Name = "StatusCard",
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -12, 0.42, 0),
+		Position = UDim2.new(1, -14, 0.42, 0),
 		Size = UDim2.fromOffset(220, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Visible = false,
-	}, gui)
+	}, gui, Theme.Radius.Large)
 	Kit.padding(card, 12, 14)
 	Kit.list(card, 8)
 	Kit.autoScale(card)
 
 	local role = Kit.make("TextLabel", {
-		Size = UDim2.fromOffset(0, 26),
+		Size = UDim2.fromOffset(0, 28),
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundColor3 = Theme.Colors.Civil,
 		FontFace = Theme.Fonts.Black,
-		TextSize = Theme.TextSize.Small,
-		TextColor3 = Theme.Colors.Panel,
+		TextSize = 15,
+		TextColor3 = Theme.Colors.Ink,
 		LayoutOrder = 1,
 	}, card)
-	Kit.corner(role, 13)
+	Kit.corner(role, 14)
 	Kit.padding(role, 0, 12)
+	Kit.stroke(role, Theme.Colors.Outline, 2, 0)
 
 	Kit.label({
 		Text = "NIVEL CRIMINAL",
@@ -174,7 +189,7 @@ local function buildStatusCard(gui: ScreenGui)
 	}, card)
 
 	local pipRow = Kit.make("Frame", {
-		Size = UDim2.new(1, 0, 0, 14),
+		Size = UDim2.new(1, 0, 0, 16),
 		BackgroundTransparency = 1,
 		LayoutOrder = 3,
 	}, card)
@@ -187,17 +202,20 @@ local function buildStatusCard(gui: ScreenGui)
 			BorderSizePixel = 0,
 			LayoutOrder = index,
 		}, pipRow)
-		Kit.corner(pip, 4)
+		Kit.corner(pip, 6)
+		Kit.shade(pip)
 		pips[index] = pip
 	end
 
 	local stars = Kit.label({
-		TextSize = 24,
+		FontFace = Theme.Fonts.Black,
+		TextSize = 26,
 		TextColor3 = Theme.Colors.Gold,
 		Size = UDim2.new(1, 0, 0, 28),
 		LayoutOrder = 4,
 		Visible = false,
 	}, card)
+	Kit.textStroke(stars, 2)
 
 	local function refresh()
 		local level = player:GetAttribute("CriminalLevel") :: number?
@@ -210,6 +228,7 @@ local function buildStatusCard(gui: ScreenGui)
 		local style = ROLE_STYLE[roleName] or ROLE_STYLE.Civil
 		role.Text = style.Text
 		role.BackgroundColor3 = style.Color
+		role.TextColor3 = if roleName == "Civil" then Theme.Colors.Ink else Theme.Colors.Text
 
 		for index, pip in pips do
 			local filled = index <= level

@@ -1,7 +1,9 @@
 --!strict
 -- Toasts: short messages from the server, stacked at the top-center of the screen.
--- Each kind has its own color and icon so the player can tell good from bad at a glance.
+-- They live in their own ScreenGui above the windows, so they are never hidden by an open
+-- window. Each kind has its own color and icon so the player can tell good from bad at a glance.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Kit = require(script.Parent.Kit)
@@ -19,6 +21,7 @@ local KINDS = {
 
 local MAX_VISIBLE = 3
 local LIFETIME = 3.5
+local WIDTH = 440
 
 local stack: Frame
 local order = 0
@@ -28,13 +31,14 @@ local function nextOrder(): number
 	return order
 end
 
-local function dismiss(card: Frame)
-	if not card.Parent then
+local function dismiss(card: CanvasGroup)
+	if not card.Parent or card:GetAttribute("Leaving") then
 		return
 	end
+	card:SetAttribute("Leaving", true)
 	local scale = card:FindFirstChildOfClass("UIScale")
 	if scale then
-		Kit.tween(scale, Theme.Tweens.Fast, { Scale = 0.8 })
+		Kit.tween(scale, Theme.Tweens.Fast, { Scale = 0.85 })
 	end
 	Kit.tween(card, Theme.Tweens.Fast, { GroupTransparency = 1 })
 	task.delay(Theme.Tweens.Fast.Time, function()
@@ -48,7 +52,7 @@ function Toasts.Show(text: string, kind: string?)
 
 	local cards = {}
 	for _, child in stack:GetChildren() do
-		if child:IsA("CanvasGroup") then
+		if child:IsA("CanvasGroup") and not child:GetAttribute("Leaving") then
 			table.insert(cards, child)
 		end
 	end
@@ -59,67 +63,74 @@ function Toasts.Show(text: string, kind: string?)
 		dismiss(table.remove(cards, 1) :: any)
 	end
 
+	-- The CanvasGroup fades everything together; the visible pill is the frame inside it,
+	-- with a margin so its white outline is not clipped.
 	local card = Kit.make("CanvasGroup", {
-		Size = UDim2.fromOffset(460, 0),
+		Size = UDim2.fromOffset(WIDTH, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = Theme.Colors.Panel,
-		BackgroundTransparency = Theme.PanelTransparency,
+		BackgroundTransparency = 1,
 		GroupTransparency = 1,
 		LayoutOrder = nextOrder(),
 	}, stack)
-	Kit.corner(card, Theme.Radius.Medium)
-	Kit.stroke(card, style.Color, 1.5, 0.4)
-	local scale = Kit.make("UIScale", { Scale = 0.85 }, card)
+	local scale = Kit.make("UIScale", { Scale = 0.8 }, card)
+	Kit.padding(card, 4)
 
-	-- Colored bar on the left edge.
-	Kit.make("Frame", {
-		Size = UDim2.new(0, 5, 1, 0),
-		BackgroundColor3 = style.Color,
-		BorderSizePixel = 0,
-	}, card)
-
-	local row = Kit.make("Frame", {
+	local pill = Kit.panel({
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-	}, card)
+	}, card, 22)
+	local stroke = pill:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = style.Color
+		stroke.Transparency = 0
+	end
 	Kit.make("UIPadding", {
-		PaddingLeft = UDim.new(0, 16),
-		PaddingRight = UDim.new(0, 14),
-		PaddingTop = UDim.new(0, 10),
-		PaddingBottom = UDim.new(0, 10),
-	}, row)
-	Kit.list(row, 10, true)
+		PaddingLeft = UDim.new(0, 8),
+		PaddingRight = UDim.new(0, 16),
+		PaddingTop = UDim.new(0, 7),
+		PaddingBottom = UDim.new(0, 7),
+	}, pill)
+	Kit.list(pill, 10, true)
 
-	Kit.label({
+	Kit.iconBadge({
 		Text = style.Icon,
-		TextSize = 22,
-		Size = UDim2.fromOffset(26, 26),
-		TextXAlignment = Enum.TextXAlignment.Center,
+		TextSize = 17,
+		BackgroundColor3 = style.Color,
+		Size = UDim2.fromOffset(32, 32),
 		LayoutOrder = 1,
-	}, row)
+	}, pill)
 	Kit.label({
 		Text = text,
 		TextWrapped = true,
-		Size = UDim2.new(1, -36, 0, 0),
+		TextSize = 17,
+		Size = UDim2.new(1, -44, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		LayoutOrder = 2,
-	}, row)
+	}, pill)
 
 	Kit.tween(card, Theme.Tweens.Normal, { GroupTransparency = 0 })
 	Kit.tween(scale, Theme.Tweens.Pop, { Scale = 1 })
 	task.delay(LIFETIME, dismiss, card)
 end
 
-function Toasts.Mount(gui: ScreenGui)
+function Toasts.Mount(_hud: ScreenGui?)
+	local gui = Kit.make("ScreenGui", {
+		Name = "SkibidiToasts",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = false,
+		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
+		DisplayOrder = 20, -- above the windows (10)
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	}, Players.LocalPlayer:WaitForChild("PlayerGui"))
+
 	stack = Kit.make("Frame", {
 		Name = "Toasts",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 70),
-		Size = UDim2.fromOffset(460, 300),
+		Position = UDim2.new(0.5, 0, 0, 74),
+		Size = UDim2.fromOffset(WIDTH, 300),
 		BackgroundTransparency = 1,
 	}, gui)
-	Kit.list(stack, 8, false, Enum.HorizontalAlignment.Center)
+	Kit.list(stack, 4, false, Enum.HorizontalAlignment.Center)
 	Kit.autoScale(stack)
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")

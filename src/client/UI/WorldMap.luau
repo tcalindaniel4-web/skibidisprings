@@ -1,7 +1,7 @@
 --!strict
 -- WorldMap: the window an exit gate opens. One big card per destination; locked places show a
--- lock and what unlocks them. Picking Skibidi Springs asks Solo / Duo / Trio, which sets the
--- starting Criminal level. (This is the flat version; the 3D world map comes later.)
+-- lock and what unlocks them. Picking Skibidi Springs switches to step 2, Solo / Duo / Trio,
+-- which sets the starting Criminal level. (This is the flat version; the 3D world map comes later.)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,158 +12,221 @@ local Theme = require(script.Parent.Theme)
 local WorldMap = {}
 
 local DESTINATIONS = {
-	{ Id = "Motel", Icon = "🏨", Text = "Hub-ul de start: Black Market și Biroul de Titluri." },
-	{ Id = "City", Icon = "🌆", Text = "Jefuiește case, magazine și bănci. PvP liber." },
-	{ Id = "Settlement", Icon = "🏡", Text = "Baza ta: fermă, laborator, apărare." },
+	{ Id = "Motel", Icon = "🏨", Color = Theme.Colors.Sunset, Text = "Hub-ul de start: Black Market și Biroul de Titluri." },
+	{ Id = "City", Icon = "🌆", Color = Theme.Colors.Pink, Text = "Jefuiește case, magazine și bănci. PvP liber." },
+	{ Id = "Settlement", Icon = "🏡", Color = Theme.Colors.Success, Text = "Baza ta: fermă, laborator, apărare." },
 }
 
-local SQUAD_MODES = { "Solo", "Duo", "Trio" }
+local SQUAD_MODES = {
+	{ Id = "Solo", Icon = "👤", Color = Theme.Colors.Danger },
+	{ Id = "Duo", Icon = "👤👤", Color = Theme.Colors.Purple },
+	{ Id = "Trio", Icon = "👤👤👤", Color = Theme.Colors.Cyan },
+}
+
+local WINDOW = Vector2.new(780, 400)
 
 type OpenInfo = { Current: string?, SettlementUnlocked: boolean }
+
+-- A white pill at the bottom of a card ("Ești aici", "Mergi aici", what unlocks it...).
+local function pill(parent: Instance): TextLabel
+	local label = Kit.make("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -16),
+		Size = UDim2.fromOffset(0, 30),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		FontFace = Theme.Fonts.Black,
+		TextSize = 15,
+		TextColor3 = Theme.Colors.Ink,
+		ZIndex = 4,
+	}, parent)
+	Kit.corner(label, 15)
+	Kit.padding(label, 0, 14)
+	Kit.stroke(label, Theme.Colors.Ink, 2, 0)
+	return label
+end
 
 function WorldMap.Mount()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local openEvent = remotes:WaitForChild("OpenWorldMap") :: RemoteEvent
 	local travel = remotes:WaitForChild("Travel") :: RemoteEvent
 
-	local window = Kit.window("🗺️  Harta lumii", Theme.Colors.Cyan, Vector2.new(760, 470))
+	local window = Kit.window("🗺️  Harta lumii", Theme.Colors.Cyan, WINDOW)
 
+	-- Step 1: destination cards ------------------------------------------------------
 	local cards = Kit.make("Frame", {
-		Size = UDim2.new(1, 0, 0, 250),
+		Name = "Destinations",
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 	}, window.Body)
-	Kit.list(cards, 14, true, Enum.HorizontalAlignment.Center)
+	Kit.list(cards, 16, true, Enum.HorizontalAlignment.Center)
 
-	-- Squad picker under the cards, shown after choosing Skibidi Springs.
+	-- Step 2: squad picker (after choosing Skibidi Springs) ----------------------------
 	local squad = Kit.make("Frame", {
-		Position = UDim2.fromOffset(0, 266),
-		Size = UDim2.new(1, 0, 0, 96),
+		Name = "Squad",
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Visible = false,
 	}, window.Body)
+	local squadTitle = Kit.label({
+		Text = "Skibidi Springs · cum intri?",
+		FontFace = Theme.Fonts.Black,
+		TextSize = 26,
+		Size = UDim2.new(1, 0, 0, 30),
+	}, squad)
+	Kit.textStroke(squadTitle, 2)
 	Kit.label({
-		Text = "Cum intri în oraș? Cu cât ești mai singur, cu atât începi cu un Nivel Criminal mai mare.",
+		Text = "Cu cât ești mai singur, cu atât începi cu un Nivel Criminal mai mare.",
+		FontFace = Theme.Fonts.Bold,
 		TextColor3 = Theme.Colors.Muted,
-		TextSize = Theme.TextSize.Small,
+		TextSize = 15,
 		TextWrapped = true,
-		Size = UDim2.new(1, 0, 0, 22),
+		Position = UDim2.fromOffset(0, 32),
+		Size = UDim2.new(1, 0, 0, 20),
 	}, squad)
 	local squadRow = Kit.make("Frame", {
-		Position = UDim2.fromOffset(0, 30),
-		Size = UDim2.new(1, 0, 0, 60),
+		Position = UDim2.fromOffset(0, 62),
+		Size = UDim2.new(1, 0, 0, 160),
 		BackgroundTransparency = 1,
 	}, squad)
-	Kit.list(squadRow, 12, true, Enum.HorizontalAlignment.Center)
+	Kit.list(squadRow, 16, true, Enum.HorizontalAlignment.Center)
+
+	local back = Kit.button({
+		Text = "Înapoi",
+		Color = Theme.Colors.PanelLighter,
+		Size = UDim2.fromOffset(150, 46),
+		TextSize = Theme.TextSize.Body,
+	}, squad)
+	back.AnchorPoint = Vector2.new(0, 1)
+	back.Position = UDim2.fromScale(0, 1)
+
+	local function showStep(step: number)
+		cards.Visible = step == 1
+		squad.Visible = step == 2
+	end
+	back.Activated:Connect(function()
+		showStep(1)
+	end)
 
 	for index, mode in SQUAD_MODES do
-		local available = Config.SquadModesAvailable[mode] == true
-		local button = Kit.button({
-			Text = mode .. "  ·  nv. " .. Config.CriminalStartLevel[mode] .. (if available then "" else "  (în curând)"),
-			Gradient = if available then Theme.SunsetGradient else nil,
-			Size = UDim2.new(1 / 3, -8, 1, 0),
-			TextSize = Theme.TextSize.Body,
+		local available = Config.SquadModesAvailable[mode.Id] == true
+		local card = Kit.make("TextButton", {
+			Name = mode.Id,
+			Size = UDim2.new(1 / 3, -11, 1, 0),
+			BackgroundColor3 = mode.Color,
+			AutoButtonColor = false,
+			Text = "",
 			LayoutOrder = index,
 		}, squadRow)
-		Kit.setEnabled(button, available)
-		button.Activated:Connect(function()
+		Kit.corner(card, Theme.Radius.Large)
+		Kit.stroke(card, Theme.Colors.Outline, Theme.Stroke.Button, 0)
+		Kit.shade(card)
+		Kit.bounce(card, false)
+
+		Kit.label({
+			Text = mode.Icon,
+			TextSize = 34,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Position = UDim2.fromOffset(0, 14),
+			Size = UDim2.new(1, 0, 0, 40),
+		}, card)
+		local name = Kit.label({
+			Text = mode.Id,
+			FontFace = Theme.Fonts.Black,
+			TextSize = 28,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Position = UDim2.fromOffset(0, 58),
+			Size = UDim2.new(1, 0, 0, 32),
+		}, card)
+		Kit.textStroke(name, 2.5)
+		local start = Kit.label({
+			Text = "Nivel Criminal de start: " .. Config.CriminalStartLevel[mode.Id],
+			TextSize = 14,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Position = UDim2.fromOffset(0, 92),
+			Size = UDim2.new(1, 0, 0, 18),
+		}, card)
+		Kit.textStroke(start, 1.5)
+
+		if not available then
+			card.BackgroundTransparency = 0.5
+			card.Active = false
+			local stroke = card:FindFirstChildOfClass("UIStroke")
+			if stroke then
+				stroke.Transparency = 0.6
+			end
+			pill(card).Text = "🔒 În curând"
+		end
+
+		card.Activated:Connect(function()
 			if not available then
 				return
 			end
-			travel:FireServer("City", mode)
+			travel:FireServer("City", mode.Id)
 			window.Close()
 		end)
 	end
 
+	-- Destination cards -------------------------------------------------------------
 	local refreshers: { (info: OpenInfo) -> () } = {}
 
 	for index, destination in DESTINATIONS do
 		local location = Config.Locations[destination.Id]
 		local card = Kit.make("TextButton", {
-			Size = UDim2.new(1 / 3, -10, 1, 0),
-			BackgroundColor3 = location.Color,
+			Name = destination.Id,
+			Size = UDim2.new(1 / 3, -11, 1, 0),
+			BackgroundColor3 = destination.Color,
 			AutoButtonColor = false,
 			Text = "",
 			LayoutOrder = index,
-			ClipsDescendants = true,
 		}, cards)
 		Kit.corner(card, Theme.Radius.Large)
-		local outline = Kit.stroke(card, Color3.new(1, 1, 1), 2, 0.7)
-		-- Darken toward the bottom so the text stays readable on any map color.
-		Kit.make("UIGradient", {
-			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(60, 55, 80)),
-			Rotation = 90,
-		}, card)
-		Kit.bounce(card)
+		local outline = Kit.stroke(card, Theme.Colors.Outline, Theme.Stroke.Button, 0)
+		Kit.shade(card)
+		Kit.bounce(card, false)
 
-		Kit.label({
-			Text = destination.Icon,
-			TextSize = 56,
-			TextXAlignment = Enum.TextXAlignment.Center,
-			Position = UDim2.fromOffset(0, 22),
-			Size = UDim2.new(1, 0, 0, 70),
-		}, card)
-		local name = Kit.label({
-			Text = location.DisplayName,
-			FontFace = Theme.Fonts.Black,
-			TextSize = Theme.TextSize.Large,
-			TextXAlignment = Enum.TextXAlignment.Center,
-			TextWrapped = true,
-			Position = UDim2.fromOffset(10, 104),
-			Size = UDim2.new(1, -20, 0, 52),
-		}, card)
-		Kit.make("UIStroke", { Thickness = 1.5, Transparency = 0.4 }, name)
-		local blurb = Kit.label({
-			Text = destination.Text,
-			FontFace = Theme.Fonts.Regular,
-			TextSize = Theme.TextSize.Small,
-			TextXAlignment = Enum.TextXAlignment.Center,
-			TextWrapped = true,
-			Position = UDim2.fromOffset(12, 158),
-			Size = UDim2.new(1, -24, 0, 40),
-		}, card)
-		Kit.make("UIStroke", { Thickness = 1, Transparency = 0.5 }, blurb)
-
-		-- Badge at the bottom: "Ești aici" or what unlocks it.
-		local badge = Kit.make("TextLabel", {
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -12),
-			Size = UDim2.fromOffset(0, 26),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = Theme.Colors.Panel,
-			BackgroundTransparency = 0.2,
-			FontFace = Theme.Fonts.Bold,
-			TextSize = Theme.TextSize.Small,
-			TextColor3 = Theme.Colors.Text,
-			Visible = false,
-		}, card)
-		Kit.corner(badge, 13)
-		Kit.padding(badge, 0, 12)
-
-		-- Dark cover with a lock for places you can't go yet.
-		local lock = Kit.make("Frame", {
+		-- Dark cover for places you can't go yet (under the text, so the text stays readable).
+		local cover = Kit.make("Frame", {
 			Size = UDim2.fromScale(1, 1),
 			BackgroundColor3 = Theme.Colors.Backdrop,
 			BackgroundTransparency = 0.35,
 			Visible = false,
-			ZIndex = 5,
+			ZIndex = 2,
 		}, card)
-		Kit.label({
-			Text = "🔒",
-			TextSize = 44,
+		Kit.corner(cover, Theme.Radius.Large)
+
+		local icon = Kit.label({
+			Text = destination.Icon,
+			TextSize = 58,
 			TextXAlignment = Enum.TextXAlignment.Center,
-			Position = UDim2.fromOffset(0, 70),
-			Size = UDim2.new(1, 0, 0, 50),
-			ZIndex = 6,
-		}, lock)
-		Kit.label({
-			Text = "Cumpără un titlu de Settlement la Biroul de Titluri",
-			TextSize = Theme.TextSize.Small,
+			Position = UDim2.fromOffset(0, 20),
+			Size = UDim2.new(1, 0, 0, 70),
+			ZIndex = 3,
+		}, card)
+		local name = Kit.label({
+			Text = location.DisplayName,
+			FontFace = Theme.Fonts.Black,
+			TextSize = 24,
+			TextXAlignment = Enum.TextXAlignment.Center,
 			TextWrapped = true,
+			Position = UDim2.fromOffset(10, 98),
+			Size = UDim2.new(1, -20, 0, 56),
+			ZIndex = 3,
+		}, card)
+		Kit.textStroke(name, 2.5)
+		local blurb = Kit.label({
+			Text = destination.Text,
+			TextSize = 15,
 			TextXAlignment = Enum.TextXAlignment.Center,
-			Position = UDim2.fromOffset(14, 124),
-			Size = UDim2.new(1, -28, 0, 44),
-			ZIndex = 6,
-		}, lock)
+			TextYAlignment = Enum.TextYAlignment.Top,
+			TextWrapped = true,
+			Position = UDim2.fromOffset(14, 158),
+			Size = UDim2.new(1, -28, 0, 60),
+			ZIndex = 3,
+		}, card)
+		Kit.textStroke(blurb, 1.5)
+
+		local badge = pill(card)
 
 		local here = false
 		local locked = false
@@ -171,11 +234,18 @@ function WorldMap.Mount()
 		table.insert(refreshers, function(info: OpenInfo)
 			here = info.Current == destination.Id
 			locked = destination.Id == "Settlement" and not info.SettlementUnlocked
-			lock.Visible = locked
-			badge.Visible = here
-			badge.Text = "📍 Ești aici"
-			outline.Transparency = if here then 0.1 else 0.7
-			card.BackgroundTransparency = 0
+			cover.Visible = locked
+			icon.TextTransparency = if locked then 0.5 else 0
+			if locked then
+				badge.Text = "🔒 Necesită titlu"
+			elseif here then
+				badge.Text = "📍 Ești aici"
+			else
+				badge.Text = "Mergi aici"
+			end
+			badge.BackgroundColor3 = if here then Theme.Colors.Gold else Color3.new(1, 1, 1)
+			outline.Color = if here then Theme.Colors.Gold else Theme.Colors.Outline
+			outline.Thickness = if here then 4 else Theme.Stroke.Button
 		end)
 
 		card.Activated:Connect(function()
@@ -183,7 +253,7 @@ function WorldMap.Mount()
 				return
 			end
 			if destination.Id == "City" then
-				squad.Visible = true
+				showStep(2)
 				return
 			end
 			travel:FireServer(destination.Id)
@@ -192,7 +262,7 @@ function WorldMap.Mount()
 	end
 
 	openEvent.OnClientEvent:Connect(function(info: OpenInfo)
-		squad.Visible = false
+		showStep(1)
 		for _, refresh in refreshers do
 			refresh(info)
 		end

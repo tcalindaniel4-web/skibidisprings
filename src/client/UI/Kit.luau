@@ -1,6 +1,6 @@
 --!strict
 -- Kit: the building blocks every screen is made from (panels, labels, buttons, windows),
--- so all screens look and behave the same.
+-- so all screens look and behave the same. Style: "Sunset Arcade" (see Theme).
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -42,11 +42,23 @@ end
 
 function Kit.stroke(parent: Instance, color: Color3?, thickness: number?, transparency: number?): UIStroke
 	return Kit.make("UIStroke", {
-		Color = color or Color3.new(1, 1, 1),
+		Color = color or Theme.Colors.Outline,
 		Thickness = thickness or 1.5,
 		Transparency = transparency or 0.85,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		LineJoinMode = Enum.LineJoinMode.Round,
 	}, parent)
+end
+
+-- Dark outline around the letters of a label (the arcade "sticker" text look).
+function Kit.textStroke(label: Instance, thickness: number?, transparency: number?): UIStroke
+	return Kit.make("UIStroke", {
+		Color = Theme.Colors.Ink,
+		Thickness = thickness or Theme.Stroke.Text,
+		Transparency = transparency or 0,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+		LineJoinMode = Enum.LineJoinMode.Round,
+	}, label)
 end
 
 function Kit.padding(parent: Instance, all: number, horizontal: number?)
@@ -69,6 +81,11 @@ function Kit.gradient(parent: Instance, sequence: ColorSequence, rotation: numbe
 	return Kit.make("UIGradient", { Color = sequence, Rotation = rotation or 0 }, parent)
 end
 
+-- Light top, darker bottom lip: makes a flat colored frame look like a chunky 3D button.
+function Kit.shade(parent: Instance): UIGradient
+	return Kit.gradient(parent, Theme.ButtonShade, 90)
+end
+
 -- A text label with the theme's font. Pass any extra properties in props.
 function Kit.label(props: { [string]: any }, parent: Instance?): TextLabel
 	local label = Kit.make("TextLabel", {
@@ -86,7 +103,27 @@ function Kit.label(props: { [string]: any }, parent: Instance?): TextLabel
 	return label
 end
 
--- A dark rounded panel with a faint outline. radius defaults to Theme.Radius.Medium.
+-- A round colored badge with an icon or letter in it (money "$", location icons...).
+function Kit.iconBadge(props: { [string]: any }, parent: Instance?): TextLabel
+	local badge = Kit.make("TextLabel", {
+		Size = UDim2.fromOffset(34, 34),
+		BackgroundColor3 = Theme.Colors.Sunset,
+		FontFace = Theme.Fonts.Black,
+		TextSize = 20,
+		TextColor3 = Theme.Colors.Text,
+		Text = "",
+	})
+	for key, value in props do
+		(badge :: any)[key] = value
+	end
+	Kit.make("UICorner", { CornerRadius = UDim.new(1, 0) }, badge)
+	Kit.stroke(badge, Theme.Colors.Outline, 2, 0)
+	Kit.shade(badge)
+	badge.Parent = parent
+	return badge
+end
+
+-- A deep plum rounded panel with a white arcade outline. radius defaults to Theme.Radius.Medium.
 function Kit.panel(props: { [string]: any }, parent: Instance?, radius: number?): Frame
 	local frame = Kit.make("Frame", {
 		BackgroundColor3 = Theme.Colors.Panel,
@@ -97,13 +134,15 @@ function Kit.panel(props: { [string]: any }, parent: Instance?, radius: number?)
 		(frame :: any)[key] = value
 	end
 	Kit.corner(frame, radius or Theme.Radius.Medium)
-	Kit.stroke(frame)
+	Kit.stroke(frame, Theme.Colors.Outline, Theme.Stroke.Panel, 0.1)
+	Kit.gradient(frame, Theme.PanelShade, 90)
 	frame.Parent = parent
 	return frame
 end
 
 -- Scales a top-level frame so it looks the same size on phones, tablets and PCs.
-function Kit.autoScale(target: GuiObject)
+-- minScale overrides Theme.MinScale (e.g. to keep touch buttons big enough on small phones).
+function Kit.autoScale(target: GuiObject, minScale: number?)
 	local scale = Kit.make("UIScale", {}, target)
 	local function update()
 		local camera = Workspace.CurrentCamera
@@ -112,7 +151,7 @@ function Kit.autoScale(target: GuiObject)
 		end
 		local viewport = camera.ViewportSize
 		local s = math.min(viewport.X / Theme.DesignSize.X, viewport.Y / Theme.DesignSize.Y)
-		scale.Scale = math.clamp(s, Theme.MinScale, Theme.MaxScale)
+		scale.Scale = math.clamp(s, minScale or Theme.MinScale, Theme.MaxScale)
 	end
 	update()
 	local camera = Workspace.CurrentCamera
@@ -123,26 +162,36 @@ end
 
 -- Buttons ----------------------------------------------------------------------
 
--- Grows a little on hover and shrinks on press, like most modern game buttons.
-function Kit.bounce(button: GuiButton)
+-- Grows and tilts a little on hover and squashes on press, like arcade buttons.
+-- tilt = false keeps it straight (wide buttons look odd tilted).
+function Kit.bounce(button: GuiButton, tilt: boolean?)
 	local scale = Kit.make("UIScale", {}, button)
 	local hovering = false
-	local function setScale(value: number)
+	local doTilt = tilt ~= false and button.AbsoluteSize.X < 200
+	local function set(value: number, rotation: number)
 		Kit.tween(scale, Theme.Tweens.Fast, { Scale = value })
+		if doTilt then
+			Kit.tween(button, Theme.Tweens.Fast, { Rotation = rotation })
+		end
 	end
 	button.MouseEnter:Connect(function()
+		doTilt = tilt ~= false and button.AbsoluteSize.X < 200
 		hovering = true
-		setScale(1.05)
+		set(1.06, -2)
 	end)
 	button.MouseLeave:Connect(function()
 		hovering = false
-		setScale(1)
+		set(1, 0)
 	end)
 	button.MouseButton1Down:Connect(function()
-		setScale(0.94)
+		set(0.93, 0)
 	end)
 	button.MouseButton1Up:Connect(function()
-		setScale(if hovering then 1.05 else 1)
+		if hovering then
+			set(1.06, -2)
+		else
+			set(1, 0)
+		end
 	end)
 end
 
@@ -157,8 +206,10 @@ export type ButtonOptions = {
 
 function Kit.button(options: ButtonOptions, parent: Instance?): TextButton
 	local button = Kit.make("TextButton", {
-		Size = options.Size or UDim2.new(1, 0, 0, 46),
-		BackgroundColor3 = if options.Gradient then Color3.new(1, 1, 1) else (options.Color or Theme.Colors.PanelLighter),
+		Size = options.Size or UDim2.new(1, 0, 0, 48),
+		-- A UIGradient also tints the button's text, so "Gradient" buttons get the solid sunset
+		-- color with the grey 3D shade instead; that keeps the text white.
+		BackgroundColor3 = if options.Gradient then Theme.Colors.Sunset else (options.Color or Theme.Colors.PanelLighter),
 		AutoButtonColor = false,
 		BorderSizePixel = 0,
 		FontFace = Theme.Fonts.Black,
@@ -168,11 +219,11 @@ function Kit.button(options: ButtonOptions, parent: Instance?): TextButton
 		LayoutOrder = options.LayoutOrder or 0,
 	}, parent)
 	Kit.corner(button, Theme.Radius.Medium)
-	Kit.stroke(button, Color3.new(1, 1, 1), 1.5, 0.75)
-	if options.Gradient then
-		Kit.gradient(button, options.Gradient, 0)
-	end
-	Kit.bounce(button)
+	Kit.stroke(button, Theme.Colors.Outline, Theme.Stroke.Button - 0.5, 0.05)
+	Kit.shade(button)
+	-- Keep the text above the darker lip.
+	Kit.make("UIPadding", { PaddingBottom = UDim.new(0, 4) }, button)
+	Kit.bounce(button, false)
 	return button
 end
 
@@ -180,14 +231,21 @@ end
 function Kit.setEnabled(button: TextButton, enabled: boolean)
 	button.Active = enabled
 	button.AutoButtonColor = false
-	button.BackgroundTransparency = if enabled then 0 else 0.55
-	button.TextTransparency = if enabled then 0 else 0.4
+	button.BackgroundTransparency = if enabled then 0 else 0.6
+	button.TextTransparency = if enabled then 0 else 0.1
+	local stroke = button:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Transparency = if enabled then 0.05 else 0.6
+	end
 end
 
 -- Windows ----------------------------------------------------------------------
--- One window is open at a time. Every window has a dimmed backdrop, a title bar and a
--- square red close button in its top-right corner (Roblox's own convention).
+-- One window is open at a time. Every window has a dimmed backdrop, a colored arcade title
+-- bar and a red close button in its top-right corner (Roblox's own convention).
 -- Escape on PC and B on a gamepad close it too.
+
+Kit.WindowHeader = 60 -- height of the title bar
+Kit.WindowBodyTop = 76 -- where the body starts
 
 local windowGui = Kit.make("ScreenGui", {
 	Name = "SkibidiWindows",
@@ -207,6 +265,11 @@ export type Window = {
 }
 
 local currentWindow: Window? = nil
+
+local function darker(color: Color3, amount: number): Color3
+	local h, s, v = color:ToHSV()
+	return Color3.fromHSV(h, s, v * (1 - amount))
+end
 
 function Kit.window(title: string, accent: Color3, size: Vector2): Window
 	local backdrop = Kit.make("TextButton", {
@@ -234,41 +297,68 @@ function Kit.window(title: string, accent: Color3, size: Vector2): Window
 		Active = true, -- clicks on the window don't reach the backdrop
 	}, holder)
 	Kit.corner(frame, Theme.Radius.Large)
-	Kit.stroke(frame, accent, 2, 0.35)
+	Kit.stroke(frame, Theme.Colors.Outline, Theme.Stroke.Button, 0)
+	Kit.gradient(frame, Theme.PanelShade, 90)
 	local popScale = Kit.make("UIScale", { Scale = 0.85 }, frame)
 
-	-- Title bar: a thin accent line, the title and the close button.
-	Kit.make("Frame", {
-		Size = UDim2.new(1, -40, 0, 4),
-		Position = UDim2.fromOffset(20, 0),
+	-- Title bar: a chunky accent strip with a darker lip, the title and the close button.
+	local header = Kit.make("Frame", {
+		Name = "Header",
+		Size = UDim2.new(1, 0, 0, Kit.WindowHeader),
 		BackgroundColor3 = accent,
 		BorderSizePixel = 0,
 	}, frame)
-	Kit.label({
+	Kit.corner(header, Theme.Radius.Large)
+	Kit.make("Frame", { -- squares the bottom corners of the header
+		Position = UDim2.new(0, 0, 1, -Theme.Radius.Large),
+		Size = UDim2.new(1, 0, 0, Theme.Radius.Large),
+		BackgroundColor3 = accent,
+		BorderSizePixel = 0,
+	}, header)
+	Kit.make("Frame", { -- darker lip
+		Position = UDim2.new(0, 0, 1, -6),
+		Size = UDim2.new(1, 0, 0, 6),
+		BackgroundColor3 = darker(accent, 0.35),
+		BorderSizePixel = 0,
+	}, header)
+	Kit.make("Frame", { -- soft highlight along the top
+		Position = UDim2.fromOffset(Theme.Radius.Large, 6),
+		Size = UDim2.new(1, -Theme.Radius.Large * 2, 0, 6),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.75,
+		BorderSizePixel = 0,
+	}, header)
+
+	local titleLabel = Kit.label({
 		Text = title,
 		FontFace = Theme.Fonts.Black,
 		TextSize = Theme.TextSize.Title,
-		Position = UDim2.fromOffset(24, 16),
-		Size = UDim2.new(1, -100, 0, 36),
-	}, frame)
+		Position = UDim2.fromOffset(22, 0),
+		Size = UDim2.new(1, -100, 1, -6),
+	}, header)
+	Kit.textStroke(titleLabel, 2.5)
 
 	local close = Kit.make("TextButton", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -14, 0, 14),
-		Size = UDim2.fromOffset(40, 40),
+		Name = "Close",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -12, 0.5, -3),
+		Size = UDim2.fromOffset(42, 42),
 		BackgroundColor3 = Theme.Colors.Danger,
 		AutoButtonColor = false,
 		FontFace = Theme.Fonts.Black,
-		TextSize = 22,
+		TextSize = 24,
 		TextColor3 = Color3.new(1, 1, 1),
-		Text = "✕",
-	}, frame)
+		Text = "X",
+	}, header)
 	Kit.corner(close, Theme.Radius.Small)
+	Kit.stroke(close, Theme.Colors.Outline, 2.5, 0)
+	Kit.shade(close)
+	Kit.make("UIPadding", { PaddingBottom = UDim.new(0, 3) }, close)
 	Kit.bounce(close)
 
 	local body = Kit.make("Frame", {
-		Position = UDim2.fromOffset(24, 68),
-		Size = UDim2.new(1, -48, 1, -88),
+		Position = UDim2.fromOffset(24, Kit.WindowBodyTop),
+		Size = UDim2.new(1, -48, 1, -(Kit.WindowBodyTop + 20)),
 		BackgroundTransparency = 1,
 	}, frame)
 
@@ -307,9 +397,9 @@ function Kit.window(title: string, accent: Color3, size: Vector2): Window
 		open = true
 		backdrop.Visible = true
 		popScale.Scale = 0.85
-		Kit.tween(backdrop, Theme.Tweens.Normal, { BackgroundTransparency = 0.45 })
+		Kit.tween(backdrop, Theme.Tweens.Normal, { BackgroundTransparency = 0.4 })
 		Kit.tween(popScale, Theme.Tweens.Pop, { Scale = 1 })
-		if UserInputService.GamepadEnabled then
+		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 			GuiService.SelectedObject = close
 		end
 	end

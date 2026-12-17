@@ -40,21 +40,22 @@ TitleOffice.Mount()
 BlackMarket.Mount()
 
 -- Menu buttons on the left. Items without OnClick show a lock and "vine într-un update viitor".
+-- Shortcuts are InputActions in ReplicatedStorage.Inputs.MenuContext (G, B, T, V).
 SideMenu.Mount(hudGui, {
-	{ Name = "Inventar", Icon = "🎒", Color = Theme.Colors.Pink, Key = Enum.KeyCode.G },
-	{ Name = "Black Market", Icon = "🛒", Color = Theme.Colors.Sunset, Key = Enum.KeyCode.B, OnClick = BlackMarket.Toggle },
+	{ Name = "Inventar", Icon = "🎒", Color = Theme.Colors.Pink, Action = "Inventar" },
+	{ Name = "Black Market", Icon = "🛒", Color = Theme.Colors.Sunset, Action = "BlackMarket", OnClick = BlackMarket.Toggle },
 	{
 		Name = "Settlement",
 		Icon = "🏠",
 		Color = Theme.Colors.Cyan,
-		Key = Enum.KeyCode.T,
+		Action = "Settlement",
 		OnClick = TitleOffice.Toggle,
 	},
 	{
 		Name = "Mașina",
 		Icon = "🏎️",
 		Color = Theme.Colors.Purple,
-		Key = Enum.KeyCode.V,
+		Action = "Masina",
 		OnClick = function()
 			(ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SpawnCar") :: RemoteEvent):FireServer()
 		end,

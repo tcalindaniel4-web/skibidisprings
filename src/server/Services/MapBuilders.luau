@@ -406,6 +406,10 @@ end
 
 function MapBuilders.ApplyLighting()
 	MapBuilders.ApplyMaterials()
+	-- The lighting made in Studio (sky CerZi, Atmosphere, CulorZi) is the game's look: keep it.
+	if Lighting:GetAttribute("SkibidiLook") then
+		return
+	end
 	Lighting.ClockTime = 17.2
 	Lighting.Brightness = 3
 	Lighting.ExposureCompensation = 0.25
@@ -1952,7 +1956,8 @@ local CITY_RETEXTURE: { [string]: { Material: Enum.Material, Color: Color3 } } =
 
 function MapBuilders.RetextureCity(map: Instance): number
 	local base = map:FindFirstChild("SkibidiSprings_Map")
-	if not base then
+	-- The map imported in Studio already has its cartoon textures (CartoonRoad, CartoonGrass, ...): keep them.
+	if not base or base:GetAttribute("SkibidiLook") then
 		return 0
 	end
 	local count = 0
