@@ -1,27 +1,36 @@
 --!strict
--- Client entry point: builds the interface. Each screen lives in its own module under UI/:
---   Theme        colors, fonts, sizes, animations (change the look here)
---   Kit          shared building blocks: panels, buttons, windows
---   Hud          location chip, arrival banner, Criminal status card
---   SideMenu     money and the menu buttons on the left
---   Toasts       messages from the server
---   WorldMap     the exit-gate travel window
---   TitleOffice  buying Settlement titles
---   BlackMarket  researching and buying items
--- The "Mașina" button spawns your Supercar (CarService); driving is in Cars.client.luau.
+-- Client entry point: builds the interface ("Neon Heist" style). Each screen lives in its own
+-- module under UI/:
+--   Theme           colors, fonts, sizes, animations (change the look here)
+--   Kit             shared building blocks: panels, buttons, slots, key chips, windows
+--   Hud             location chip, arrival banner, money, Criminal status card
+--   Hotbar          bottom: held item, health/armor, hotbar 1-5, pocket, ammo
+--   SideMenu        the menu bars on the left
+--   Inventory       the Inventar window (equipment, backpack, pocket, hotbar)
+--   InventoryState  the client's copy of the inventory (from InventoryService)
+--   Toasts          messages from the server
+--   WorldMap        the exit-gate travel window
+--   TitleOffice     buying Settlement titles
+--   BlackMarket     researching and buying items
+-- The "Mașina" bar (V) spawns your Supercar (CarService); driving is in Cars.client.luau.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Icons = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Icons"))
 
 local UI = script.Parent:WaitForChild("UI")
 local Kit = require(UI:WaitForChild("Kit"))
 local Theme = require(UI:WaitForChild("Theme"))
 local Hud = require(UI:WaitForChild("Hud"))
+local Hotbar = require(UI:WaitForChild("Hotbar"))
 local SideMenu = require(UI:WaitForChild("SideMenu"))
 local Toasts = require(UI:WaitForChild("Toasts"))
 local WorldMap = require(UI:WaitForChild("WorldMap"))
 local TitleOffice = require(UI:WaitForChild("TitleOffice"))
 local BlackMarket = require(UI:WaitForChild("BlackMarket"))
+local Inventory = require(UI:WaitForChild("Inventory"))
+local InventoryState = require(UI:WaitForChild("InventoryState"))
 
 local player = Players.LocalPlayer
 
@@ -35,18 +44,21 @@ local hudGui = Kit.make("ScreenGui", {
 
 Toasts.Mount(hudGui)
 Hud.Mount(hudGui)
+Hotbar.Mount(hudGui)
 WorldMap.Mount()
 TitleOffice.Mount()
 BlackMarket.Mount()
+Inventory.Mount()
+Hotbar.OpenInventory = Inventory.Open
+InventoryState.Start()
 
--- Menu buttons on the left. Items without OnClick show a lock and "vine într-un update viitor".
--- Shortcuts are InputActions in ReplicatedStorage.Inputs.MenuContext (G, B, T, V).
+-- Menu bars on the left. Items without OnClick show a lock and "vine într-un update viitor".
 SideMenu.Mount(hudGui, {
-	{ Name = "Inventar", Icon = "🎒", Color = Theme.Colors.Pink, Action = "Inventar" },
-	{ Name = "Black Market", Icon = "🛒", Color = Theme.Colors.Sunset, Action = "BlackMarket", OnClick = BlackMarket.Toggle },
+	{ Name = "Inventar", Icon = Icons.UI.Bag, Color = Theme.Colors.Red, Action = "Inventar", OnClick = Inventory.Toggle },
+	{ Name = "Black Market", Icon = Icons.UI.Cart, Color = Theme.Colors.Magenta, Action = "BlackMarket", OnClick = BlackMarket.Toggle },
 	{
 		Name = "Settlement",
-		Icon = "🏠",
+		Icon = Icons.UI.House,
 		Color = Theme.Colors.Cyan,
 		Action = "Settlement",
 		OnClick = TitleOffice.Toggle,
@@ -60,5 +72,5 @@ SideMenu.Mount(hudGui, {
 			(ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SpawnCar") :: RemoteEvent):FireServer()
 		end,
 	},
-	{ Name = "Rebirth", Icon = "♻️", Color = Theme.Colors.Purple },
+	{ Name = "Rebirth", Icon = Icons.UI.Rebirth, Color = Theme.Colors.Purple },
 })

@@ -12,9 +12,10 @@ local Config = require(ReplicatedStorage.Shared.Config)
 
 local DataService = {}
 
-local STORE_NAME = "PlayerData_v1"
 local LOCK_TIMEOUT = Config.AutosaveInterval * 3
 local IS_STUDIO = RunService:IsStudio()
+-- Studio starts with test money and must never write to live profiles.
+local STORE_NAME = if IS_STUDIO then "PlayerData_Studio_v1" else "PlayerData_v1"
 
 type Profile = {
 	Data: { [string]: any },

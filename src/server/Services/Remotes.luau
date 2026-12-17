@@ -25,6 +25,8 @@ local Remotes = {
 	BlackMarketAction = makeEvent("BlackMarketAction"), -- client -> server: ("research" | "buy", itemId)
 	RequestBlackMarket = makeEvent("RequestBlackMarket"), -- client -> server: side-menu button asks for the window
 	Catapult = makeEvent("Catapult"), -- client -> server: (pad) asks to launch; server -> client: (pad) go
+	InventoryState = makeEvent("InventoryState"), -- server -> client: (state) what you carry and where it sits
+	InventoryAction = makeEvent("InventoryAction"), -- client -> server: (action, a, b) equip/unequip/pocket/unpocket/quick/unquick/sync
 	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my Supercar next to me (CarService)
 }
 

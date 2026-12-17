@@ -1,23 +1,26 @@
 --!strict
--- Hud: what stays on screen while you play.
---   Top-center: where you are and your Settlement title. A big banner when you arrive somewhere new.
---   Right side: in the city, your role (Civil / Criminal / Polițist), Criminal level (5 pips)
---   and wanted stars (shown once the police system sets the "Wanted" attribute).
--- Money and the menu buttons are in SideMenu.
+-- Hud: what stays on screen while you play ("Neon Heist" style).
+--   Top-left: where you are and your Settlement title. A big banner when you arrive somewhere new.
+--   Top-right: money (counts up/down, "+$" pops) and Rebirths; under it, in the city, the
+--   status card: role (Civil / Criminal / Polițist), Criminal level and wanted stars.
+-- The weapon hotbar, health and armor are in Hotbar; the menu bars in SideMenu.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(ReplicatedStorage.Shared.Format)
+local Icons = require(ReplicatedStorage.Shared.Icons)
 local Kit = require(script.Parent.Kit)
 local Theme = require(script.Parent.Theme)
+local Toasts = require(script.Parent.Toasts)
 
 local Hud = {}
 
 local player = Players.LocalPlayer
 
 local LOCATION_ICONS = { Motel = "🏨", City = "🌆", Settlement = "🏡" }
-local LOCATION_COLORS = { Motel = Theme.Colors.Sunset, City = Theme.Colors.Pink, Settlement = Theme.Colors.Success }
+local LOCATION_COLORS = { Motel = Theme.Colors.Sunset, City = Theme.Colors.Magenta, Settlement = Theme.Colors.Success }
 
 local ROLE_STYLE = {
 	Civil = { Text = "CIVIL", Color = Theme.Colors.Civil },
@@ -25,58 +28,104 @@ local ROLE_STYLE = {
 	Police = { Text = "POLIȚIST", Color = Theme.Colors.Police },
 }
 
--- Top-center chip ----------------------------------------------------------------
+-- A glass pill: icon square + text, sized to its content.
+local function pill(parent: Instance, name: string, height: number): Frame
+	local frame = Kit.panel({
+		Name = name,
+		Size = UDim2.fromOffset(0, height),
+		AutomaticSize = Enum.AutomaticSize.X,
+	}, parent, 12)
+	Kit.make("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 14) }, frame)
+	Kit.list(frame, 10, true)
+	return frame
+end
+
+-- A round dark pill (money, crowns).
+local function roundPill(parent: Instance, name: string): Frame
+	local frame = Kit.make("Frame", {
+		Name = name,
+		Size = UDim2.fromOffset(0, 46),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Theme.Colors.Slot,
+		BackgroundTransparency = 0.15,
+	}, parent)
+	Kit.make("UICorner", { CornerRadius = UDim.new(1, 0) }, frame)
+	Kit.stroke(frame, Theme.Colors.Edge, 1.2, 0.65)
+	Kit.make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 12) }, frame)
+	Kit.list(frame, 9, true)
+	return frame
+end
+
+-- The round colored coin at the start of a pill.
+local function coin(parent: Instance, color: Color3, text: string?): TextLabel
+	local label = Kit.make("TextLabel", {
+		Name = "Coin",
+		Size = UDim2.fromOffset(34, 34),
+		BackgroundColor3 = color,
+		FontFace = Theme.Fonts.BlackUpright,
+		TextSize = 20,
+		TextColor3 = Theme.Colors.Ink,
+		Text = text or "",
+		LayoutOrder = 1,
+	}, parent)
+	Kit.make("UICorner", { CornerRadius = UDim.new(1, 0) }, label)
+	Kit.make("UIGradient", {
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(185, 185, 185)),
+		Rotation = 90,
+	}, label)
+	return label
+end
+
+-- Top-left chip --------------------------------------------------------------------
 
 local function buildLocationChip(gui: ScreenGui)
-	local chip = Kit.panel({
+	local holder = Kit.make("Frame", {
 		Name = "LocationChip",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 10),
+		Position = UDim2.fromOffset(14, 10),
 		Size = UDim2.fromOffset(0, 50),
 		AutomaticSize = Enum.AutomaticSize.X,
-	}, gui, 25)
-	Kit.make("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 8) }, chip)
-	Kit.list(chip, 10, true)
-	Kit.autoScale(chip)
+		BackgroundTransparency = 1,
+	}, gui)
+	Kit.autoScale(holder)
+	local chip = pill(holder, "Chip", 50)
 
 	local icon = Kit.iconBadge({
 		Size = UDim2.fromOffset(36, 36),
 		TextSize = 19,
 		LayoutOrder = 1,
 	}, chip)
-	local place = Kit.label({
-		FontFace = Theme.Fonts.Black,
-		TextSize = Theme.TextSize.Large,
-		Size = UDim2.fromOffset(0, 50),
+	local texts = Kit.make("Frame", {
+		Size = UDim2.fromOffset(0, 40),
 		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
 		LayoutOrder = 2,
 	}, chip)
-	Kit.textStroke(place, 2)
-
-	-- Settlement title, as a smaller pill inside the chip.
-	local settlement = Kit.label({
-		TextSize = 15,
-		TextColor3 = Theme.Colors.Text,
-		BackgroundTransparency = 0,
-		BackgroundColor3 = Theme.Colors.PanelLighter,
-		Size = UDim2.fromOffset(0, 32),
+	Kit.list(texts, 0)
+	local place = Kit.title({
+		Text = "",
+		TextSize = 19,
+		Size = UDim2.fromOffset(0, 22),
 		AutomaticSize = Enum.AutomaticSize.X,
-		LayoutOrder = 3,
-	}, chip)
-	Kit.corner(settlement, 16)
-	Kit.padding(settlement, 0, 12)
+		LayoutOrder = 1,
+	}, texts)
+	local settlement = Kit.label({
+		TextSize = 13,
+		TextColor3 = Theme.Colors.Muted,
+		Size = UDim2.fromOffset(0, 16),
+		AutomaticSize = Enum.AutomaticSize.X,
+		LayoutOrder = 2,
+	}, texts)
 
 	local function refresh()
 		local location = player:GetAttribute("Location") :: string?
 		local info = location and Config.Locations[location]
-		place.Text = if info then info.DisplayName else "..."
+		place.Text = Kit.upper(if info then info.DisplayName else "...")
 		icon.Text = if location then LOCATION_ICONS[location] or "📍" else "📍"
-		icon.BackgroundColor3 = if location then LOCATION_COLORS[location] or Theme.Colors.Sunset else Theme.Colors.Sunset
+		icon.BackgroundColor3 = if location then LOCATION_COLORS[location] or Theme.Colors.Red else Theme.Colors.Red
 
 		local level = (player:GetAttribute("SettlementLevel") :: number?) or 0
 		local title = Config.SettlementTitles[level]
 		settlement.Text = if title then "🏠 " .. title.Name .. " · nv. " .. level else "🏠 Fără Settlement"
-		settlement.BackgroundColor3 = if title then Theme.Colors.Sunset else Theme.Colors.PanelLighter
 	end
 	player:GetAttributeChangedSignal("Location"):Connect(refresh)
 	player:GetAttributeChangedSignal("SettlementLevel"):Connect(refresh)
@@ -90,7 +139,7 @@ local function buildBanner(gui: ScreenGui)
 		Name = "ArrivalBanner",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.28),
-		Size = UDim2.fromOffset(900, 120),
+		Size = UDim2.fromOffset(900, 130),
 		BackgroundTransparency = 1,
 		GroupTransparency = 1,
 	}, gui)
@@ -101,16 +150,31 @@ local function buildBanner(gui: ScreenGui)
 		FontFace = Theme.Fonts.Black,
 		TextSize = Theme.TextSize.Huge,
 		TextXAlignment = Enum.TextXAlignment.Center,
-		Size = UDim2.new(1, 0, 0, 74),
+		Size = UDim2.new(1, 0, 0, 78),
 		TextColor3 = Color3.new(1, 1, 1),
 	}, banner)
-	Kit.gradient(title, Theme.TitleGradient, 0)
-	Kit.textStroke(title, 4)
+	Kit.gradient(title, Theme.TitleGradient, 90)
+	Kit.textStroke(title, 3)
+	local line = Kit.make("Frame", { -- red neon line under the title
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 82),
+		Size = UDim2.fromOffset(360, 4),
+		BackgroundColor3 = Theme.Colors.Red,
+		BorderSizePixel = 0,
+	}, banner)
+	Kit.make("UIGradient", {
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.5, 0),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, line)
 
 	local subtitle = Kit.label({
-		Position = UDim2.fromOffset(0, 78),
+		Position = UDim2.fromOffset(0, 92),
 		TextXAlignment = Enum.TextXAlignment.Center,
-		TextColor3 = Theme.Colors.Text,
+		TextColor3 = Theme.Colors.Muted,
+		FontFace = Theme.Fonts.Black,
 		TextSize = Theme.TextSize.Large,
 		Size = UDim2.new(1, 0, 0, 30),
 	}, banner)
@@ -137,8 +201,8 @@ local function buildBanner(gui: ScreenGui)
 		end
 		token += 1
 		local mine = token
-		title.Text = string.upper(info.DisplayName)
-		subtitle.Text = SUBTITLES[location] or ""
+		title.Text = Kit.upper(info.DisplayName)
+		subtitle.Text = Kit.upper(SUBTITLES[location] or "")
 		pop.Scale = 0.8
 		Kit.tween(pop, Theme.Tweens.Pop, { Scale = 1 })
 		Kit.tween(banner, Theme.Tweens.Normal, { GroupTransparency = 0 })
@@ -151,71 +215,182 @@ local function buildBanner(gui: ScreenGui)
 	last = player:GetAttribute("Location") :: string?
 end
 
--- Right-side status card -----------------------------------------------------------
+-- Top-right: money, rebirths, status card ------------------------------------------
 
-local function buildStatusCard(gui: ScreenGui)
-	-- Right side, below where the Roblox player list usually sits.
+-- row: the frame the "+$" pops float in (no layout); pills: the laid-out row of pills.
+local function buildMoney(row: Frame, pills: Frame)
+	local money = roundPill(pills, "Money")
+	money.LayoutOrder = 1
+	coin(money, Theme.Colors.Money, "$")
+	local amount = Kit.label({
+		Text = "0",
+		FontFace = Theme.Fonts.BlackUpright,
+		TextSize = 22,
+		TextColor3 = Theme.Colors.Text,
+		Size = UDim2.fromOffset(0, 46),
+		AutomaticSize = Enum.AutomaticSize.X,
+		LayoutOrder = 2,
+	}, money)
+	Kit.textStroke(amount, 2, 0.3)
+
+	-- "+$50.000" / "-$50.000" that floats down under the pill when money changes.
+	local function popDelta(delta: number)
+		local text = Kit.label({
+			Text = (if delta > 0 then "+" else "") .. Format.Money(delta),
+			FontFace = Theme.Fonts.Black,
+			TextSize = 22,
+			TextColor3 = if delta > 0 then Theme.Colors.Money else Theme.Colors.Danger,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, 0, 1, 4),
+			Size = UDim2.fromOffset(220, 26),
+		}, row)
+		Kit.textStroke(text, 2)
+		local scale = Kit.make("UIScale", { Scale = 0.6 }, text)
+		Kit.tween(scale, Theme.Tweens.Pop, { Scale = 1 })
+		Kit.tween(text, Theme.Tweens.Slow, { Position = UDim2.new(1, 0, 1, 30) })
+		task.delay(0.6, function()
+			Kit.tween(text, Theme.Tweens.Normal, { TextTransparency = 1 })
+			local stroke = text:FindFirstChildOfClass("UIStroke")
+			if stroke then
+				Kit.tween(stroke, Theme.Tweens.Normal, { Transparency = 1 })
+			end
+		end)
+		task.delay(1.1, function()
+			text:Destroy()
+		end)
+	end
+
+	local pillScale = Kit.make("UIScale", {}, money)
+	local shown = Kit.make("NumberValue", { Value = 0 })
+	shown.Changed:Connect(function(value: number)
+		amount.Text = string.sub(Format.Money(value), 2) -- the coin already says "$"
+	end)
+	local last: number? = nil
+	local function refresh()
+		local value = (player:GetAttribute("Money") :: number?) or 0
+		if last == nil then
+			shown.Value = value
+		else
+			local delta = value - last
+			if delta ~= 0 then
+				popDelta(delta)
+				Kit.tween(shown, Theme.Tweens.Count, { Value = value })
+				pillScale.Scale = 1.08
+				Kit.tween(pillScale, Theme.Tweens.Pop, { Scale = 1 })
+			end
+		end
+		last = value
+	end
+	player:GetAttributeChangedSignal("Money"):Connect(refresh)
+	refresh()
+
+	-- Crowns = Rebirths, with a "+" that opens Rebirth (not built yet).
+	local rebirth = roundPill(pills, "Rebirths")
+	rebirth.LayoutOrder = 2
+	local crown = coin(rebirth, Theme.Colors.Purple, nil)
+	Kit.icon({
+		Icon = Icons.UI.Crown,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(18, 18),
+	}, crown)
+	local rebirthText = Kit.label({
+		FontFace = Theme.Fonts.BlackUpright,
+		TextSize = 22,
+		Size = UDim2.fromOffset(0, 46),
+		AutomaticSize = Enum.AutomaticSize.X,
+		LayoutOrder = 2,
+	}, rebirth)
+	local plus = Kit.make("TextButton", {
+		Name = "Plus",
+		Size = UDim2.fromOffset(28, 28),
+		BackgroundColor3 = Theme.Colors.PanelLighter,
+		FontFace = Theme.Fonts.BlackUpright,
+		TextSize = 20,
+		TextColor3 = Theme.Colors.Text,
+		Text = "+",
+		AutoButtonColor = false,
+		LayoutOrder = 3,
+	}, rebirth)
+	Kit.corner(plus, 8)
+	Kit.stroke(plus, Theme.Colors.Edge, 1, 0.5)
+	Kit.bounce(plus)
+	plus.Activated:Connect(function()
+		Toasts.Show("Rebirth vine într-un update viitor.", "warning")
+	end)
+	local function refreshRebirths()
+		local count = (player:GetAttribute("Rebirths") :: number?) or 0
+		rebirthText.Text = string.sub(Format.Money(count), 2)
+	end
+	player:GetAttributeChangedSignal("Rebirths"):Connect(refreshRebirths)
+	refreshRebirths()
+end
+
+local function buildStatusCard(column: Frame)
 	local card = Kit.panel({
 		Name = "StatusCard",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.42, 0),
-		Size = UDim2.fromOffset(220, 0),
+		Size = UDim2.fromOffset(230, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Visible = false,
-	}, gui, Theme.Radius.Large)
+		LayoutOrder = 2,
+	}, column, 14)
 	Kit.padding(card, 12, 14)
 	Kit.list(card, 8)
-	Kit.autoScale(card)
 
+	local top = Kit.make("Frame", {
+		Size = UDim2.new(1, 0, 0, 26),
+		BackgroundTransparency = 1,
+		LayoutOrder = 1,
+	}, card)
 	local role = Kit.make("TextLabel", {
-		Size = UDim2.fromOffset(0, 28),
+		Size = UDim2.fromOffset(0, 26),
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundColor3 = Theme.Colors.Civil,
 		FontFace = Theme.Fonts.Black,
-		TextSize = 15,
+		TextSize = 14,
 		TextColor3 = Theme.Colors.Ink,
-		LayoutOrder = 1,
-	}, card)
-	Kit.corner(role, 14)
-	Kit.padding(role, 0, 12)
-	Kit.stroke(role, Theme.Colors.Outline, 2, 0)
-
+	}, top)
+	Kit.corner(role, 8)
+	Kit.padding(role, 0, 10)
 	Kit.label({
 		Text = "NIVEL CRIMINAL",
-		TextSize = Theme.TextSize.Small,
-		TextColor3 = Theme.Colors.Muted,
-		Size = UDim2.new(1, 0, 0, 16),
-		LayoutOrder = 2,
-	}, card)
+		FontFace = Theme.Fonts.Black,
+		TextSize = 11,
+		TextColor3 = Theme.Colors.Dim,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.fromScale(1, 0.5),
+		Size = UDim2.fromOffset(110, 16),
+	}, top)
 
 	local pipRow = Kit.make("Frame", {
-		Size = UDim2.new(1, 0, 0, 16),
+		Size = UDim2.new(1, 0, 0, 10),
 		BackgroundTransparency = 1,
-		LayoutOrder = 3,
+		LayoutOrder = 2,
 	}, card)
-	Kit.list(pipRow, 6, true)
+	Kit.list(pipRow, 5, true)
 	local pips: { Frame } = {}
 	for index = 1, Config.CriminalMaxLevel do
 		local pip = Kit.make("Frame", {
-			Size = UDim2.new(1 / Config.CriminalMaxLevel, -5, 1, 0),
+			Size = UDim2.new(1 / Config.CriminalMaxLevel, -4, 1, 0),
 			BackgroundColor3 = Theme.Colors.Locked,
 			BorderSizePixel = 0,
 			LayoutOrder = index,
 		}, pipRow)
-		Kit.corner(pip, 6)
-		Kit.shade(pip)
+		Kit.corner(pip, 4)
 		pips[index] = pip
 	end
 
 	local stars = Kit.label({
-		FontFace = Theme.Fonts.Black,
-		TextSize = 26,
+		FontFace = Theme.Fonts.BlackUpright,
+		TextSize = 24,
 		TextColor3 = Theme.Colors.Gold,
-		Size = UDim2.new(1, 0, 0, 28),
-		LayoutOrder = 4,
+		Size = UDim2.new(1, 0, 0, 26),
+		LayoutOrder = 3,
 		Visible = false,
 	}, card)
-	Kit.textStroke(stars, 2)
+	Kit.textStroke(stars, 2, 0.2)
 
 	local function refresh()
 		local level = player:GetAttribute("CriminalLevel") :: number?
@@ -223,20 +398,16 @@ local function buildStatusCard(gui: ScreenGui)
 		if not level then
 			return
 		end
-
 		local roleName = (player:GetAttribute("Role") :: string?) or "Civil"
 		local style = ROLE_STYLE[roleName] or ROLE_STYLE.Civil
 		role.Text = style.Text
 		role.BackgroundColor3 = style.Color
 		role.TextColor3 = if roleName == "Civil" then Theme.Colors.Ink else Theme.Colors.Text
-
 		for index, pip in pips do
-			local filled = index <= level
 			Kit.tween(pip, Theme.Tweens.Normal, {
-				BackgroundColor3 = if filled then Theme.Colors.Criminal else Theme.Colors.Locked,
+				BackgroundColor3 = if index <= level then Theme.Colors.Red else Theme.Colors.Locked,
 			})
 		end
-
 		local wanted = (player:GetAttribute("Wanted") :: number?) or 0
 		stars.Visible = wanted > 0
 		stars.Text = string.rep("★", wanted) .. string.rep("☆", 5 - math.clamp(wanted, 0, 5))
@@ -247,10 +418,39 @@ local function buildStatusCard(gui: ScreenGui)
 	refresh()
 end
 
+local function buildTopRight(gui: ScreenGui)
+	local column = Kit.make("Frame", {
+		Name = "TopRight",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -14, 0, 10),
+		Size = UDim2.fromOffset(360, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+	}, gui)
+	Kit.list(column, 10, false, Enum.HorizontalAlignment.Right)
+	Kit.autoScale(column)
+
+	local row = Kit.make("Frame", {
+		Name = "Row",
+		Size = UDim2.new(1, 0, 0, 46),
+		BackgroundTransparency = 1,
+		LayoutOrder = 1,
+	}, column)
+	local pills = Kit.make("Frame", {
+		Name = "Pills",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+	}, row)
+	local layout = Kit.list(pills, 8, true)
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	buildMoney(row, pills)
+	buildStatusCard(column)
+end
+
 function Hud.Mount(gui: ScreenGui)
 	buildLocationChip(gui)
 	buildBanner(gui)
-	buildStatusCard(gui)
+	buildTopRight(gui)
 end
 
 return Hud

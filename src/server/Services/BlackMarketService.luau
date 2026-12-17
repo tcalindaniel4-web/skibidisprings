@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
+local InventoryService = require(script.Parent.InventoryService)
 local WorldBuilder = require(script.Parent.WorldBuilder)
 
 local BlackMarketService = {}
@@ -94,11 +95,20 @@ local function onAction(player: Player, action: unknown, id: unknown)
 			Remotes.Notify:FireClient(player, "Cercetează „" .. item.Name .. "” înainte să-l cumperi.", "error")
 			return
 		end
+		if item.MaxOwned and (data.Inventory[id] or 0) >= item.MaxOwned then
+			Remotes.Notify:FireClient(player, "Ai deja „" .. item.Name .. "”.", "warning")
+			return
+		end
+		if not InventoryService.CanAdd(player, id) then
+			Remotes.Notify:FireClient(player, InventoryService.FullText, "error")
+			return
+		end
 		if not DataService.Spend(player, item.Price) then
 			Remotes.Notify:FireClient(player, item.Name .. " costă " .. Format.Money(item.Price) .. ". Nu ai destui bani.", "error")
 			return
 		end
 		DataService.AddItem(player, id, 1)
+		InventoryService.ItemAdded(player, id)
 		Remotes.Notify:FireClient(player, "Ai cumpărat „" .. item.Name .. "”.", "success")
 	end
 	DataService.Save(player)

@@ -1,37 +1,53 @@
 --!strict
 -- Theme: every color, font, size and animation the interface uses, in one place.
--- Style "Sunset Arcade": bright chunky buttons with a white outline and a darker bottom lip
--- (a 3D "press me" look), deep plum panels, Montserrat Heavy for titles and buttons.
+-- Style "Neon Heist": dark glass panels with a thin neon-violet edge, a hot red main color
+-- with a glow, heavy italic Montserrat titles (fast, "on the run" feel), night-city palette.
 
 local Theme = {}
 
 Theme.Colors = {
-	Panel = Color3.fromRGB(36, 22, 60), -- window and HUD background (deep plum)
-	PanelLight = Color3.fromRGB(54, 36, 88), -- cards inside windows
-	PanelLighter = Color3.fromRGB(78, 56, 124), -- secondary buttons, unselected tabs
-	Backdrop = Color3.fromRGB(12, 6, 24), -- dims the world behind an open window
-	Outline = Color3.fromRGB(255, 255, 255), -- the arcade white outline
-	Ink = Color3.fromRGB(28, 14, 46), -- dark outline around big text
+	Panel = Color3.fromRGB(20, 9, 38), -- glass windows and HUD panels
+	PanelLight = Color3.fromRGB(38, 17, 68), -- cards inside windows
+	PanelLighter = Color3.fromRGB(56, 28, 96), -- secondary buttons, unselected tabs
+	Slot = Color3.fromRGB(14, 6, 28), -- inventory slots
+	Backdrop = Color3.fromRGB(6, 2, 16), -- dims the world behind an open window
+	Edge = Color3.fromRGB(196, 120, 255), -- the neon edge of panels
+	Outline = Color3.fromRGB(255, 255, 255),
+	Ink = Color3.fromRGB(14, 6, 26), -- dark outline around big text
 
 	Text = Color3.fromRGB(255, 255, 255),
-	Muted = Color3.fromRGB(196, 182, 228),
+	Muted = Color3.fromRGB(195, 178, 230),
+	Dim = Color3.fromRGB(138, 120, 179),
 
-	Sunset = Color3.fromRGB(255, 140, 50),
-	Pink = Color3.fromRGB(255, 80, 160),
-	Cyan = Color3.fromRGB(40, 200, 255),
-	Purple = Color3.fromRGB(150, 95, 255),
-	Gold = Color3.fromRGB(255, 205, 60),
+	Red = Color3.fromRGB(255, 42, 61), -- main action color
+	RedDark = Color3.fromRGB(170, 12, 34),
+	RedLight = Color3.fromRGB(255, 138, 150),
+	Magenta = Color3.fromRGB(208, 75, 255),
+	Sunset = Color3.fromRGB(255, 138, 61),
+	Pink = Color3.fromRGB(255, 79, 216),
+	Cyan = Color3.fromRGB(53, 208, 255),
+	Purple = Color3.fromRGB(139, 61, 255),
+	Gold = Color3.fromRGB(255, 200, 61),
 
-	Money = Color3.fromRGB(90, 230, 110),
-	Success = Color3.fromRGB(70, 215, 105),
-	Danger = Color3.fromRGB(255, 70, 85),
-	Info = Color3.fromRGB(40, 200, 255),
-	Locked = Color3.fromRGB(96, 86, 122),
+	Money = Color3.fromRGB(79, 227, 154),
+	Success = Color3.fromRGB(79, 227, 154),
+	Danger = Color3.fromRGB(255, 42, 61),
+	Info = Color3.fromRGB(53, 208, 255),
+	Locked = Color3.fromRGB(70, 58, 100),
+	Pocket = Color3.fromRGB(255, 110, 220), -- stitching of the pocket patch
 
 	-- Name colors of the roles (design doc: Civil white, Criminal red, Polițist blue).
 	Civil = Color3.fromRGB(240, 240, 245),
-	Criminal = Color3.fromRGB(255, 70, 85),
+	Criminal = Color3.fromRGB(255, 42, 61),
 	Police = Color3.fromRGB(70, 140, 255),
+}
+
+-- Rarity colors (Config.Rarity): the line at the bottom of a slot and the card tags.
+Theme.Rarity = {
+	Comun = Color3.fromRGB(195, 178, 230),
+	Rar = Color3.fromRGB(53, 208, 255),
+	Epic = Color3.fromRGB(208, 75, 255),
+	Legendar = Color3.fromRGB(255, 200, 61),
 }
 
 local BODY = "rbxasset://fonts/families/BuilderSans.json"
@@ -39,7 +55,8 @@ local DISPLAY = "rbxasset://fonts/families/Montserrat.json" -- full Romanian dia
 Theme.Fonts = {
 	Regular = Font.new(BODY, Enum.FontWeight.Medium), -- descriptions
 	Bold = Font.new(BODY, Enum.FontWeight.Bold), -- labels, small text
-	Black = Font.new(DISPLAY, Enum.FontWeight.Heavy), -- titles, buttons, money
+	Black = Font.new(DISPLAY, Enum.FontWeight.Heavy, Enum.FontStyle.Italic), -- titles, buttons, money
+	BlackUpright = Font.new(DISPLAY, Enum.FontWeight.Heavy), -- key chips, numbers in slots
 }
 
 Theme.TextSize = {
@@ -47,22 +64,23 @@ Theme.TextSize = {
 	Body = 17,
 	Large = 22,
 	Title = 30,
-	Huge = 60,
+	Huge = 64,
 }
 
 Theme.Radius = {
-	Small = 10,
-	Medium = 14,
-	Large = 20,
+	Small = 8,
+	Medium = 12,
+	Large = 18,
 }
 
 Theme.Stroke = {
-	Button = 3, -- white outline on buttons
-	Panel = 2.5, -- white outline on panels
-	Text = 2, -- dark outline around big text
+	Button = 2,
+	Panel = 1.5,
+	Text = 2,
 }
 
-Theme.PanelTransparency = 0.06
+Theme.PanelTransparency = 0.14
+Theme.EdgeTransparency = 0.4
 
 Theme.Tweens = {
 	Fast = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -72,31 +90,32 @@ Theme.Tweens = {
 	Count = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 }
 
--- Shading laid over every button (multiplies its color): light top, darker bottom lip.
-Theme.ButtonShade = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-	ColorSequenceKeypoint.new(0.78, Color3.fromRGB(222, 222, 222)),
-	ColorSequenceKeypoint.new(0.8, Color3.fromRGB(160, 160, 160)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 150, 150)),
+-- Glass: a soft light at the top of every panel.
+Theme.PanelShade = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 140, 175))
+
+-- Red main buttons: bright top, deep red bottom.
+Theme.RedShade = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+	ColorSequenceKeypoint.new(0.7, Color3.fromRGB(215, 215, 215)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(165, 165, 165)),
+})
+Theme.ButtonShade = Theme.RedShade
+
+-- Window header: the accent color fading out to the right.
+Theme.HeaderFade = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.55),
+	NumberSequenceKeypoint.new(0.5, 0.92),
+	NumberSequenceKeypoint.new(1, 1),
 })
 
--- The sunset gradient of the main buttons (top to bottom, with the darker lip baked in).
-Theme.SunsetGradient = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 185, 60)),
-	ColorSequenceKeypoint.new(0.78, Color3.fromRGB(255, 95, 120)),
-	ColorSequenceKeypoint.new(0.8, Color3.fromRGB(200, 55, 110)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 50, 105)),
-})
-
--- Left-to-right sunset, for big titles.
+-- Big titles: white to light violet (chrome look).
 Theme.TitleGradient = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 200, 70)),
-	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 120, 90)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 80, 170)),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+	ColorSequenceKeypoint.new(0.48, Color3.fromRGB(236, 230, 248)),
+	ColorSequenceKeypoint.new(0.52, Color3.fromRGB(170, 160, 200)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(245, 240, 255)),
 })
-
--- Soft top-light on panels.
-Theme.PanelShade = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 205))
+Theme.SunsetGradient = Theme.TitleGradient
 
 -- The screen is designed at this size and scaled up or down to fit phones, tablets and PCs.
 Theme.DesignSize = Vector2.new(1280, 720)

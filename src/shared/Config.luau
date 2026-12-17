@@ -78,9 +78,12 @@ Config.BlackMarket = {
 	LaptopLevel = 4, -- from this Settlement level you can also trade from your base (laptop)
 
 	Categories = {
-		{ Id = "Weapons", Name = "Arme", Icon = "🔫" },
-		{ Id = "Armor", Name = "Armură și medicale", Icon = "🛡️" },
-		{ Id = "Tools", Name = "Unelte de hoț", Icon = "🔧" },
+		-- IconItem: the item whose picture stands for the category in the Black Market.
+		{ Id = "Weapons", Name = "Arme", Icon = "🔫", IconItem = "Pistol" },
+		{ Id = "Armor", Name = "Armură", Icon = "🛡️", IconItem = "VestCommon" },
+		{ Id = "Tools", Name = "Unelte", Icon = "🔧", IconItem = "Lockpick" },
+		{ Id = "Bags", Name = "Ghiozdane", Icon = "🎒", IconItem = "BagCity" },
+		{ Id = "Masks", Name = "Măști", Icon = "🎭", IconItem = "Mask" },
 		{ Id = "Defense", Name = "Apărare", Icon = "🔐" },
 		{ Id = "Vehicles", Name = "Vehicule", Icon = "🚗" },
 		{ Id = "Base", Name = "Blueprinturi", Icon = "🏗️" },
@@ -122,6 +125,16 @@ Config.BlackMarket = {
 		{ Id = "LaserTrap", Name = "Capcană cu lasere", Category = "Defense", Icon = "🔴", Level = 7, Research = 1500000, Price = 200000, Text = "Încetinește atacatorii din bază." },
 		{ Id = "ConcreteWalls", Name = "Ziduri de beton", Category = "Defense", Icon = "🧱", Level = 8, Research = 4000000, Price = 600000, Text = "Ziduri groase în jurul bazei." },
 
+		-- Backpacks (Slots = places in the backpack) and the pocket patch (more pocket places)
+		{ Id = "BagSchool", Name = "Rucsac de școală", Category = "Bags", Icon = "🎒", Level = 0, Research = 0, Price = 500, Slots = 12, Text = "12 locuri în ghiozdan." },
+		{ Id = "BagCity", Name = "Rucsac de oraș", Category = "Bags", Icon = "🎒", Level = 1, Research = 5000, Price = 4000, Slots = 18, Text = "18 locuri în ghiozdan." },
+		{ Id = "BagExpedition", Name = "Rucsac de expediție", Category = "Bags", Icon = "🧳", Level = 3, Research = 60000, Price = 25000, Slots = 24, Text = "24 de locuri în ghiozdan." },
+		{ Id = "BagHeist", Name = "Rucsac de jaf", Category = "Bags", Icon = "💼", Level = 6, Research = 800000, Price = 200000, Slots = 32, Text = "32 de locuri în ghiozdan." },
+		{ Id = "PocketPatch", Name = "Buzunar extins", Category = "Bags", Icon = "🧵", Level = 1, Research = 0, Price = 2500, MaxOwned = 1, Text = "+2 locuri în buzunar. Se cumpără o singură dată." },
+
+		-- Masks (worn in the "Mască" slot)
+		{ Id = "Mask", Name = "Mască Skibidi", Category = "Masks", Icon = "🎭", Level = 0, Research = 0, Price = 300, Text = "Masca de jaf a orașului. Se poartă în slotul Măscă." },
+
 		-- Vehicles (prices from the design document; research = 25% of the price)
 		{ Id = "Hatchback", Name = "Hatchback ruginit", Category = "Vehicles", Icon = "🚙", Level = 1, Research = 3750, Price = 15000, Text = "110 km/h · portbagaj 4." },
 		{ Id = "Sedan", Name = "Sedan de oraș", Category = "Vehicles", Icon = "🚗", Level = 2, Research = 15000, Price = 60000, Text = "140 km/h · portbagaj 6." },
@@ -147,6 +160,62 @@ Config.BlackMarket = {
 		{ Id = "GrowLegendary", Name = "Stație de creștere Legendară", Category = "Base", Icon = "🌳", Level = 10, Research = 30000000, Price = 10000000, Text = "Ține o creatură Legendară." },
 	},
 }
+
+-- Inventory: equipment slots, backpack and pocket.
+--   Weapons go in "Armă 1"/"Armă 2" (also hotbar keys 1 and 2), a vest in "Armură", a backpack in
+--   "Ghiozdan". Medical items and thief tools can go on hotbar keys 3-5. Every other stack you own
+--   takes one place in the backpack; stacks in the pocket don't.
+Config.Inventory = {
+	BaseSlots = 6, -- backpack places with no backpack equipped (clothes pockets)
+	PocketSlots = 2, -- pocket places at the start
+	PocketBonus = 2, -- extra pocket places from the PocketPatch item
+	QuickSlots = 3, -- hotbar keys 3, 4, 5
+	BulletsPerAmmo = 30, -- one ammo item = this many bullets
+	-- Only these Black Market categories are carried on you. Defense, vehicles and blueprints stay
+	-- in your base, so they never take a backpack place.
+	Carried = { Weapons = true, Armor = true, Tools = true, Bags = true, Masks = true },
+}
+
+-- What kind of slot each item fits. Weapon = Armă 1/2, Armor = Armură, Mask = Mască, Backpack = Ghiozdan,
+-- Quick = can go on the hotbar. Ammo = which ammo a weapon uses. Armor = armor points of a vest.
+Config.ItemSlots = {
+	Pistol = { Slot = "Weapon", Ammo = "AmmoLight" },
+	SMG = { Slot = "Weapon", Ammo = "AmmoLight" },
+	AssaultRifle = { Slot = "Weapon", Ammo = "AmmoMedium" },
+	Shotgun = { Slot = "Weapon", Ammo = "AmmoMedium" },
+	Sniper = { Slot = "Weapon", Ammo = "AmmoMedium" },
+	LegendaryRifle = { Slot = "Weapon", Ammo = "AmmoMedium" },
+	VestCommon = { Slot = "Armor", Armor = 25 },
+	VestRare = { Slot = "Armor", Armor = 50 },
+	VestEpic = { Slot = "Armor", Armor = 75 },
+	VestLegendary = { Slot = "Armor", Armor = 100 },
+	Mask = { Slot = "Mask" },
+	BagSchool = { Slot = "Backpack" },
+	BagCity = { Slot = "Backpack" },
+	BagExpedition = { Slot = "Backpack" },
+	BagHeist = { Slot = "Backpack" },
+	Bandage = { Slot = "Quick" },
+	Medkit = { Slot = "Quick" },
+	DecoderGreen = { Slot = "Quick" },
+	Lockpick = { Slot = "Quick" },
+	MiniDrill = { Slot = "Quick" },
+	DecoderRare = { Slot = "Quick" },
+	UniversalKey = { Slot = "Quick" },
+	DecoderEpic = { Slot = "Quick" },
+	PocketPatch = { Slot = "Upgrade" }, -- never takes a place
+}
+
+-- Rarity from the Settlement level an item needs: shown as the colored line on its slot.
+function Config.Rarity(level: number): string
+	if level <= 1 then
+		return "Comun"
+	elseif level <= 3 then
+		return "Rar"
+	elseif level <= 6 then
+		return "Epic"
+	end
+	return "Legendar"
+end
 
 -- Quick lookup: Config.BlackMarketById.Pistol -> the Pistol item.
 Config.BlackMarketById = {} :: { [string]: any }
