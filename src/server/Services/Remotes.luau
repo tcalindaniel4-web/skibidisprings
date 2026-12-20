@@ -25,7 +25,7 @@ local Remotes = {
 	BlackMarketAction = makeEvent("BlackMarketAction"), -- client -> server: ("research" | "buy", itemId)
 	RequestBlackMarket = makeEvent("RequestBlackMarket"), -- client -> server: side-menu button asks for the window
 	Catapult = makeEvent("Catapult"), -- client -> server: (pad) asks to launch; server -> client: (pad) go
-	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my Supercar next to me (CarService)
+	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my car next to me (CarService; optional car Id, default Supercar)
 }
 
 folder.Parent = ReplicatedStorage

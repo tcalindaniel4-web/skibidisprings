@@ -28,6 +28,18 @@
       },
       "PalmTree": {
         "$path": "assets/PalmTree.rbxm"
+      },
+      "Vehicles": {
+        "$className": "Folder",
+        "CorvetteC8": {
+          "$path": "assets/CorvetteC8.rbxm"
+        },
+        "GWagon": {
+          "$path": "assets/GWagon.rbxm"
+        },
+        "Corolla": {
+          "$path": "assets/Corolla.rbxm"
+        }
       }
     }
   }

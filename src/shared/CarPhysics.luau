@@ -1,47 +1,34 @@
 --!strict
--- CarPhysics: an arcade raycast car. One invisible Chassis box carries the car; four rays (one per wheel)
--- hold it up on springs, and forces at the tyre contact points drive, brake and grip it. Grip has a limit:
--- past it the tyre slides, and a sliding rear tyre keeps less grip until the car slows or straightens.
--- That is the drift. The handbrake takes most of the rear grip away.
+-- CarPhysics: a raycast car. One invisible Chassis box carries the car; four rays (one per wheel) find
+-- the ground and hold it up on springs, and impulses at the tyre contact points drive, brake and grip it.
+-- No BodyVelocity/BodyGyro: only BasePart:ApplyImpulseAtPosition on the chassis assembly, so mass and the
+-- centre of mass (CarService puts a heavy ballast low in the car) decide how it pitches, rolls and turns.
+--
+-- Each wheel has: a spring with preload (the car rests mid-travel), damping, a bump stop at the end of
+-- its travel, and an anti-roll bar to the other wheel on its axle. Grip has a limit: past it the tyre
+-- slides, and a sliding tyre keeps less grip (SlideGrip) until it slows down. Driving or braking hard
+-- uses up some of a tyre's sideways grip, so you can't floor it and corner at the limit at the same time.
+--
+-- All numbers come from VehicleTuning (per car, by the chassis attribute "VehicleId").
 --
 -- Runs on whoever owns the car's physics: the driver's computer while someone drives, the server for a
 -- parked car. Sense() only looks (rays, speeds) and is what every other computer uses for wheel motion,
 -- tyre marks and smoke.
 --
--- Car model layout (CarService builds it): Model > Chassis (Part, PrimaryPart) with a Motor6D per wheel
--- named "Motor_FL" / "Motor_FR" / "Motor_RL" / "Motor_RR" (C0 = wheel centre, axes = the car's axes),
--- and the chassis attributes WheelRadius and Travel (studs).
+-- Car model layout (CarService builds it): Model > Chassis (Part, PrimaryPart) with, per wheel
+-- ("FL", "FR", "RL", "RR"), a Motor6D "Motor_<w>" from the chassis to the wheel hub (C0 = wheel centre,
+-- axes = the car's axes; moves the wheel up/down and steers it) and optionally a Motor6D "Spin_<w>" from
+-- the hub to the tyre (rolls it). Chassis attributes: VehicleId, WheelRadius (studs).
+
+local VehicleTuning = require(script.Parent.VehicleTuning)
 
 local CarPhysics = {}
-
-CarPhysics.Tune = {
-	TopSpeed = 238, -- studs/s (240 km/h at 0.28 m per stud, Config: Supercar)
-	ReverseSpeed = 50,
-	Accel = 58, -- studs/s² from standstill, falling to 0 at top speed
-	ReverseAccel = 32,
-	Brake = 115, -- studs/s² when the pedal points against the motion
-	Rolling = 9, -- studs/s² that slow a coasting car (engine braking)
-	Drag = 0.00022, -- times speed²
-	Downforce = 0.0011, -- studs/s² of extra press-down per (stud/s)² of speed: about a third of g at top speed
-	GripFront = 1.25, -- tyre grip, as a fraction of the load on the tyre
-	GripRear = 1.15,
-	SlideGrip = 0.72, -- a tyre that is already sliding keeps this share of its grip
-	SlideStart = 9, -- studs/s of sideways speed at a tyre before it counts as sliding
-	PowerSlide = 0.25, -- throttle takes this share of grip off a sliding rear tyre
-	HandbrakeGrip = 0.32, -- rear grip with the handbrake on
-	SteerLow = math.rad(34), -- front wheel angle at a standstill
-	SteerHigh = math.rad(9), -- ... and at SteerFadeSpeed and above
-	SteerFadeSpeed = 170,
-	SteerRate = 7, -- how fast the wheels follow the stick (per second)
-	Damping = 0.45, -- spring damping ratio
-	GripHeight = 0.85, -- tyre forces act this share of the way up to the centre of mass (1 = no body roll)
-	AirSettle = 2.5, -- how fast spin dies away in the air (per second), so jumps land on the wheels
-}
 
 export type Wheel = {
 	Name: string,
 	Motor: Motor6D,
-	Mount: Vector3, -- wheel centre in chassis space, at rest
+	SpinMotor: Motor6D?,
+	Mount: Vector3, -- wheel centre in chassis space, as modelled
 	Front: boolean,
 	Left: boolean,
 	Grounded: boolean,
@@ -52,7 +39,7 @@ export type Wheel = {
 	SideSpeed: number, -- studs/s across the tyre
 	RollSpeed: number, -- studs/s along the tyre
 	Spin: number, -- wheel rotation (radians), for the look only
-	LastLoad: number,
+	Compression: number, -- studs into its travel (0 = fully dropped, Travel = bump stop)
 }
 
 export type Car = {
@@ -60,8 +47,10 @@ export type Car = {
 	Chassis: BasePart,
 	Seat: VehicleSeat?,
 	Wheels: { Wheel },
+	Tune: VehicleTuning.Tune,
+	Id: string,
 	Radius: number,
-	Travel: number,
+	Travel: number, -- studs
 	Steer: number, -- -1..1, smoothed
 	SteerAngle: number, -- radians of the front wheels (positive = left)
 	Speed: number, -- studs/s along the car (negative = reversing)
@@ -70,9 +59,15 @@ export type Car = {
 
 local NAMES = { "FL", "FR", "RL", "RR" }
 
+-- Builds the physics state for a car model; nil if the model is not a built car.
 function CarPhysics.new(model: Model): Car?
 	local chassis = model:FindFirstChild("Chassis")
 	if not chassis or not chassis:IsA("BasePart") then
+		return nil
+	end
+	local id = (chassis:GetAttribute("VehicleId") :: string?) or VehicleTuning.DEFAULT
+	local tune = VehicleTuning.Get(id) or VehicleTuning.Get(VehicleTuning.DEFAULT)
+	if not tune then
 		return nil
 	end
 	local wheels: { Wheel } = {}
@@ -81,9 +76,11 @@ function CarPhysics.new(model: Model): Car?
 		if not motor or not motor:IsA("Motor6D") then
 			return nil
 		end
+		local spin = chassis:FindFirstChild("Spin_" .. name)
 		table.insert(wheels, {
 			Name = name,
 			Motor = motor,
+			SpinMotor = if spin and spin:IsA("Motor6D") then spin else nil,
 			Mount = motor.C0.Position,
 			Front = string.sub(name, 1, 1) == "F",
 			Left = string.sub(name, 2, 2) == "L",
@@ -95,27 +92,34 @@ function CarPhysics.new(model: Model): Car?
 			SideSpeed = 0,
 			RollSpeed = 0,
 			Spin = 0,
-			LastLoad = 0,
+			Compression = 0,
 		})
 	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { model }
 	params.IgnoreWater = true
-	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+	local radius = tune.WheelRadius or (chassis:GetAttribute("WheelRadius") :: number?) or 1.2
 	local car: Car = {
 		Model = model,
 		Chassis = chassis,
-		Seat = seat,
+		Seat = model:FindFirstChildWhichIsA("VehicleSeat", true),
 		Wheels = wheels,
-		Radius = (chassis:GetAttribute("WheelRadius") :: number?) or 1.2,
-		Travel = (chassis:GetAttribute("Travel") :: number?) or 1.1,
+		Tune = tune,
+		Id = id,
+		Radius = radius,
+		Travel = tune.Travel * radius,
 		Steer = 0,
 		SteerAngle = 0,
 		Speed = 0,
 		Params = params,
 	}
 	return car
+end
+
+-- Where a wheel's ray starts: the top of its travel, in world space.
+local function rayOrigin(car: Car, cf: CFrame, w: Wheel): Vector3
+	return cf:PointToWorldSpace(w.Mount) + cf.UpVector * (car.Travel * 0.5 - car.Tune.RideHeight)
 end
 
 -- Rays and the things the tyres feel; no forces. ignore = extra instances the rays pass through.
@@ -132,7 +136,7 @@ function CarPhysics.Sense(car: Car, ignore: { Instance }?)
 	car.Params.FilterDescendantsInstances = list
 	car.Speed = car.Chassis.AssemblyLinearVelocity:Dot(cf.LookVector)
 	for _, w in car.Wheels do
-		local origin = cf:PointToWorldSpace(w.Mount) + up * (car.Travel * 0.5)
+		local origin = rayOrigin(car, cf, w)
 		local hit = workspace:Raycast(origin, -up * len, car.Params)
 		local fwd = cf.LookVector
 		if w.Front then
@@ -158,16 +162,23 @@ function CarPhysics.Sense(car: Car, ignore: { Instance }?)
 	end
 end
 
-local function clampMag(v: number, limit: number): number
-	return math.clamp(v, -limit, limit)
+local function driven(tune: VehicleTuning.Tune, w: Wheel): boolean
+	if tune.Drive == "AWD" then
+		return true
+	elseif tune.Drive == "FWD" then
+		return w.Front
+	end
+	return not w.Front
 end
 
 -- One physics frame for the owner of the car. throttle/steer: -1..1 (steer +1 = right), handbrake: bool.
 -- parked = nobody drives it: full brakes on every wheel.
 function CarPhysics.Step(car: Car, dt: number, throttle: number, steer: number, handbrake: boolean, ignore: { Instance }?, parked: boolean?)
-	local T = CarPhysics.Tune
+	local T = car.Tune
 	local chassis = car.Chassis
 	dt = math.min(dt, 1 / 20)
+	throttle = math.clamp(throttle, -1, 1)
+	steer = math.clamp(steer, -1, 1)
 
 	-- steering follows the stick smoothly; less lock at speed
 	car.Steer += (steer - car.Steer) * math.min(1, dt * T.SteerRate)
@@ -181,23 +192,25 @@ function CarPhysics.Step(car: Car, dt: number, throttle: number, steer: number, 
 	local mass = chassis.AssemblyMass
 	local g = workspace.Gravity
 	local quarter = mass / 4
-	local restDistance = car.Radius + car.Travel * 0.5
-	local k = quarter * g / (car.Travel * 0.5)
+	local half = car.Travel * 0.5
+	local len = car.Radius + car.Travel
+	-- spring: with SpringRate 1, twice the car's weight pushes a wheel from mid-travel to the bump stop
+	local k = T.SpringRate * quarter * g / half
 	local c = 2 * T.Damping * math.sqrt(k * quarter)
 	local speed = car.Speed
-	local grounded = 0
-	local rearGrounded = 0
+
+	local grounded, drivenGrounded = 0, 0
 	for _, w in car.Wheels do
 		if w.Grounded then
 			grounded += 1
-			if not w.Front then
-				rearGrounded += 1
+			if driven(T, w) then
+				drivenGrounded += 1
 			end
 		end
 	end
 
 	-- engine / brakes, as one along-the-car acceleration shared by the tyres that touch the ground
-	local drive = 0 -- studs/s² for the rear tyres
+	local drive = 0 -- studs/s² for the driven tyres
 	local brake = 0 -- studs/s² against the motion, all tyres
 	if throttle > 0.05 then
 		if speed < -3 then
@@ -205,68 +218,118 @@ function CarPhysics.Step(car: Car, dt: number, throttle: number, steer: number, 
 		else
 			drive = T.Accel * throttle * math.max(0, 1 - (speed / T.TopSpeed) ^ 2)
 		end
+		-- low gears: going uphill the engine also cancels HillAssist of the slope's pull
+		local uphill = cf.LookVector.Y * workspace.Gravity
+		if uphill > 0 and speed < T.TopSpeed * 0.6 then
+			drive += uphill * T.HillAssist * throttle
+		end
 	elseif throttle < -0.05 then
 		if speed > 3 then
 			brake = T.Brake * -throttle
 		else
 			drive = -T.ReverseAccel * -throttle * math.max(0, 1 - (-speed / T.ReverseSpeed) ^ 2)
+			local uphill = -cf.LookVector.Y * workspace.Gravity -- reversing up a slope
+			if uphill > 0 then
+				drive -= uphill * T.HillAssist * -throttle
+			end
 		end
 	end
 	if parked then
 		brake = T.Brake
 	end
-	local resist = T.Rolling + T.Drag * speed * speed
+	local coasting = math.abs(throttle) < 0.05
+	local resist = (if coasting then T.Rolling else 0) + T.Drag * speed * speed
+	-- forces are applied once per frame, so a spring or damper that is too stiff for the frame rate
+	-- overshoots and the car shakes itself apart; cap them to what this frame length can integrate
+	-- (roll and pitch swing faster than up/down, more so with stiff anti-roll bars, hence the divisor)
+	local kMax = quarter * (0.9 / dt) ^ 2 / (3 * (1 + 2 * T.AntiRoll))
+	k = math.min(k, kMax)
+	c = math.min(c, quarter / dt * 0.3)
+	local holding = coasting and math.abs(speed) < 3
+	local gravity = Vector3.new(0, -g, 0)
 
-	for _, w in car.Wheels do
+	-- spring loads first (each anti-roll bar needs both wheels of its axle)
+	local loads: { number } = {}
+	for i, w in car.Wheels do
 		if not w.Grounded then
-			w.LastLoad = 0
+			w.Compression = 0
+			loads[i] = 0
 			continue
 		end
-		local origin = cf:PointToWorldSpace(w.Mount) + up * (car.Travel * 0.5)
-		-- spring
-		local compression = restDistance + car.Travel * 0.5 - w.Distance
-		local compressionSpeed = math.clamp((compression - w.LastLoad) / dt, -40, 40)
-		w.LastLoad = compression
-		local load = math.max(0, k * compression + c * compressionSpeed)
-		chassis:ApplyImpulseAtPosition(up * load * dt, origin)
+		local x = len - w.Distance -- studs into the travel
+		w.Compression = x
+		-- how fast the wheel is being pushed into its travel (the ground is taken as still)
+		local xSpeed = -car.Chassis:GetVelocityAtPosition(rayOrigin(car, cf, w)):Dot(w.HitNormal)
+		local load = quarter * g + k * (x - half) + c * xSpeed -- preload holds it at mid-travel
+		if x > car.Travel then
+			load += math.min(k * 3, kMax) * (x - car.Travel) -- bump stop
+		end
+		loads[i] = load
+	end
+	for axle = 0, 1 do
+		local l, r = car.Wheels[axle * 2 + 1], car.Wheels[axle * 2 + 2]
+		local bar = T.AntiRoll * k * (l.Compression - r.Compression)
+		if l.Grounded then
+			loads[axle * 2 + 1] += bar
+		end
+		if r.Grounded then
+			loads[axle * 2 + 2] -= bar
+		end
+	end
+
+	local com = chassis.AssemblyCenterOfMass
+	local normalSum = Vector3.zero
+	for i, w in car.Wheels do
+		if not w.Grounded then
+			continue
+		end
+		normalSum += w.HitNormal
+		local load = math.max(0, loads[i])
+		chassis:ApplyImpulseAtPosition(up * load * dt, rayOrigin(car, cf, w))
 
 		local fwd = cf.LookVector
 		if w.Front then
 			fwd = CFrame.fromAxisAngle(up, car.SteerAngle):VectorToWorldSpace(fwd)
 		end
 		local right = fwd:Cross(up)
-		-- tyre forces pushed up towards the centre of mass: hard turns slide instead of tipping the car over
-		local com = chassis.AssemblyCenterOfMass
-		local at = w.HitPosition + up * ((com - w.HitPosition):Dot(up) * T.GripHeight)
+		-- tyre forces act part of the way up to the centre of mass: BodyRoll 0 = no lean at all
+		local at = w.HitPosition + up * ((com - w.HitPosition):Dot(up) * (1 - T.BodyRoll))
 
-		-- along the tyre: drive (rear), brakes, rolling resistance, handbrake lock (rear)
+		-- along the tyre: drive, brakes, rolling resistance, handbrake lock (rear)
 		local along = 0
-		if not w.Front and rearGrounded > 0 then
-			along += drive * mass / rearGrounded
+		if drivenGrounded > 0 and driven(T, w) then
+			along += drive * mass / drivenGrounded
 		end
-		local stopping = (brake + resist) * mass / grounded
-		local holding = math.abs(throttle) < 0.05 and math.abs(speed) < 1.5
+		local baseGrip = (if w.Front then T.GripFront else T.GripRear) * load
 		if holding then
-			stopping = math.max(stopping, math.abs(w.RollSpeed) * quarter / dt * 0.5)
+			-- standing still with no pedal (also on a slope): the tyres hold it, like a car in gear with
+			-- the brake on, up to what they can grip (a slope too steep for the tyres still slides)
+			local slopeFwd = fwd - w.HitNormal * fwd:Dot(w.HitNormal) -- along the ground, not the (leaning) body
+			local want = -w.RollSpeed * quarter / dt * 0.5 - gravity:Dot(slopeFwd) * mass / grounded
+			along += math.clamp(want, -baseGrip, baseGrip)
+		else
+			local stopping = (brake + resist) * mass / grounded
+			along -= math.sign(w.RollSpeed) * math.min(stopping, math.abs(w.RollSpeed) * quarter / dt)
 		end
-		along -= math.sign(w.RollSpeed) * math.min(stopping, math.abs(w.RollSpeed) * quarter / dt)
 		local rearLock = handbrake and not w.Front
 		if rearLock then
-			local lockGrip = T.HandbrakeGrip * load
-			along -= math.sign(w.RollSpeed) * math.min(lockGrip, math.abs(w.RollSpeed) * quarter / dt)
+			along -= math.sign(w.RollSpeed) * math.min(T.HandbrakeGrip * load, math.abs(w.RollSpeed) * quarter / dt)
 		end
 
-		-- across the tyre: grip up to a limit, less once sliding
-		local grip = (if w.Front then T.GripFront else T.GripRear) * load
+		-- across the tyre: grip up to a limit; less once sliding; less while it also drives or brakes hard.
+		-- The tyre also holds against gravity pulling the car sideways on a slope.
+		local grip = baseGrip
 		if rearLock then
 			grip = T.HandbrakeGrip * load
 		elseif w.Sliding then
 			grip *= T.SlideGrip
-			if not w.Front and throttle > 0 then
+			if driven(T, w) and throttle > 0 then
 				grip *= 1 - T.PowerSlide * throttle
 			end
 		end
-		local side = clampMag(-w.SideSpeed * quarter / dt * 0.8, grip)
+		grip = math.sqrt(math.max(grip * grip - along * along, (grip * 0.35) ^ 2))
+		local slopeRight = right - w.HitNormal * right:Dot(w.HitNormal)
+		local side = math.clamp(-w.SideSpeed * quarter / dt * 0.8 - gravity:Dot(slopeRight) * mass / grounded, -grip, grip)
 		local across = math.abs(w.SideSpeed)
 		if rearLock or across > T.SlideStart then
 			w.Sliding = true
@@ -277,28 +340,49 @@ function CarPhysics.Step(car: Car, dt: number, throttle: number, steer: number, 
 		chassis:ApplyImpulseAtPosition((fwd * along + right * side) * dt, at)
 	end
 
-	-- in the air: let the spin die away so it lands on its wheels
 	if grounded == 0 then
+		-- in the air: let the spin die away so it lands on its wheels
 		chassis.AssemblyAngularVelocity *= math.max(0, 1 - T.AirSettle * dt)
-	end
-
-	-- downforce keeps it planted at speed
-	if grounded > 0 then
+	else
+		-- downforce keeps it planted at speed
 		chassis:ApplyImpulse(-up * mass * T.Downforce * speed * speed * dt)
+		-- leaning past RollLimit (against the ground under it): stop the lean growing and ease it back
+		local normal = normalSum.Unit
+		local roll = math.asin(math.clamp(cf.RightVector:Dot(normal), -1, 1)) -- positive = right side high
+		local excess = math.abs(roll) - T.RollLimit
+		if excess > 0 then
+			local look = cf.LookVector
+			local av = chassis.AssemblyAngularVelocity
+			local rate = av:Dot(look) -- positive = right side going down
+			local dir = math.sign(roll) -- the way that levels it
+			if rate * dir < 0 then
+				av -= look * rate * math.min(1, dt * 12)
+			end
+			av += look * dir * math.min(excess, 0.5) * 8 * dt
+			chassis.AssemblyAngularVelocity = av
+		end
 	end
 end
 
 -- Wheel look: suspension travel, steering, rolling. Call every frame on every computer after Sense/Step.
 function CarPhysics.Animate(car: Car, dt: number, steerAngle: number?, lockRear: boolean?)
-	local rest = car.Radius + car.Travel * 0.5
+	local ride = car.Tune.RideHeight
+	local half = car.Travel * 0.5
 	for _, w in car.Wheels do
-		local drop = math.clamp(w.Distance - rest, -car.Travel * 0.5, car.Travel * 0.5)
+		-- wheel centre below its modelled position
+		local drop = math.clamp(w.Distance - car.Radius - half + ride, ride - half, ride + half)
 		if not (lockRear and not w.Front) then
 			w.Spin -= w.RollSpeed / car.Radius * dt
 			w.Spin %= math.pi * 2
 		end
 		local turn = if w.Front then (steerAngle or car.SteerAngle) else 0
-		w.Motor.Transform = CFrame.new(0, -drop, 0) * CFrame.Angles(0, turn, 0) * CFrame.Angles(w.Spin, 0, 0)
+		local spin = w.SpinMotor
+		if spin then
+			w.Motor.Transform = CFrame.new(0, -drop, 0) * CFrame.Angles(0, turn, 0)
+			spin.Transform = CFrame.Angles(w.Spin, 0, 0)
+		else
+			w.Motor.Transform = CFrame.new(0, -drop, 0) * CFrame.Angles(0, turn, 0) * CFrame.Angles(w.Spin, 0, 0)
+		end
 	end
 end
 
@@ -309,11 +393,9 @@ function CarPhysics.GuessSteer(car: Car): number
 	if math.abs(speed) < 2 then
 		return car.SteerAngle * 0.9
 	end
-	local front = car.Wheels[1].Mount.Z
-	local rear = car.Wheels[3].Mount.Z
-	local base = math.abs(front - rear)
+	local base = math.abs(car.Wheels[1].Mount.Z - car.Wheels[3].Mount.Z)
 	local angle = math.atan(yaw * base / speed)
-	return math.clamp(angle, -CarPhysics.Tune.SteerLow, CarPhysics.Tune.SteerLow)
+	return math.clamp(angle, -car.Tune.SteerLow, car.Tune.SteerLow)
 end
 
 return CarPhysics
