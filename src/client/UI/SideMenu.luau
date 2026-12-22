@@ -18,7 +18,7 @@ local SideMenu = {}
 
 local BAR_WIDTH = 284
 local BAR_HEIGHT = 58
-local GAP = 12
+local GAP = 6
 
 export type MenuItem = {
 	Name: string,
@@ -128,16 +128,44 @@ function SideMenu.Mount(gui: ScreenGui, items: { MenuItem })
 	local column = Kit.make("Frame", {
 		Name = "SideMenu",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 14, 0.46, 0),
+		Position = UDim2.new(0, 14, 0.49, 18),
 		Size = UDim2.fromOffset(BAR_WIDTH, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 	}, gui)
 	Kit.list(column, GAP)
-	Kit.autoScale(column, 0.72) -- touch targets stay ~40 px tall on small phones
+	Kit.autoScale(column, 0.56, 0.78)
+	column.Visible = false
+	local caption = if UserInputService.KeyboardEnabled then "MENIU   ALT" else "MENIU"
+	local toggle = Kit.make("TextButton", {
+		Name="MenuToggle", Text=caption, FontFace=Theme.Fonts.Black, TextSize=14,
+		TextColor3=Theme.Colors.Text, BackgroundColor3=Theme.Colors.Panel, BackgroundTransparency=.18,
+		Position=UDim2.fromOffset(14,60), Size=UDim2.fromOffset(110,34),
+	},gui)
+	Kit.corner(toggle,8)
+	Kit.stroke(toggle,Theme.Colors.Purple,1,.25)
+	local pinned=false
+	local function show(open: boolean)
+		column.Visible=open
+		toggle.Text=if open then "×   ÎNCHIDE" else caption
+		gui:SetAttribute("MenuExpanded",open)
+	end
+	toggle.Activated:Connect(function()
+		pinned=not column.Visible
+		show(pinned)
+	end)
+	UserInputService.InputBegan:Connect(function(input,used)
+		if not used and input.KeyCode==Enum.KeyCode.LeftAlt then show(true) end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.KeyCode==Enum.KeyCode.LeftAlt then show(pinned) end
+	end)
 
 	for index, item in items do
 		buildBar(column, item, index)
+	end
+	for _,button in column:GetChildren() do
+		if button:IsA('TextButton') then button.Activated:Connect(function() pinned=false show(false) end) end
 	end
 end
 

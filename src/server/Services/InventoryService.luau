@@ -1,7 +1,7 @@
 --!strict
 -- InventoryService: what each player carries and where it sits.
 --   Equipment: Weapon1, Weapon2 (also hotbar keys 1 and 2), Armor (a vest), Backpack.
---   Backpack: every other carried stack takes one place; the backpack you wear sets how many.
+--   Backpack: loose gear and collectibles occupy their full footprint; the backpack you wear sets how many.
 --   Pocket: a few places of its own; stacks there don't take a backpack place.
 --   Quick: hotbar keys 3-5 point at medical items and thief tools.
 -- The counts stay in DataService's Inventory ([itemId] = how many); this service only keeps
@@ -107,10 +107,12 @@ local function backpackStacks(data: { [string]: any }, loadout: Loadout): { stri
 	local list = {}
 	for id, count in data.Inventory do
 		if isCarried(id) and not pocketKey(loadout, id) and count - equippedCount(loadout, id) > 0 then
-			table.insert(list, id)
+			local copies = if Config.Area(id)>1 then count-equippedCount(loadout,id) else 1
+			for _=1,copies do table.insert(list,id) end
 		end
 	end
 	table.sort(list, function(a, b)
+		if ORDER[a]==ORDER[b] then return a<b end
 		return (ORDER[a] or 0) < (ORDER[b] or 0)
 	end)
 	return list
@@ -146,7 +148,8 @@ local function fits(data: { [string]: any }, loadout: Loadout): boolean
 	for _ in loadout.Pocket do
 		pocketCount += 1
 	end
-	return #backpackStacks(data, loadout) <= capacityOf(loadout) and pocketCount <= pocketSlotsOf(data)
+	local _, _, last = Config.Pack(backpackStacks(data, loadout))
+	return last <= capacityOf(loadout) and pocketCount <= pocketSlotsOf(data)
 end
 
 local function stateFor(data: { [string]: any })
@@ -160,13 +163,15 @@ local function stateFor(data: { [string]: any })
 	}
 end
 
--- Mirrors the worn vest into attributes the HUD reads. (Damage comes with the combat system;
--- until then armor stays full.)
+-- Inventory refreshes must preserve damage to the current vest.
 local function syncArmor(player: Player, loadout: Loadout)
 	local vest = loadout.Armor and Config.ItemSlots[loadout.Armor]
 	local max = if vest and vest.Armor then vest.Armor else 0
 	player:SetAttribute("ArmorMax", max)
-	player:SetAttribute("Armor", max)
+	if player:GetAttribute("WornVest") ~= loadout.Armor or player:GetAttribute("Armor") == nil then
+		player:SetAttribute("WornVest",loadout.Armor)
+		player:SetAttribute("Armor", max)
+	end
 end
 
 function InventoryService.Push(player: Player)
@@ -221,7 +226,7 @@ local function autoPlace(data: { [string]: any }, loadout: Loadout, id: string)
 end
 
 -- True if one more of this item would still fit (checked before a purchase charges money).
-function InventoryService.CanAdd(player: Player, id: string): boolean
+function InventoryService.CanAdd(player: Player, id: string, fromLoot: boolean?): boolean
 	local data = DataService.Get(player)
 	if not data then
 		return false
@@ -232,25 +237,53 @@ function InventoryService.CanAdd(player: Player, id: string): boolean
 	local before = data.Inventory[id]
 	data.Inventory[id] = (before or 0) + 1
 	local trial = copyLoadout(loadoutOf(data))
-	autoPlace(data, trial, id)
+	if not fromLoot or Config.Area(id)==1 then autoPlace(data, trial, id) end
 	local ok = fits(data, trial)
 	data.Inventory[id] = before
 	return ok
 end
 
 -- Call after DataService.AddItem: places the item and updates the client.
-function InventoryService.ItemAdded(player: Player, id: string)
+function InventoryService.ItemAdded(player: Player, id: string, fromLoot: boolean?)
 	local data = DataService.Get(player)
 	if not data then
 		return
 	end
 	local loadout = loadoutOf(data)
 	local trial = copyLoadout(loadout)
-	autoPlace(data, trial, id)
+	if not fromLoot or Config.Area(id)==1 then autoPlace(data, trial, id) end
 	if fits(data, trial) then
 		data.Loadout = trial
 	end
 	InventoryService.Push(player)
+end
+
+-- Move a single loose copy. Never export an equipped item or a pocket stack.
+function InventoryService.Deposit(player: Player,id: string): boolean
+	local data=DataService.Get(player)
+	if not data or not isCarried(id) then return false end
+	local loadout=loadoutOf(data)
+	if pocketKey(loadout,id) or (data.Inventory[id] or 0)<=equippedCount(loadout,id) then return false end
+	DataService.AddItem(player,id,-1)
+	InventoryService.Push(player)
+	return true
+end
+
+function InventoryService.WearLoot(player: Player,id: string,target: string): boolean
+	local data=DataService.Get(player)
+	if not data or (target~="Armor" and target~="Backpack") or slotOf(id)~=target then return false end
+	local trial=copyLoadout(loadoutOf(data))
+	if (trial :: any)[target]==id or pocketKey(trial,id) then return false end
+	local candidate=table.clone(data)
+	candidate.Inventory=table.clone(data.Inventory)
+	candidate.Inventory[id]=(candidate.Inventory[id] or 0)+1
+	local gear:any=trial
+	gear[target]=id
+	if not fits(candidate,trial) then return false end
+	DataService.AddItem(player,id,1)
+	data.Loadout=trial
+	InventoryService.Push(player)
+	return true
 end
 
 InventoryService.FullText = FULL_TEXT
@@ -270,7 +303,14 @@ local function onAction(player: Player, action: unknown, a: unknown, b: unknown)
 	local trial = copyLoadout(loadout)
 	local inventory = data.Inventory
 
-	if action == "equip" then
+	if action == "discardLarge" then
+		if typeof(a) ~= "string" or not isCarried(a) or pocketKey(loadout,a) then return end
+		if Config.Area(a)==1 and not Config.BlackMarketById[a].LootOnly then return end
+		if (inventory[a] or 0) <= equippedCount(loadout,a) then return end
+		DataService.AddItem(player,a,-1)
+		InventoryService.Push(player)
+		return
+	elseif action == "equip" then
 		-- (slot, id): Weapon1 / Weapon2 / Armor / Mask / Backpack
 		if typeof(a) ~= "string" or typeof(b) ~= "string" or EQUIP_SLOTS[a] == nil then
 			return
@@ -289,7 +329,7 @@ local function onAction(player: Player, action: unknown, a: unknown, b: unknown)
 		end
 		(trial :: any)[a] = nil
 	elseif action == "pocket" then
-		if typeof(a) ~= "string" or not isCarried(a) or pocketKey(trial, a) then
+		if typeof(a) ~= "string" or not isCarried(a) or Config.Area(a)>1 or pocketKey(trial, a) then
 			return
 		end
 		if (inventory[a] or 0) - equippedCount(trial, a) <= 0 then

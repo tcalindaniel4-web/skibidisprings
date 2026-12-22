@@ -401,6 +401,14 @@ end
 -- An icon is either an image ("rbxassetid://...") or an emoji. Kit.icon makes a holder that
 -- shows either; set it again with Kit.setIcon.
 
+local function applySprite(image: ImageLabel, icon:string)
+	local url,cell=string.match(icon,"^(rbxassetid://%d+)#(%d+)$")
+	local index=tonumber(cell)
+	image.ImageRectOffset=if index then Vector2.new((index%8)*128,math.floor(index/8)*128) else Vector2.zero
+	image.ImageRectSize=if index then Vector2.new(128,128) else Vector2.zero
+	image.Image=url or icon
+end
+
 function Kit.isImage(icon: string?): boolean
 	return icon ~= nil and string.sub(icon, 1, 10) == "rbxassetid"
 end
@@ -438,7 +446,7 @@ function Kit.setIcon(holder: Instance, icon: string?, transparency: number?)
 	local image = holder:FindFirstChild("Image") :: ImageLabel
 	local emoji = holder:FindFirstChild("Emoji") :: TextLabel
 	local isImage = Kit.isImage(icon)
-	image.Image = if isImage then icon :: string else ""
+	applySprite(image,if isImage then icon :: string else "")
 	image.Visible = isImage
 	image.ImageTransparency = transparency or 0
 	emoji.Text = if isImage then "" else (icon or "")
@@ -603,7 +611,7 @@ function Kit.slot(size: number, parent: Instance?, number: string?, pocket: bool
 		Set = function(iconText: string?, amount: number?, rarity: Color3?)
 			local isImage = Kit.isImage(iconText)
 			picture.Visible = isImage
-			picture.Image = if isImage then iconText :: string else ""
+			applySprite(picture,if isImage then iconText :: string else "")
 			picture.ImageTransparency = 0
 			icon.Text = if isImage then "" else (iconText or "")
 			icon.TextTransparency = 0
@@ -625,7 +633,7 @@ function Kit.slot(size: number, parent: Instance?, number: string?, pocket: bool
 			stroke.Transparency = if on then 0 else 0.7
 			numberLabel.TextColor3 = if on then Theme.Colors.RedLight else Theme.Colors.Dim
 			Kit.setGlow(root, Theme.Colors.Red, on)
-			Kit.tween(scale, Theme.Tweens.Pop, { Scale = if on then 1.08 else 1 })
+			Kit.tween(scale, Theme.Tweens.Pop, { Scale = if on and root.Size.X.Offset<=size and root.Size.Y.Offset<=size then 1.06 else 1 })
 		end,
 		Mark = function(color: Color3?)
 			if selected then

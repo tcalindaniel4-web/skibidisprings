@@ -22,7 +22,7 @@ local player = Players.LocalPlayer
 
 local WINDOW = Vector2.new(1180, 640)
 local GRID_COLUMNS = 6
-local GRID_SLOT = 70
+local GRID_SLOT = 65
 local QUICK = Config.Inventory.QuickSlots
 local MEDICAL = { Bandage = true, Medkit = true }
 
@@ -64,11 +64,12 @@ end
 
 local function iconOf(id: string): string
 	local item = Config.BlackMarketById[id]
-	return Icons.Item(id) or (if item then item.Icon else "❔")
+	return (item and item.Sprite) or Icons.Item(id) or (if item then item.Icon else "❔")
 end
 
 local function rarityOf(id: string): (string, Color3)
 	local item = Config.BlackMarketById[id]
+	if item and item.Tint then return item.Tier,item.Tint end
 	local name = Config.Rarity(if item then item.Level else 0)
 	return name, Theme.Rarity[name]
 end
@@ -97,6 +98,7 @@ local function kindName(id: string): string
 	elseif kind == "Upgrade" then
 		return "Patch"
 	end
+	if item and item.Category=="Loot" then return "Pradă" end
 	return "Unealtă"
 end
 
@@ -105,9 +107,9 @@ local function matchesTab(id: string): boolean
 	if currentTab == "All" or not item then
 		return true
 	elseif currentTab == "Medical" then
-		return MEDICAL[id] == true
+		return MEDICAL[id] == true or item.Family=="Medical"
 	elseif currentTab == "Tools" then
-		return item.Category == "Tools" or item.Category == "Bags"
+		return item.Family=="Unelte" or item.Category == "Tools" or item.Category == "Bags"
 	end
 	return item.Category == currentTab
 end
@@ -160,7 +162,7 @@ local function statsOf(id: string): { { any } }
 		table.insert(stats, { "Armură", info.Armor, 100, Theme.Colors.Cyan })
 	end
 	if item and item.Slots then
-		table.insert(stats, { "Locuri", item.Slots, 32, Theme.Colors.Cyan })
+		table.insert(stats, { "Locuri", item.Slots, 42, Theme.Colors.Cyan })
 	end
 	if info.Slot == "Quick" then
 		table.insert(stats, { "Bucăți", InventoryState.Count(id), 10, Theme.Colors.Success })
@@ -266,6 +268,9 @@ function Inventory.Mount()
 			Size = UDim2.fromOffset(width, 34),
 			LayoutOrder = index,
 		}, tabRow)
+		-- Keep the diagonal edges continuous on these short category tabs.
+		local bar = button:WaitForChild("Bar") :: ImageLabel
+		bar.ScaleType = Enum.ScaleType.Stretch
 		button.Activated:Connect(function()
 			currentTab = tab.Id
 			render()
@@ -452,15 +457,14 @@ function Inventory.Mount()
 		ScrollBarThickness = 4,
 		ScrollBarImageColor3 = Theme.Colors.Edge,
 		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
 	}, gridCard)
-	Kit.make("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingLeft = UDim.new(0, 6) }, grid)
-	Kit.make("UIGridLayout", {
-		CellSize = UDim2.fromOffset(GRID_SLOT, GRID_SLOT),
-		CellPadding = UDim2.fromOffset(8, 8),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, grid)
+	local cells: {[number]: number} = {}
 	local gridSlots: { Kit.Slot } = {}
+	local bindDrag,cancelDrag=require(script.Parent.ItemDrag)(grid,equipSlots,InventoryState.Act)
+	for _,key in {"Armor","Backpack"} do
+		bindDrag(equipSlots[key].Root,key,function() return InventoryState.Current.Loadout[key] end)
+	end
 
 	-- Column 3: details ---------------------------------------------------------------
 	heading(body, "Detalii", 832, 0, 160)
@@ -648,7 +652,7 @@ function Inventory.Mount()
 		end
 	end
 
-	local function buildActions(id: string)
+	local function buildActions(id: string, confirming: boolean?)
 		clearActions()
 		local kind = slotKind(id)
 		local worn = equippedIn(id)
@@ -714,10 +718,20 @@ function Inventory.Mount()
 				add("Din buzunar", function()
 					act("unpocket", id)
 				end)
-			else
+			elseif Config.Area(id)==1 then
 				add("În buzunar", function()
 					act("pocket", id)
 				end)
+			end
+		end
+
+		if (Config.Area(id)>1 or Config.BlackMarketById[id].LootOnly) and loose>0 and not pocketHas(id) then
+			if confirming then
+				table.clear(list)
+				add("Confirmă eliminarea ×1", function() act("discardLarge",id) end)
+				add("Anulează", function() buildActions(id) end)
+			else
+				add("Elimină ×1", function() buildActions(id,true) end)
 			end
 		end
 
@@ -855,20 +869,24 @@ function Inventory.Mount()
 		end
 		bagNext.Text = state.Capacity .. " locuri"
 			.. (if nextBag then " · următorul: " .. nextBag.Name .. " (+" .. (nextBag.Slots - state.Capacity) .. ")" else " · cel mai mare")
-		placesLabel.Text = #state.Stacks .. " / " .. state.Capacity .. " LOCURI"
-		local ratio = if state.Capacity > 0 then math.clamp(#state.Stacks / state.Capacity, 0, 1) else 0
+		local packed, used, last = Config.Pack(state.Stacks)
+		cells = packed
+		placesLabel.Text = used .. " / " .. state.Capacity .. " LOCURI"
+		local ratio = if state.Capacity > 0 then math.clamp(used / state.Capacity, 0, 1) else 0
 		Kit.tween(capFill, Theme.Tweens.Normal, { Size = UDim2.fromScale(ratio, 1) })
 		capFill.BackgroundColor3 = if ratio >= 1 then Theme.Colors.Red else Theme.Colors.Cyan
 
 		-- Grid: your places, then locked ones to the end of the next row.
-		local lockedExtra = (GRID_COLUMNS - state.Capacity % GRID_COLUMNS) % GRID_COLUMNS + GRID_COLUMNS
-		local total = state.Capacity + lockedExtra
+		local lockedExtra = if nextBag then GRID_COLUMNS else 0
+		local total = math.max(state.Capacity + lockedExtra, math.ceil(last/6)*6)
+		grid.CanvasSize = UDim2.fromOffset(0, total/6*74+5)
 		while #gridSlots < total do
 			local index = #gridSlots + 1
 			local slot = Kit.slot(GRID_SLOT, grid)
+			bindDrag(slot.Root,"bag",function() return InventoryState.Current.Stacks[cells[index] or 0] end)
 			slot.Root.LayoutOrder = index
 			slot.Root.Activated:Connect(function()
-				local id = InventoryState.Current.Stacks[index]
+				local id = InventoryState.Current.Stacks[cells[index] or 0]
 				if id then
 					selectedId = id
 					render()
@@ -877,9 +895,15 @@ function Inventory.Mount()
 			table.insert(gridSlots, slot)
 		end
 		for index, slot in gridSlots do
-			slot.Root.Visible = index <= total
+			local cell = cells[index]
+			local id = state.Stacks[cell or 0]
+			local shape = if id then Config.Shape(id) else 11
+			local area = if id then Config.Area(id) else 1
+			slot.Root.Visible = index <= total and cell ~= -1
+			slot.Root.Position = UDim2.fromOffset(16+74*((index-1)%6),6+74*math.floor((index-1)/6))
+			slot.Root.Size = UDim2.fromOffset(74*math.floor(shape/10)-9,74*(shape%10)-9)
 			local picture = slot.Root:FindFirstChild("Picture") :: ImageLabel
-			if index > state.Capacity then
+			if index > state.Capacity and not id then
 				slot.Set(Icons.UI.Lock, nil, nil)
 				picture.Size = UDim2.fromScale(0.3, 0.3)
 				picture.ImageTransparency = 0.6
@@ -888,8 +912,7 @@ function Inventory.Mount()
 			else
 				picture.Size = UDim2.fromScale(0.8, 0.8)
 				slot.Root.BackgroundTransparency = 0.2
-				local id = state.Stacks[index]
-				fillSlot(slot, id, if id then looseCount(id) else nil)
+				fillSlot(slot, id, if id and area==1 then looseCount(id) else nil)
 				if id and not matchesTab(id) then
 					picture.ImageTransparency = 0.8
 				end
@@ -920,7 +943,7 @@ function Inventory.Mount()
 			rarityTop.Visible = true
 			rarityTop.Text = Kit.upper(rarityName)
 			rarityTop.TextColor3 = color
-			description.Text = item.Text
+			description.Text = (if item.Width then item.Width.."×"..item.Height.." • " else "") .. item.Text
 			for index, stat in statsOf(selectedId) do
 				if index <= 3 then
 					statRow(stat, index)
@@ -948,7 +971,9 @@ function Inventory.Mount()
 			money.Text = string.sub(Format.Money((player:GetAttribute("Money") :: number?) or 0), 2)
 		end
 	end)
+	require(script.Parent.Drawer)(iconOf, rarityOf, looseCount, block, EQUIP)
 	window.OnClose(function()
+		cancelDrag()
 		selectedId = nil
 	end)
 end

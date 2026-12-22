@@ -1,0 +1,17 @@
+<roblox version="4">
+<Item class="MeshPart" referent="RBXAK">
+<Properties>
+<string name="Name">StreetAK</string>
+<Content name="MeshId"><url>rbxassetid://124618789231433</url></Content>
+<Content name="TextureID"><url>rbxassetid://75054980505343</url></Content>
+<Vector3 name="size"><X>3.45</X><Y>1.160431</Y><Z>0.241764</Z></Vector3>
+<Vector3 name="InitialSize"><X>1.90363</X><Y>0.640299</Y><Z>0.1334</Z></Vector3>
+<Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+<bool name="Anchored">true</bool>
+<bool name="CanCollide">false</bool>
+<bool name="CanTouch">false</bool>
+<bool name="CanQuery">false</bool>
+<bool name="Massless">true</bool>
+</Properties>
+</Item>
+</roblox>

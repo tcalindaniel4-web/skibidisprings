@@ -86,7 +86,7 @@ local function buildLocationChip(gui: ScreenGui)
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
 	}, gui)
-	Kit.autoScale(holder)
+	Kit.autoScale(holder, 0.6, 0.83)
 	local chip = pill(holder, "Chip", 50)
 
 	local icon = Kit.iconBadge({
@@ -428,7 +428,7 @@ local function buildTopRight(gui: ScreenGui)
 		BackgroundTransparency = 1,
 	}, gui)
 	Kit.list(column, 10, false, Enum.HorizontalAlignment.Right)
-	Kit.autoScale(column)
+	Kit.autoScale(column, 0.6, 0.83)
 
 	local row = Kit.make("Frame", {
 		Name = "Row",
@@ -447,7 +447,66 @@ local function buildTopRight(gui: ScreenGui)
 	buildStatusCard(column)
 end
 
+local function compass(gui: ScreenGui)
+	local strip = Kit.make("Frame", {
+		Name = "Compass", AnchorPoint = Vector2.new(.5,0), Position = UDim2.new(.5,0,0,6),
+		Size = UDim2.fromOffset(370,46), BackgroundTransparency = 1, ClipsDescendants = true,
+	}, gui)
+	local function fit()
+		local width = gui.AbsoluteSize.X
+		strip.Size = UDim2.fromOffset(math.clamp(width-490,160,370),46)
+		strip.Position = UDim2.new(.5,0,0,if width < 650 then 49 else 6)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+	local directions = {"N","NE","E","SE","S","SV","V","NV"}
+	local markers = {}
+	for i=0,47 do
+		local major = i%6==0
+		local label = Kit.label({
+			Text = if major then directions[i/6+1] else "│",
+			TextSize = if major then 15 else 9, FontFace = Theme.Fonts.Black,
+			TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(.5,0),
+			Size = UDim2.fromOffset(32,20),
+		},strip)
+		if major then Kit.textStroke(label,1.25) else
+			label.Text=""
+			label.BackgroundColor3=Theme.Colors.Text
+			label.Size=UDim2.fromOffset(2,7)
+			Kit.stroke(label,Theme.Colors.Panel,1,.48)
+		end
+		markers[i] = label
+	end
+	local bearing = Kit.label({
+		FontFace=Theme.Fonts.Black,TextSize=13,TextColor3=Theme.Colors.Cyan,
+		Position=UDim2.fromOffset(0,21),Size=UDim2.new(1,0,0,20),
+		TextXAlignment=Enum.TextXAlignment.Center, Text="",
+	},strip)
+	Kit.textStroke(bearing,2)
+	local last = -1
+	game:GetService("RunService").RenderStepped:Connect(function()
+		local camera = workspace.CurrentCamera
+		if not camera then return end
+		local dir = camera.CFrame.LookVector
+		local angle = math.deg(math.atan2(dir.X,-dir.Z))%360
+		if math.abs(angle-last)<.08 then return end
+		last=angle
+		bearing.Text=string.format("▲  %03d°",math.round(angle)%360)
+		local radius=strip.AbsoluteSize.X/2
+		for i,label in markers do
+			local x=((i*7.5-angle+180)%360-180)*3.1
+			label.Visible=math.abs(x)<radius-10
+			if label.Visible then
+				label.Position=UDim2.new(.5,x,0,if i%6==0 then 0 else 7)
+				local fade=math.clamp(math.abs(x)/radius*.7,0,1)
+				if i%6==0 then label.TextTransparency=fade else label.BackgroundTransparency=fade end
+			end
+		end
+	end)
+end
+
 function Hud.Mount(gui: ScreenGui)
+	compass(gui)
 	buildLocationChip(gui)
 	buildBanner(gui)
 	buildTopRight(gui)

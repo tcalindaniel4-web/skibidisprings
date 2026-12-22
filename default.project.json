@@ -4,6 +4,7 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
+      "StreetAK": { "$path": "assets/StreetAK.rbxmx" },
       "$ignoreUnknownInstances": true,
       "Shared": {
         "$path": "src/shared"
@@ -26,6 +27,11 @@
     },
     "ServerStorage": {
       "$ignoreUnknownInstances": true,
+      "AdminCars": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Cayenne": { "$path": "assets/Cayenne.rbxmx" }
+      },
       "MotelBlender": {
         "$path": "assets/MotelBlender.rbxmx"
       },

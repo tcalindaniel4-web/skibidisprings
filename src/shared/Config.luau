@@ -126,10 +126,10 @@ Config.BlackMarket = {
 		{ Id = "ConcreteWalls", Name = "Ziduri de beton", Category = "Defense", Icon = "🧱", Level = 8, Research = 4000000, Price = 600000, Text = "Ziduri groase în jurul bazei." },
 
 		-- Backpacks (Slots = places in the backpack) and the pocket patch (more pocket places)
-		{ Id = "BagSchool", Name = "Rucsac de școală", Category = "Bags", Icon = "🎒", Level = 0, Research = 0, Price = 500, Slots = 12, Text = "12 locuri în ghiozdan." },
-		{ Id = "BagCity", Name = "Rucsac de oraș", Category = "Bags", Icon = "🎒", Level = 1, Research = 5000, Price = 4000, Slots = 18, Text = "18 locuri în ghiozdan." },
-		{ Id = "BagExpedition", Name = "Rucsac de expediție", Category = "Bags", Icon = "🧳", Level = 3, Research = 60000, Price = 25000, Slots = 24, Text = "24 de locuri în ghiozdan." },
-		{ Id = "BagHeist", Name = "Rucsac de jaf", Category = "Bags", Icon = "💼", Level = 6, Research = 800000, Price = 200000, Slots = 32, Text = "32 de locuri în ghiozdan." },
+		{ Id = "BagSchool", Name = "Sport Bag mic", Category = "Bags", Icon = "🎒", Level = 0, Research = 0, Price = 500, Slots = 24, Text = "24 de locuri în ghiozdan." },
+		{ Id = "BagCity", Name = "Sport Bag mare", Category = "Bags", Icon = "🎒", Level = 1, Research = 5000, Price = 4000, Slots = 30, Text = "30 de locuri în ghiozdan." },
+		{ Id = "BagExpedition", Name = "Sport Bag de expediție", Category = "Bags", Icon = "🧳", Level = 3, Research = 60000, Price = 25000, Slots = 36, Text = "36 de locuri în ghiozdan." },
+		{ Id = "BagHeist", Name = "Sport Bag legendar", Category = "Bags", Icon = "💼", Level = 6, Research = 800000, Price = 200000, Slots = 42, Text = "42 de locuri în ghiozdan." },
 		{ Id = "PocketPatch", Name = "Buzunar extins", Category = "Bags", Icon = "🧵", Level = 1, Research = 0, Price = 2500, MaxOwned = 1, Text = "+2 locuri în buzunar. Se cumpără o singură dată." },
 
 		-- Masks (worn in the "Mască" slot)
@@ -166,14 +166,14 @@ Config.BlackMarket = {
 --   "Ghiozdan". Medical items and thief tools can go on hotbar keys 3-5. Every other stack you own
 --   takes one place in the backpack; stacks in the pocket don't.
 Config.Inventory = {
-	BaseSlots = 6, -- backpack places with no backpack equipped (clothes pockets)
+	BaseSlots = 18, -- backpack places with no backpack equipped (clothes pockets)
 	PocketSlots = 2, -- pocket places at the start
 	PocketBonus = 2, -- extra pocket places from the PocketPatch item
 	QuickSlots = 3, -- hotbar keys 3, 4, 5
 	BulletsPerAmmo = 30, -- one ammo item = this many bullets
 	-- Only these Black Market categories are carried on you. Defense, vehicles and blueprints stay
 	-- in your base, so they never take a backpack place.
-	Carried = { Weapons = true, Armor = true, Tools = true, Bags = true, Masks = true },
+	Carried = { Loot = true, Weapons = true, Armor = true, Tools = true, Bags = true, Masks = true },
 }
 
 -- What kind of slot each item fits. Weapon = Armă 1/2, Armor = Armură, Mask = Mască, Backpack = Ghiozdan,
@@ -221,6 +221,84 @@ end
 Config.BlackMarketById = {} :: { [string]: any }
 for _, item in Config.BlackMarket.Items do
 	Config.BlackMarketById[item.Id] = item
+end
+
+-- Each row carries the old inventory key (if any), and the permanent catalogue ID.
+local sheets = {"rbxassetid://128011006279091","rbxassetid://118365514854275","rbxassetid://94403870372344","rbxassetid://110649587165489","rbxassetid://97807112644948","rbxassetid://84949730369394","rbxassetid://118328052535854","rbxassetid://102954131422364"}
+Config.LootIds = {} :: {string}
+Config.LootByCode = {} :: {[string]: string}
+local levels = {Comun=1,["Neobișnuit"]=2,Epic=4,Legendar=7,Exotic=9}
+for page=1,5 do
+	local rows = require(script.Parent:WaitForChild("LootPage"..page) :: ModuleScript)
+	for _,row in ipairs(rows) do
+		local id = row[1]
+		local prev = Config.BlackMarketById[id]
+		local item:any = prev or {Id=id,Category="Loot",Level=levels[row[4]],LootOnly=true}
+		local pos = #Config.LootIds
+		item.Name,item.Family,item.Tier,item.Tint = row[2],row[3],row[4],Color3.fromHex(row[5])
+		item.Width,item.Height,item.Text = row[6],row[7],row[8]
+		item.Sprite = sheets[math.floor(pos/64)+1].."#"..(pos%64)
+		item.Code = row[11]
+		if not prev then
+			item.Icon=item.Sprite
+			if row[9]=="vest" then
+				item.Category="Armor"
+				Config.ItemSlots[id]={Slot="Armor",Armor=if id=="SS223" then 75 else 35}
+			elseif row[10] then
+				item.Category="Weapons"
+				Config.ItemSlots[id]={Slot="Weapon",Ammo=if row[9]=="smg" or row[9]=="pistol" then "AmmoLight" else "AmmoMedium"}
+			end
+		end
+		Config.BlackMarketById[id]=item
+		Config.LootByCode[item.Code]=id
+		table.insert(Config.LootIds,id)
+	end
+end
+
+-- Footprints are width * 10 + height. Hidden drops send only this code.
+function Config.Shape(id: string): number
+	local item=Config.BlackMarketById[id]
+	if item and item.Width then return item.Width*10+item.Height end
+	local entry=Config.ItemSlots[id]
+	if entry and (entry.Slot=="Armor" or entry.Slot=="Backpack") then return 22 end
+	return 11
+end
+
+function Config.Area(id: string): number
+	local shape=Config.Shape(id)
+	return math.floor(shape/10)*(shape%10)
+end
+
+function Config.Pack(ids: {string}, sizes: {number}?)
+	local cells: {[number]: number} = {}
+	local used,last=0,0
+	for _,shape in {42,32,22,41,12,21,11} do
+		local w,h=math.floor(shape/10),shape%10
+		local pos=1
+		for i,id in ids do
+			if id=="-" or (if sizes then sizes[i] else Config.Shape(id))~=shape then continue end
+			while true do
+				local free=(pos-1)%6+w<=6
+				if free then
+					for y=0,h-1 do
+						for x=0,w-1 do
+							if cells[pos+y*6+x] then free=false break end
+						end
+					end
+				end
+				if free then break end
+				pos+=1
+			end
+			for y=0,h-1 do
+				for x=0,w-1 do cells[pos+y*6+x]=-1 end
+			end
+			cells[pos]=i
+			last=math.max(last,pos+6*(h-1)+w-1)
+			used+=w*h
+			pos+=1
+		end
+	end
+	return cells,used,last
 end
 
 return Config

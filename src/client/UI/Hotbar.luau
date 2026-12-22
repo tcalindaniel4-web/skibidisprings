@@ -19,8 +19,8 @@ local Hotbar = {}
 
 local player = Players.LocalPlayer
 
-local SLOT = 62
-local POCKET_SLOT = 52
+local SLOT = 48
+local POCKET_SLOT = 38
 local HOTBAR_KEYS = 2 + Config.Inventory.QuickSlots
 local EMPTY_HINT = { "Armă 1", "Armă 2", "Rapid", "Rapid", "Rapid" }
 
@@ -28,14 +28,14 @@ Hotbar.OpenInventory = nil :: (() -> ())?
 
 local function rarityColor(id: string): Color3?
 	local item = Config.BlackMarketById[id]
-	return if item then Theme.Rarity[Config.Rarity(item.Level)] else nil
+	return if item then item.Tint or Theme.Rarity[Config.Rarity(item.Level)] else nil
 end
 
 -- A labelled bar (Viață / Armură). Returns a setter (value, max).
 local function statBar(parent: Instance, name: string, icon: string, color: Color3, order: number): (number, number) -> ()
 	local holder = Kit.make("Frame", {
 		Name = name,
-		Size = UDim2.fromOffset(250, 30),
+		Size = UDim2.fromOffset(224, 20),
 		BackgroundTransparency = 1,
 		LayoutOrder = order,
 	}, parent)
@@ -43,13 +43,13 @@ local function statBar(parent: Instance, name: string, icon: string, color: Colo
 		Text = icon,
 		TextSize = 16,
 		TextXAlignment = Enum.TextXAlignment.Center,
-		Size = UDim2.fromOffset(22, 30),
+		Size = UDim2.fromOffset(22, 20),
 	}, holder)
 	local track = Kit.make("Frame", {
 		Name = "Track",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 28, 0.5, 0),
-		Size = UDim2.new(1, -28, 0, 14),
+		Size = UDim2.new(1, -28, 0, 10),
 		BackgroundColor3 = Theme.Colors.Slot,
 		BackgroundTransparency = 0.25,
 	}, holder)
@@ -92,14 +92,13 @@ function Hotbar.Mount(gui: ScreenGui)
 
 	local holder = Kit.make("Frame", {
 		Name = "Hotbar",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -10),
-		Size = UDim2.fromOffset(700, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -22, 1, -20),
+		Size = UDim2.fromOffset(0, 0),
+		AutomaticSize = Enum.AutomaticSize.XY,
 		BackgroundTransparency = 1,
 	}, gui)
-	Kit.list(holder, 6, false, Enum.HorizontalAlignment.Center)
-	Kit.autoScale(holder, 0.62)
+	Kit.list(holder, 4, false, Enum.HorizontalAlignment.Right)
 
 	-- What you hold.
 	local held = Kit.panel({
@@ -118,14 +117,31 @@ function Hotbar.Mount(gui: ScreenGui)
 
 	-- Health and armor.
 	local bars = Kit.make("Frame", {
-		Name = "Bars",
-		Size = UDim2.fromOffset(520, 30),
+		Name = "Vitals", AnchorPoint = Vector2.new(0,1),
+		Position = UDim2.new(0,22,1,-26), Size = UDim2.fromOffset(230,68),
 		BackgroundTransparency = 1,
-		LayoutOrder = 2,
-	}, holder)
-	Kit.list(bars, 20, true, Enum.HorizontalAlignment.Center)
-	local setHealth = statBar(bars, "Viata", "❤️", Theme.Colors.Red, 1)
-	local setArmor = statBar(bars, "Armura", "🛡️", Theme.Colors.Cyan, 2)
+	}, gui)
+	Kit.list(bars, 2, false, Enum.HorizontalAlignment.Left)
+	local name = Kit.label({
+		Text = player.DisplayName, FontFace = Theme.Fonts.Black, TextSize = 17,
+		Size = UDim2.fromOffset(224,22), LayoutOrder = 0,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	}, bars)
+	Kit.textStroke(name, 2)
+	local setHealth = statBar(bars, "Viata", "❤️", Theme.Colors.Red, 2)
+	local setArmor = statBar(bars, "Armura", "🛡️", Theme.Colors.Cyan, 1)
+	local gearScale = Kit.make("UIScale", {}, holder)
+	local statScale = Kit.make("UIScale", {}, bars)
+	local function fit()
+		local width = gui.AbsoluteSize.X
+		local narrow = width < 610
+		local scale = math.clamp((width-44)/(if narrow then 410 else 660), 0.58, 1.12)
+		gearScale.Scale = scale
+		statScale.Scale = scale
+		bars.Position = UDim2.new(0, 20, 1, if narrow then -125 else -26)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
 
 	-- Slots row: hotbar · pocket patch · ammo.
 	local row = Kit.make("Frame", {
@@ -135,7 +151,7 @@ function Hotbar.Mount(gui: ScreenGui)
 		BackgroundTransparency = 1,
 		LayoutOrder = 3,
 	}, holder)
-	Kit.list(row, 14, true)
+	Kit.list(row, 9, true)
 
 	local keys = Kit.make("Frame", {
 		Name = "Keys",
@@ -144,7 +160,7 @@ function Hotbar.Mount(gui: ScreenGui)
 		BackgroundTransparency = 1,
 		LayoutOrder = 1,
 	}, row)
-	Kit.list(keys, 8, true)
+	Kit.list(keys, 5, true)
 	local slots: { Kit.Slot } = {}
 	for index = 1, HOTBAR_KEYS do
 		local slot = Kit.slot(SLOT, keys, tostring(index))
@@ -203,7 +219,7 @@ function Hotbar.Mount(gui: ScreenGui)
 	-- Ammo.
 	local ammo = Kit.make("Frame", {
 		Name = "Ammo",
-		Size = UDim2.fromOffset(112, SLOT),
+		Size = UDim2.fromOffset(102, SLOT),
 		BackgroundTransparency = 1,
 		LayoutOrder = 3,
 	}, row)
@@ -218,18 +234,24 @@ function Hotbar.Mount(gui: ScreenGui)
 		FontFace = Theme.Fonts.Black,
 		TextSize = 12,
 		TextColor3 = Theme.Colors.Dim,
-		Position = UDim2.fromOffset(2, 40),
+		Position = UDim2.fromOffset(2, 34),
 		Size = UDim2.new(1, 0, 0, 16),
 		Text = "",
 	}, ammo)
 
+	local function showPocket()
+		patch.Visible = gui:GetAttribute("MenuExpanded")==true and gui.AbsoluteSize.X>850
+	end
+	gui:GetAttributeChangedSignal("MenuExpanded"):Connect(showPocket)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(showPocket)
+	showPocket()
 	local function render()
 		local state = InventoryState.Current
 		for index, slot in slots do
 			local id = InventoryState.HotbarItem(index)
 			local item = id and Config.BlackMarketById[id]
 			if item and id then
-				slot.Set(Icons.Item(id) or item.Icon, if index > 2 then InventoryState.Count(id) else nil, rarityColor(id))
+				slot.Set(item.Sprite or Icons.Item(id) or item.Icon, if index > 2 then InventoryState.Count(id) else nil, rarityColor(id))
 			else
 				slot.Set(nil, nil, nil)
 			end
@@ -252,18 +274,27 @@ function Hotbar.Mount(gui: ScreenGui)
 			local id = state.Loadout.Pocket[tostring(index)]
 			local item = id and Config.BlackMarketById[id]
 			if item and id then
-				slot.Set(Icons.Item(id) or item.Icon, InventoryState.Count(id), rarityColor(id))
+				slot.Set(item.Sprite or Icons.Item(id) or item.Icon, InventoryState.Count(id), rarityColor(id))
 			else
 				slot.Set(nil, nil, nil)
 			end
 		end
 
 		local selectedId = InventoryState.HotbarItem(InventoryState.Selected)
+		ammoValue.TextSize = if selectedId=="AssaultRifle" then 19 else 38
+		ammo.Visible = selectedId ~= nil
 		local selectedItem = selectedId and Config.BlackMarketById[selectedId]
 		if selectedItem and selectedId then
 			heldText.Text = Kit.upper(selectedItem.Name)
 			local bullets = InventoryState.Ammo(selectedId)
-			if bullets then
+			if selectedId == "AssaultRifle" then
+				local p = game:GetService("Players").LocalPlayer
+				local mag = p:GetAttribute("AKMag") or 0
+				heldText.Text = if p:GetAttribute("AKTest") and InventoryState.Selected==1 then "AK  •  TEST" else "AK"
+				ammoValue.Text = tostring(mag).." / "..tostring(p:GetAttribute("AKReserve") or 0)
+				ammoValue.TextColor3 = if mag>0 then Theme.Colors.Text else Theme.Colors.Red
+				ammoCaption.Text = if p:GetAttribute("AKReload") then "ÎNCARCĂ…" elseif mag==0 then "R • REÎNCARCĂ" else "GLOANȚE"
+			elseif bullets then
 				ammoValue.Text = tostring(bullets)
 				ammoValue.TextColor3 = if bullets > 0 then Theme.Colors.Text else Theme.Colors.Red
 				ammoCaption.Text = "GLOANȚE"
@@ -277,6 +308,9 @@ function Hotbar.Mount(gui: ScreenGui)
 			ammoValue.Text = ""
 			ammoCaption.Text = ""
 		end
+	end
+	for _, attr in {"AKMag","AKReserve","AKReload","AKTest"} do
+		player:GetAttributeChangedSignal(attr):Connect(render)
 	end
 	InventoryState.Changed:Connect(render)
 	render()

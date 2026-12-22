@@ -26,7 +26,8 @@ local LENGTH = 17.1 -- studs (4.79 m)
 local SPAWN_COOLDOWN = 3
 local WHEELS = { "FL", "FR", "RL", "RR" }
 
-local template: Model? = nil
+local templates: {[string]: Model} = {}
+local labels: {[string]: string} = {}
 local cars: { [Player]: Model } = {}
 local physics: { [Model]: any } = {}
 local lastSpawn: { [Player]: number } = {}
@@ -301,12 +302,17 @@ local function onSeatChanged(car: Model, seat: VehicleSeat, owner: Player)
 	end
 end
 
-local function spawnCar(player: Player)
+local function spawnCar(player: Player, choice: any)
+	if choice ~= nil and (typeof(choice) ~= "string" or player:GetAttribute("AKAdmin") ~= true) then
+		return
+	end
+	local id = choice or "M4"
+	local template = templates[id]
 	if not template then
 		Remotes.Notify:FireClient(player, "Mașina nu e încă în joc.", "error")
 		return
 	end
-	if not owns(player) then
+	if choice == nil and not owns(player) then
 		Remotes.Notify:FireClient(player, "Cumpără un Supercar de la Black Market ca să-l poți conduce.", "error")
 		return
 	end
@@ -337,7 +343,8 @@ local function spawnCar(player: Player)
 	local groundY = if hit then hit.Position.Y else root.Position.Y - 3
 
 	local car = (template :: Model):Clone()
-	car.Name = player.Name .. "_" .. ITEM_ID
+	car.Name = player.Name .. "_" .. (choice or ITEM_ID)
+	car:SetAttribute("VehicleId", id)
 	car:SetAttribute("Owner", player.UserId)
 	local chassis = car.PrimaryPart :: BasePart
 	local at = Vector3.new(spot.X, groundY + (chassis:GetAttribute("GroundOffset") :: number) + 0.6, spot.Z)
@@ -354,7 +361,7 @@ local function spawnCar(player: Player)
 	-- get back in: E next to the car (the seat itself is inside the collision box)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Conduce"
-	prompt.ObjectText = "Supercar"
+	prompt.ObjectText = labels[id]
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 14
@@ -438,12 +445,37 @@ function CarService.Start()
 	PhysicsService:RegisterCollisionGroup(CAR_GROUP)
 	PhysicsService:RegisterCollisionGroup(RIDER_GROUP)
 	PhysicsService:CollisionGroupSetCollidable(CAR_GROUP, RIDER_GROUP, false)
-	local source = ServerStorage:FindFirstChild(ITEM_ID)
-	if source and source:IsA("Model") then
-		template = build(source)
-	else
-		warn("[CarService] ServerStorage." .. ITEM_ID .. " is missing: import blender/masini/supercar.fbx (docs/supercar-import.md)")
+	local catalog = Instance.new("Folder")
+	catalog.Name = "AdminCarCatalog"
+	local function register(source: Instance, id: string, label: string)
+		if templates[id] or not source:IsA("Model") then return end
+		for _, d in source:GetDescendants() do
+			if d:IsA("LuaSourceContainer") or (d:IsA("MeshPart") and d.MeshId == "") then return end
+		end
+		local ok, model = pcall(build, source)
+		if not ok or not model then
+			warn("[CarService] Invalid vehicle", id, model)
+			return
+		end
+		templates[id] = model
+		labels[id] = label
+		local entry = Instance.new("StringValue")
+		entry.Name = id
+		entry.Value = label
+		entry.Parent = catalog
 	end
+	for _, source in ServerStorage:GetChildren() do
+		if source.Name == ITEM_ID then register(source, "M4", "BMW M4") end
+	end
+	local extra = ServerStorage:FindFirstChild("AdminCars")
+	if extra then
+		for _, source in extra:GetChildren() do
+			if source.Name ~= "M4" then
+				register(source, source.Name, tostring(source:GetAttribute("DisplayName") or source.Name))
+			end
+		end
+	end
+	catalog.Parent = game:GetService("ReplicatedStorage")
 	Remotes.SpawnCar.OnServerEvent:Connect(spawnCar)
 	Players.PlayerRemoving:Connect(function(player)
 		removeCar(player)

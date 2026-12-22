@@ -66,7 +66,7 @@ local function onAction(player: Player, action: unknown, id: unknown)
 		return
 	end
 	local item = Config.BlackMarketById[id]
-	if not item then
+	if not item or item.LootOnly then
 		return
 	end
 	if not canTrade(player, data) then

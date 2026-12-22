@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 
 local InventoryState = {}
+local player = game:GetService("Players").LocalPlayer
 
 export type Loadout = {
 	Weapon1: string?,
@@ -52,7 +53,7 @@ end
 function InventoryState.HotbarItem(index: number): string?
 	local loadout = InventoryState.Current.Loadout
 	if index == 1 then
-		return loadout.Weapon1
+		return if player:GetAttribute("AKTest") then "AssaultRifle" else loadout.Weapon1
 	elseif index == 2 then
 		return loadout.Weapon2
 	end
@@ -78,6 +79,9 @@ function InventoryState.Select(index: number)
 end
 
 function InventoryState.Start()
+	for _,key in {"AKTest","AKMag","AKReserve","AKReload"} do
+		player:GetAttributeChangedSignal(key):Connect(function() changed:Fire() end)
+	end
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local stateEvent = remotes:WaitForChild("InventoryState") :: RemoteEvent
 	actionEvent = remotes:WaitForChild("InventoryAction") :: RemoteEvent

@@ -34,6 +34,7 @@ local InventoryState = require(UI:WaitForChild("InventoryState"))
 
 local player = Players.LocalPlayer
 
+while not player:GetAttribute("Playing") do player:GetAttributeChangedSignal("Playing"):Wait() end
 local hudGui = Kit.make("ScreenGui", {
 	Name = "SkibidiHUD",
 	ResetOnSpawn = false,
@@ -72,5 +73,8 @@ SideMenu.Mount(hudGui, {
 			(ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SpawnCar") :: RemoteEvent):FireServer()
 		end,
 	},
+	{ Name = "Battle Pass", Icon = Icons.UI.Rebirth, Color = Theme.Colors.Purple, OnClick = function()
+		player.PlayerGui:SetAttribute("SeasonOpen",true)
+	end },
 	{ Name = "Rebirth", Icon = Icons.UI.Rebirth, Color = Theme.Colors.Purple },
 })
