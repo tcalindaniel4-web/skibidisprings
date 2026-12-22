@@ -27,7 +27,7 @@ local Remotes = {
 	Catapult = makeEvent("Catapult"), -- client -> server: (pad) asks to launch; server -> client: (pad) go
 	InventoryState = makeEvent("InventoryState"), -- server -> client: (state) what you carry and where it sits
 	InventoryAction = makeEvent("InventoryAction"), -- client -> server: (action, a, b) equip/unequip/pocket/unpocket/quick/unquick/sync
-	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my Supercar next to me (CarService)
+	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my car next to me (CarService; optional car Id, default Supercar)
 }
 
 folder.Parent = ReplicatedStorage
