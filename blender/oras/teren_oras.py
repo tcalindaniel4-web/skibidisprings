@@ -74,14 +74,34 @@ AVENUE_WIDTH = 22.0     # the ring road and the cross-town avenues (graph mode)
 EXIT_WIDTH = 30.0       # the two highway exits to the mainland (graph mode)
 TERRAIN_Z = 1.50        # grass / terrain top
 ASPHALT_Z = 1.62        # driving surface (below the sidewalk, above the grass)
-SIDEWALK_Z = 1.65       # sidewalk + curb top (0.03 kerb over the asphalt, 0.15 over the grass)
 MARKING_Z = 1.64        # top of every lane dash / edge line / zebra stripe (asphalt + 0.02)
 ROAD_SMOOTH = 2         # Chaikin passes on road + sidewalk outlines (0 = raw traced polygon)
 SC = ISLAND_SCALE
 
+# ---- raised sidewalks + curbs.  Values in ROBLOX STUDS (Import 3D scales this map by ROBLOX_STUDS_PER_UNIT).
+ROBLOX_STUDS_PER_UNIT = 1.8   # measured in Studio: imported MeshPart Size / MeshSize, road widths x1.8
+CURB_HEIGHT_STUDS = 0.6       # sidewalk top above the asphalt
+CURB_WIDTH_STUDS = 0.8        # curb band on the road side of every sidewalk (own material, vertical face)
+CORNER_RADIUS_STUDS = 6.0     # rounding of the sidewalk corners at junctions
+RAMP_LENGTH_STUDS = 3.0       # curb ramp at each zebra end: asphalt level -> sidewalk level over this run
+RAMP_MARGIN_STUDS = 1.0       # ramp is this much wider than the zebra on each side
+CURB_RAMPS = False            # curb ramps at the zebra ends (off: the user found them pointless)
+CROSSWALK_MIN_ARMS = 4         # zebras on every arm of junctions with at least this many arms (crossroads)
+EDGE_LINES = False             # white edge lines along the kerb (off: the raised curb marks the edge)
+CROSSWALK_MIN_ROAD_WIDTH = 22.0  # zebras only where every road of the crossroads is at least this wide (no street grids)
+GUARDRAILS = True             # road guardrails where the road runs right next to water and on tight curves
+GUARDRAIL_WATER_STUDS = 12.0  # water closer than this to the outer edge of the road/sidewalk gets a guardrail
+GUARDRAIL_CURVE_RADIUS_STUDS = 110.0  # outside of curves tighter than this (avenues and roads only)
+BRIDGE_WALKWAYS = True        # canal bridges carry the sidewalk across (raised walkway on both sides)
+SIDEWALK_TILE = 60.0          # Blender units: sidewalk/curb meshes are cut into tiles this size (better collision)
+_U = 1.0 / ROBLOX_STUDS_PER_UNIT
+CURB_H = CURB_HEIGHT_STUDS * _U
+SIDEWALK_Z = ASPHALT_Z + CURB_H   # sidewalk + curb top
+PORT_APRON_Z = 1.65               # the port apron keeps its old level (trucks drive onto it from the road)
+
 Z_SEA, Z_GRASS, Z_ROAD, Z_WALK = 0.0, TERRAIN_Z, ASPHALT_Z, SIDEWALK_Z
 Z_LAND = TERRAIN_Z - 0.04   # bare island slab, just under the lawns so they never share a plane
-Z_PORT = SIDEWALK_Z         # the port apron is a raised paved area like the sidewalks
+Z_PORT = PORT_APRON_Z       # paved port apron, nearly flush with the road
 Z_LOT = ASPHALT_Z + 0.01    # building lots: flush with the road, but never coplanar with it
 Z_SAND_LO, Z_SAND_HI, Z_DOCK = 0.5, 1.2, 1.8
 BRIDGE_EDGE_Z, CANAL_CLEAR = 8.0, 4.2
@@ -101,8 +121,22 @@ PALETTE = {                                   # hex colours -> one material slot
     "Cont_Red": "#D9574A", "Cont_Blue": "#4A7FD9", "Cont_Teal": "#3FB8A8", "Cont_Orange": "#F08A3C",
     "Cont_Pink": "#E88FB4", "Cont_Green": "#6BBF59", "Cont_Sand": "#D8C08A", "ContFrame": "#4A4F58",
     "BoatStripeRed": "#D9574A", "BoatDeck": "#D8B98A",
+    "Bld_Glass": "#7FB3D5", "Bld_GlassDark": "#4F7FA8", "Bld_Concrete": "#D9D4CC", "Bld_Concrete2": "#BFC5CC",
+    "Bld_Roof": "#5E636D", "Bld_Club": "#9B5BD4", "Bld_Jewel": "#C58BE0", "Bld_Bank": "#EADFC2",
+    "Bld_Police": "#4E72B0", "Bld_Casino": "#E07AB8", "Bld_Hotel": "#F3C9A2", "Bld_Shop": "#E9B98C",
+    "Bld_Shop2": "#9ED2C6", "Bld_Office": "#C9D3DE", "Bld_House": "#F4E6C8", "Bld_House2": "#F2C9C0",
+    "Bld_House3": "#CFE3F0", "Bld_RoofRed": "#B5523B", "Bld_RoofBrown": "#8A5A3C", "Bld_Gold": "#F2C14E",
+    "Club_Wall": "#4E2A80", "Club_Panel": "#B04BC4", "QuayTile": "#EDE5D3", "QuayJoint": "#8F8676", "QuayWet": "#7F9C9A", "Paving": "#DDD4C1", "PavingJoint": "#B3A993", "Boulder": "#8F959E", "BoulderDark": "#737985", "Lifebuoy": "#E2393A", "Surf1": "#43B0E8",
+    "Surf2": "#F5C84C", "SeatBlue": "#2D5DB3", "Club_PillarHi": "#646A86", "SpeakerFace": "#2F3139",
+    "Bomb": "#1E2A5E", "BombHi": "#A9BCF2", "Neon_Orange": "#FF8A1E", "SofaTop": "#9A62DE", "ChairRed": "#B5485A",
+    "Club_Trim": "#2D2A3C", "Club_Pillar": "#4A4D64", "Club_Glass": "#27304A",
+    "Neon_Pink": "#FF4FD8", "Neon_Cyan": "#3FF2FF", "Neon_Yellow": "#FFD84A", "Neon_Purple": "#B65CFF",
+    "Speaker": "#1D1E23", "SpeakerCone": "#5A5D66", "Carpet": "#C4232C", "RopeRed": "#A8142A", "Hedge": "#4F9A3C",
+    "Planter": "#8C919B", "Flowers": "#F28AC0", "Umbrella": "#F7F7F4", "UmbrellaBlue": "#3B7FD8", "Sofa": "#6A2FA0",
+    "AC_Unit": "#C9CED4",
 }
-EMISSIVE = {"LampLight": 2.5, "SignalRed": 3.0, "SignalAmber": 3.0, "SignalGreen": 3.0}
+EMISSIVE = {"LampLight": 2.5, "SignalRed": 3.0, "SignalAmber": 3.0, "SignalGreen": 3.0,
+            "Neon_Pink": 4.0, "Neon_Cyan": 4.0, "Neon_Yellow": 4.0, "Neon_Purple": 4.0, "Neon_Orange": 3.5}
 
 
 # ----------------------------------------------------------------------------------------------- scene
@@ -382,11 +416,30 @@ def chaikin(loop, passes):
     return loop
 
 
-def slab(name, mask, z_top, z_bot, material, ck, tol=0.45, min_area=6, smooth=1, rounds=0):
-    """Filled outline of `mask` extruded between z_bot and z_top -> mesh object."""
+def upsample(field, k):
+    """Bilinear k-times upsampling of a smooth field (pixel centres stay aligned)."""
+    H_, W_ = field.shape
+    ys = np.clip((np.arange(H_ * k) + 0.5) / k - 0.5, 0, H_ - 1)
+    xs = np.clip((np.arange(W_ * k) + 0.5) / k - 0.5, 0, W_ - 1)
+    y0 = np.floor(ys).astype(int); x0 = np.floor(xs).astype(int)
+    y1 = np.minimum(y0 + 1, H_ - 1); x1 = np.minimum(x0 + 1, W_ - 1)
+    ty = (ys - y0)[:, None].astype(np.float32); tx = (xs - x0)[None, :].astype(np.float32)
+    f = field.astype(np.float32)
+    top = f[y0][:, x0] * (1 - tx) + f[y0][:, x1] * tx
+    bot = f[y1][:, x0] * (1 - tx) + f[y1][:, x1] * tx
+    return top * (1 - ty) + bot * ty
+
+
+def slab(name, mask, z_top, z_bot, material, ck, tol=0.45, min_area=6, smooth=1, rounds=0, ss=1):
+    """Filled outline of `mask` extruded between z_bot and z_top -> mesh object.
+    ss > 1 contours an ss-times upsampled field: thin bands (curbs) keep their exact width."""
     if not mask.any():
         return None
     field = blur(mask, smooth) if smooth else mask.astype(np.float32)     # a float mask is used as the field
+    if ss > 1:
+        if field.shape[0] == IH:                  # base-resolution field: upsample here (else it is already fine)
+            field = upsample(field, ss)
+        min_area, tol = min_area * ss * ss, tol * ss
     cu = bpy.data.curves.new(name, "CURVE")
     cu.dimensions = "2D"
     cu.fill_mode = "BOTH"
@@ -405,6 +458,8 @@ def slab(name, mask, z_top, z_bot, material, ck, tol=0.45, min_area=6, smooth=1,
         sp = cu.splines.new("POLY")
         sp.points.add(len(loop) - 1)
         for k, (x, y) in enumerate(loop):
+            if ss > 1:
+                x, y = (x + 0.5) / ss - 0.5, (y + 0.5) / ss - 0.5
             wx, wy = to_world(x, y)
             sp.points[k].co = (wx, wy, 0, 1)
         sp.use_cyclic_u = True
@@ -429,10 +484,13 @@ def slab(name, mask, z_top, z_bot, material, ck, tol=0.45, min_area=6, smooth=1,
     return obj
 
 
-def split_for_roblox(obj, tile=280.0, max_tris=18000):
-    """Roblox MeshParts have a triangle limit: cut big meshes into tiles (seams are coplanar, invisible)."""
+def split_for_roblox(obj, tile=280.0, max_tris=18000, force=False):
+    """Roblox MeshParts have a triangle limit: cut big meshes into tiles (seams are coplanar, invisible).
+    force=True always tiles (small tiles = tighter Roblox collision for thin concave slabs)."""
+    if obj is None:
+        return []
     tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
-    if tris <= max_tris:
+    if tris <= max_tris and not force:
         return [obj]
     bm = bmesh.new()
     bm.from_mesh(obj.data)
@@ -513,8 +571,29 @@ if FIX_WATER_AND_SHORES:
         PIER[rr, cc] = True
 else:
     PIER = np.zeros(land.shape, bool)
+# the basin behind the club is rebuilt by create_marina_zone(): drop the traced docks there (pier pixels become water)
+_mz = np.zeros(land.shape, bool)
+_mz[334:426, 864:918] = True                      # same box as MARINA_PX
+water = water | (_mz & (DOCK | PIER) & ~CLS["sand"])
+land = ~water
+DOCK &= ~_mz
+PIER &= ~_mz
 ground = land & ~EXIT & ~DOCK
 ground = blur(ground, 1) > 0.5
+# thin water slivers traced between two pieces of land (lawn vs road, sand vs lawn): fill them with land.
+# Only strips that are mostly enclosed by land; the edges of real water bodies are left alone.
+_wthin = ~ground & ~dilate(erode(~ground, 3), 4) & ~EXIT & ~DOCK & ~PIER
+WATER_FILL = np.zeros(land.shape, bool)
+for rr, cc in components(_wthin, 4):
+    _c = np.zeros(land.shape, bool)
+    _c[rr, cc] = True
+    _ring = dilate(_c, 1) & ~_c
+    if len(rr) < 900 and (_ring & ground).sum() > 0.7 * max(_ring.sum(), 1):
+        WATER_FILL |= _c
+ground |= WATER_FILL
+water = water & ~WATER_FILL
+land = ~water
+print("WATER_FILL slivers: %d px" % WATER_FILL.sum())
 rows, cols = np.nonzero(ground)
 CENTER = ((cols.min() + cols.max()) / 2, (rows.min() + rows.max()) / 2)
 
@@ -548,6 +627,11 @@ for c in components(crossing, 50):              # a real canal bridge carries a 
         CANAL_BR.append(c)
 SIDEWALK = CLS["light"] & ground & ~PORT & ~PLAZA
 SAND = CLS["sand"] & ground
+_rim = np.zeros(land.shape, bool)                # beach behind the club: the traced grey rims become sand
+_rim[340:450, 868:926] = True
+_rim &= ground & ~CLS["grass"] & ~CLS["dark"]
+SAND |= _rim
+SIDEWALK &= ~_rim
 GRASS = CLS["grass"] & ground
 WOOD_LAND = CLS["wood"] & ground
 ROCK = WOOD_LAND & (blur(water, 4) > 0.25)
@@ -1183,6 +1267,239 @@ def road_network():
     return nodes, roads
 
 
+# ================================================================= CITY: parking lots + simple buildings
+# Positions are read off concept.jpg (the final map); what stands where follows the first concept:
+# towers downtown, landmark buildings (club, jewellery store, bank, police, casino, beach hotel),
+# shops in the north-west blocks, houses in the residential blocks and along the beach.
+LOT_DEFS = [   # name, rect px (x0, y0, x1, y1), side of the driveway to the street
+    ("North", (500, 200, 612, 258), "s"),
+    ("NorthEast", (770, 205, 850, 258), "s"),
+    ("Bank", (640, 402, 745, 435), "s"),
+    ("Police", (530, 512, 610, 552), "w"),
+    ("South", (700, 560, 745, 606), "s"),
+    ("Marina", (775, 568, 822, 606), "s"),
+    ("MarinaNorth", (769, 465, 807, 493), "n"),
+    ("Jewel", (482, 290, 558, 320), "n"),
+    ("Casino", (770, 408, 835, 435), "s"),
+]
+BLD_DEFS = [   # rect px, height (studs), wall material, kind
+    ((645, 167, 675, 193), 60, "Bld_Glass", "tower"),
+    ((680, 167, 710, 193), 84, "Bld_GlassDark", "tower"),
+    ((715, 167, 742, 193), 52, "Bld_Concrete", "tower"),
+    ((644, 221, 677, 256), 72, "Bld_Concrete2", "tower"),
+    ((703, 221, 742, 256), 96, "Bld_Glass", "tower"),
+    ((642, 289, 690, 335), 78, "Bld_GlassDark", "tower"),
+    ((697, 289, 743, 335), 110, "Bld_Glass", "tower"),
+    ((772, 163, 850, 198), 26, "Bld_Casino", "landmark"),     # casino (swapped with the club, 2026-12-16)
+    ((566, 288, 612, 320), 12, "Bld_Jewel", "landmark"),      # jewellery store
+    ((652, 356, 730, 396), 24, "Bld_Bank", "bank"),           # the bank (main heist)
+    ((540, 467, 602, 505), 18, "Bld_Police", "landmark"),     # police HQ
+    ((780, 288, 852, 326), 16, "Bld_Club", "club"),           # Bombardilo Club: built in detail by create_club_zone()
+    ((898, 300, 935, 425), 30, "Bld_Hotel", "landmark"),      # beach hotel
+    ((357, 287, 377, 362), 14, "Bld_Shop", "block"),
+    ((395, 287, 416, 319), 20, "Bld_Office", "block"),
+    ((396, 341, 416, 362), 12, "Bld_Shop2", "block"),
+    ((362, 386, 428, 402), 10, "Bld_Shop", "block"),
+    ((772, 515, 818, 560), 14, "Bld_Office", "block"),
+    ((282, 584, 300, 600), 8, "Bld_House", "house"),         # getaway safehouse
+]
+HOUSE_BLOCKS = [(659, 479), (722, 479), (675, 525), (649, 581), (690, 581), (550, 425), (597, 404),
+                (515, 379), (911, 525), (914, 219), (565, 580)]
+BEACH_HOUSES = [(980, 185), (980, 228), (980, 322), (980, 366), (980, 410), (980, 505), (980, 550), (978, 595)]
+
+
+def rect_mask(r):
+    m = np.zeros(land.shape, bool)
+    x0, y0, x1, y1 = [int(round(v)) for v in r]
+    m[max(0, y0):min(IH, y1 + 1), max(0, x0):min(IW, x1 + 1)] = True
+    return m
+
+
+def fit_rect(r, ok, tries=6, min_px=6):
+    """Shrink a rectangle side by side (the side with most bad pixels first) until it lies on `ok`."""
+    x0, y0, x1, y1 = [int(round(v)) for v in r]
+    for _ in range(tries * 6 + 1):
+        if x1 - x0 < min_px or y1 - y0 < min_px:
+            return None
+        sub = ~ok[max(0, y0):y1 + 1, max(0, x0):x1 + 1]
+        if not sub.any():
+            return (x0, y0, x1, y1)
+        bad = [sub[:, :2].sum(), sub[:2, :].sum(), sub[:, -2:].sum(), sub[-2:, :].sum()]   # left top right bottom
+        k = int(np.argmax(bad))
+        if k == 0:
+            x0 += 1
+        elif k == 1:
+            y0 += 1
+        elif k == 2:
+            x1 -= 1
+        else:
+            y1 -= 1
+    return None
+
+
+def city_layout(EX, SW_PX):
+    """-> lots [(name, rect, driveway rect)], buildings [(rect, h, mat, kind)], LOT, DRIVE, PAD masks."""
+    block = ground & (EX > SW_PX + 0.5) & ~water & ~PORT & ~DOCK & ~SAND & ~ROCK
+    lots, LOT, DRIVE = [], np.zeros(land.shape, bool), np.zeros(land.shape, bool)
+    for name, r, side in LOT_DEFS:
+        fr = fit_rect(r, block, tries=8, min_px=14)
+        if not fr:
+            print("CITY lot skipped", name)
+            continue
+        x0, y0, x1, y1 = fr
+        dx, dy = {"n": (0, -1), "s": (0, 1), "w": (-1, 0), "e": (1, 0)}[side]
+        cx, cy = ((x0 + x1) / 2, y0) if side == "n" else ((x0 + x1) / 2, y1) if side == "s" else \
+                 (x0, (y0 + y1) / 2) if side == "w" else (x1, (y0 + y1) / 2)
+        k = 1
+        while k < 30 and not _inside(EX <= -1.0, cx + dx * k, cy + dy * k):
+            k += 1
+        half = 5
+        if dx == 0:
+            dr = (cx - half, min(cy, cy + dy * k), cx + half, max(cy, cy + dy * k))
+        else:
+            dr = (min(cx, cx + dx * k), cy - half, max(cx, cx + dx * k), cy + half)
+        dm = rect_mask(dr) & ground
+        if k >= 30 or (rect_mask(dr) & water).any():
+            dr, dm = None, np.zeros(land.shape, bool)
+        LOT |= rect_mask(fr)
+        DRIVE |= dm
+        lots.append((name, fr, dr))
+    buildable = erode(block & ~LOT & ~dilate(DRIVE, 1), 1)
+    blds, PAD = [], np.zeros(land.shape, bool)
+    for r, h, m, kind in BLD_DEFS:
+        fr = fit_rect(r, buildable)
+        if not fr:
+            print("CITY building skipped", r)
+            continue
+        blds.append((fr, h, m, kind))
+        if kind != "house":
+            PAD |= dilate(rect_mask(fr), 2) & block & ~LOT & ~DRIVE
+        buildable &= ~dilate(rect_mask(fr), 2)
+    rng = random.Random(21)
+    walls = ["Bld_House", "Bld_House2", "Bld_House3", "Bld_Shop"]
+    labels = np.zeros(land.shape, np.int32)
+    comps = components(erode(buildable, 1), 60)
+    for k, (rr, cc) in enumerate(comps, 1):
+        labels[rr, cc] = k
+    hb = erode(buildable, 1)
+    spots = list(HOUSE_BLOCKS)
+    for px_, py_ in spots:
+        lab = labels[int(py_), int(px_)]
+        if not lab:
+            print("CITY no free block at", (px_, py_))
+            continue
+        rr, cc = comps[lab - 1]
+        S = 11
+        for y in range(rr.min(), rr.max() - S + 2, S + 4):
+            for x in range(cc.min(), cc.max() - S + 2, S + 4):
+                fr = (x, y, x + S - 1, y + S - 1)
+                if hb[y:y + S, x:x + S].all() and (labels[y:y + S, x:x + S] == lab).all():
+                    blds.append((fr, rng.choice([6.5, 7.5, 9.0]), rng.choice(walls), "house"))
+                    hb &= ~dilate(rect_mask(fr), 2)
+    for cx, cy in BEACH_HOUSES:
+        fr = fit_rect((cx - 6, cy - 7, cx + 6, cy + 7), ground & (EX > SW_PX + 1.5) & ~water & ~DOCK, tries=4)
+        if fr:
+            blds.append((fr, 8.0, rng.choice(walls), "house"))
+    print("CITY lots", len(lots), "buildings", len(blds), "houses", sum(b[3] == "house" for b in blds))
+    return lots, blds, LOT, DRIVE, PAD
+
+
+def gable(B, cx, cy, w, d, z, rh, m):
+    """Closed gable roof (triangular prism) with the ridge along the longer side."""
+    along_x = w >= d
+    L, H = (w / 2, d / 2) if along_x else (d / 2, w / 2)
+
+    def P(a, b, zz):                                   # a: along the ridge, b: across
+        return B.bm.verts.new((cx + a, cy + b, zz) if along_x else (cx + b, cy + a, zz))
+    e0 = [P(-L, -H, z), P(-L, H, z), P(-L, 0.0, z + rh)]
+    e1 = [P(L, -H, z), P(L, H, z), P(L, 0.0, z + rh)]
+    faces = [B.bm.faces.new(e0), B.bm.faces.new(e1[::-1]),
+             B.bm.faces.new((e0[0], e1[0], e1[2], e0[2])), B.bm.faces.new((e0[2], e1[2], e1[1], e0[1])),
+             B.bm.faces.new((e0[1], e1[1], e1[0], e0[0]))]
+    idx = B.mats.index(m)
+    for f in faces:
+        f.material_index = idx
+    bmesh.ops.recalc_face_normals(B.bm, faces=faces)
+
+
+def create_city():
+    """Parking lots (surface, stall lines, a few parked cars) and simple massing buildings."""
+    rng = random.Random(33)
+    split_for_roblox(slab("Parking_Lots", CITY_LOT | CITY_DRIVE, Z_LOT, Z_LAND - 0.3, "Parking", "06", min_area=20))
+    if CITY_PAD.any():
+        slab("Building_Pads", CITY_PAD, Z_GRASS + 0.06, Z_LAND - 0.3, "Lot_Plaza", "06", min_area=20)
+    L = Builder("Parking_Stall_Lines", ["RoadLine"])
+    C = Builder("Parked_Cars", ["Cont_Red", "Cont_Blue", "Cont_Teal", "Cont_Orange", "BoatHull", "BoatGlass", "Bollard"])
+    zl = Z_LOT + 0.015
+    n_st = n_car = 0
+    for name, (x0, y0, x1, y1), dr in CITY_LOTS:
+        a0, a1 = to_world(x0, y0), to_world(x1 + 1, y1 + 1)
+        wx0, wx1 = min(a0[0], a1[0]), max(a0[0], a1[0])
+        wy0, wy1 = min(a0[1], a1[1]), max(a0[1], a1[1])
+        horiz = (wx1 - wx0) >= (wy1 - wy0)
+        lo_l, hi_l = (wx0, wx1) if horiz else (wy0, wy1)       # along the stall rows
+        lo_s, hi_s = (wy0, wy1) if horiz else (wx0, wx1)       # across: stall / aisle / stall
+        SD, AW, SW_ = 17.0, 20.0, 9.0
+        span = hi_s - lo_s - 1.0
+        rows = []                                              # (start, facing) of each stall row
+        units = int(span // (2 * SD + AW))
+        rest = span - units * (2 * SD + AW)
+        v = lo_s + 0.5 + (rest - (SD + AW if rest >= SD + AW else 0)) / 2
+        for _ in range(units):
+            rows += [(v, 1), (v + SD + AW, -1)]
+            v += 2 * SD + AW
+        if rest >= SD + AW:
+            rows.append((v + AW, -1))
+        elif not rows and span >= SD + 4:                      # small lot: one row along the far side
+            rows.append((hi_s - 0.5 - SD, -1))
+        print("CITY lot %-12s %5.0f x %5.0f studs rows %d" % (name, wx1 - wx0, wy1 - wy0, len(rows)))
+        for s0, facing in rows:
+            t = lo_l + 2.0
+            while t + SW_ <= hi_l - 2.0 + 1e-6:
+                for e in (t, t + SW_):                           # stall separators
+                    c = ((e, (s0 + s0 + SD) / 2) if horiz else ((s0 + s0 + SD) / 2, e))
+                    L.box((c[0], c[1], zl), (0.3, SD, 0.03) if horiz else (SD, 0.3, 0.03), 0, "RoadLine")
+                n_st += 1
+                if rng.random() < 0.45:                          # a parked car
+                    cc = ((t + SW_ / 2, s0 + SD / 2) if horiz else (s0 + SD / 2, t + SW_ / 2))
+                    yaw = math.pi / 2 if horiz else 0.0
+                    col = rng.choice(["Cont_Red", "Cont_Blue", "Cont_Teal", "Cont_Orange", "BoatHull"])
+                    C.box((cc[0], cc[1], Z_LOT + 1.3), (13.0, 6.2, 2.2), yaw, col)
+                    C.box((cc[0], cc[1], Z_LOT + 3.1), (6.5, 5.4, 1.6), yaw, "BoatGlass")
+                    for sx in (-4.2, 4.2):
+                        off = (sx, 0) if not horiz else (0, sx)
+                        C.box((cc[0] + off[0], cc[1] + off[1], Z_LOT + 0.55), (2.2, 6.6, 1.1) if not horiz else (6.6, 2.2, 1.1),
+                              0, "Bollard")
+                    n_car += 1
+                t += SW_
+    L.finish("06")
+    C.finish("06")
+    B = Builder("Buildings", ["Bld_Glass", "Bld_GlassDark", "Bld_Concrete", "Bld_Concrete2", "Bld_Roof", "Bld_Club",
+                              "Bld_Jewel", "Bld_Bank", "Bld_Police", "Bld_Casino", "Bld_Hotel", "Bld_Shop", "Bld_Shop2",
+                              "Bld_Office", "Bld_House", "Bld_House2", "Bld_House3", "Bld_RoofRed", "Bld_RoofBrown",
+                              "Bld_Gold"])
+    for (x0, y0, x1, y1), h, m, kind in CITY_BLDS:
+        a0, a1 = to_world(x0, y0), to_world(x1 + 1, y1 + 1)
+        cx, cy = (a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2
+        w, d = abs(a1[0] - a0[0]), abs(a1[1] - a0[1])
+        top = Z_GRASS + h
+        if kind == "club":                                                       # detailed: create_club_zone()
+            continue
+        if kind == "house":
+            B.box((cx, cy, top / 2), (w, d, top), 0, m)
+            gable(B, cx, cy, w + 1.6, d + 1.6, top, min(w, d) * 0.35, rng.choice(["Bld_RoofRed", "Bld_RoofBrown"]))
+            continue
+        B.box((cx, cy, top / 2), (w, d, top), 0, m)
+        B.box((cx, cy, top + 0.5), (w - 1.6, d - 1.6, 1.0), 0, "Bld_Roof")         # roof with parapet edge
+        if kind == "tower" and h > 70:                                           # setback crown
+            B.box((cx, cy, top + 5.0), (w * 0.6, d * 0.6, 10.0), 0, m)
+            B.box((cx, cy, top + 10.4), (w * 0.6 - 1.2, d * 0.6 - 1.2, 0.8), 0, "Bld_Roof")
+        if kind == "bank":
+            B.box((cx, cy, top + 1.2), (w * 0.5, d * 0.5, 2.4), 0, "Bld_Gold")
+    B.finish("06")
+    print("CITY stalls", n_st, "cars", n_car)
+
+
 if ROAD_GRAPH:
     RG_SRC, RG_LOTS = road_source()
     if ROAD_GRAPH_AUTO:                                          # experimental: trace the graph from the pixels
@@ -1216,7 +1533,7 @@ if ROAD_GRAPH:
     RG_BRIDGES += graph_bridges([r for r in RG_ROADS if not r.get("exit")],
                                 {k: (w / 2 + 3.0) / SC for k, w in widest.items()})
     EX = np.clip(excess_field(field_roads, SW_PX + 12), -30, 30)
-    EX = blur(EX, 2)                                             # rounds every kerb corner, keeps straights exact
+    EX = blur(EX, max(1, int(round(CORNER_RADIUS_STUDS * _U / SC))))   # rounds every kerb corner, keeps straights exact
 
     def strip(p0_, p1_, width_px):
         """Rectangle (no round caps) of `width_px` along p0 -> p1."""
@@ -1245,15 +1562,108 @@ if ROAD_GRAPH:
     for b_ in RG_BRIDGES:
         BR_BAND |= excess_field([{"pts": np.array([b_["p0"], b_["p1"]]), "w": b_["w"] + 2.5}], 2) <= 0
     ROAD = (EX <= 0) & ground
-    PARKING = (PARKING | (RG_LOTS & ground)) & ~ROAD
-    PLAZA &= ~ROAD
     PORT &= ~ROAD
+    CITY_LOTS, CITY_BLDS, CITY_LOT, CITY_DRIVE, CITY_PAD = city_layout(EX, SW_PX)
+    PARKING = (CITY_LOT | CITY_DRIVE) & ~ROAD                    # the lots of the concept, nothing traced
+    PLAZA = CITY_PAD
+    _thin_sand = SAND & ~dilate(erode(SAND, 2), 3)                 # thin traced sand rims become lawn:
+    _thin_sand &= ((~_rim & dilate(water, 4)) | ~dilate(water, 4)   # on the shore (quay), between lawn and road,
+                   | dilate(CLS["grass"] & ground, 2))              # and the rims squeezed against a lawn
+    SAND &= ~_thin_sand
     allow_sw = ground & ~PORT & ~PARKING & ~PLAZA & ~SAND & ~ROCK & ~DOCK & ~BR_BAND
+    # ---- curb ramps: one at each end of every zebra (same placement rule as the zebras in detail_roads_graph)
+    RAMPS = []                                                   # (kerb point world Vector, T, N_out, width)
+    RAMP_MASK = np.zeros(land.shape, bool)
+    _deg, _arms = {}, {}
+    for r in RG_ROADS:
+        for e in ("a", "b"):
+            if r[e] is not None:
+                _deg[r[e]] = _deg.get(r[e], 0) + 1
+                _arms.setdefault(r[e], []).append((r, e))
+    _near_br = dilate(CBR_MASK | EXIT, 3)
+    _sw0 = (EX > 0) & (EX <= SW_PX) & allow_sw                   # the sidewalk band before any ramp notch
+    _br_zone = dilate(BR_BAND | EXIT_DECK | UNDER_BR, 2)
+    _skip = {}
+
+    def _exb(x, y):
+        """EX sampled bilinearly (pixel units)."""
+        x = min(max(x, 0.0), IW - 1.001); y = min(max(y, 0.0), IH - 1.001)
+        j, i = int(x), int(y); tx, ty = x - j, y - i
+        return float((EX[i, j] * (1 - tx) + EX[i, j + 1] * tx) * (1 - ty) + (EX[i + 1, j] * (1 - tx) + EX[i + 1, j + 1] * tx) * ty)
+
+    def _kerb_s(o_, d_, s0, s1, step=0.05):
+        """Distance along d_ from o_ where EX first crosses 0 (the kerb line), or None."""
+        s_, prev = s0, _exb(*(o_ + d_ * s0))
+        while s_ < s1:
+            s2 = s_ + step
+            v = _exb(*(o_ + d_ * s2))
+            if prev <= 0 < v:
+                return s_ + step * (-prev) / (v - prev)
+            s_, prev = s2, v
+        return None
+    _rl, _rm = RAMP_LENGTH_STUDS * _U, RAMP_MARGIN_STUDS * _U
+    for n_ in [n_ for n_, d_ in _deg.items() if d_ >= 3 and CURB_RAMPS]:
+        clear_ = max(rr_["w"] for rr_, _ in _arms[n_]) / 2 + 5.5
+        for r, e in _arms[n_]:
+            P = r["pts"] if e == "a" else r["pts"][::-1]
+            L = polylen(P) * SC
+            d = clear_ - 3.0
+            if L < d + 6:
+                continue
+            seg = np.hypot(*np.diff(P, axis=0).T) * SC
+            S = np.concatenate([[0.0], np.cumsum(seg)])
+            k = max(0, min(int(np.searchsorted(S, d) - 1), len(P) - 2))
+            q = P[k] + (P[k + 1] - P[k]) * ((d - S[k]) / max(seg[k], 1e-6))
+            if not _inside(ROAD & ~_near_br, q[0], q[1]):
+                continue
+            tpx = (P[k + 1] - P[k]) / max(np.hypot(*(P[k + 1] - P[k])), 1e-6)
+            npx = np.array([-tpx[1], tpx[0]])
+            hw_px = r["w"] / 2 / SC
+            width = 4.4 + 2 * _rm
+            for sgn in (1, -1):
+                # the real kerb line along this side: first point (from the zebra end outward) with EX > 0.
+                # Near a junction corner the kerb curves away, so it can lie a little beyond the zebra end.
+                ks = []
+                for side in (-0.5, 0.0, 0.5):
+                    o_ = q + tpx * side * width / SC
+                    s_ = _kerb_s(o_, npx * sgn, 0.4 * hw_px, hw_px + 1.5 * SW_PX)
+                    ks.append(s_)
+                if ks[1] is None:
+                    _skip["no_kerb"] = _skip.get("no_kerb", 0) + 1
+                    continue                                     # no sidewalk on that side
+                # side lines that fall into the junction's corner curve are ignored (the corner is a separate kerb)
+                ks = [s_ for s_ in ks if s_ is not None and abs(s_ - ks[1]) <= 2.0]
+                k0, k1 = min(ks), max(ks)
+                body = strip(q + npx * sgn * (k1 + 0.25 * SW_PX), q + npx * sgn * (k1 + 0.6 * SW_PX), width / SC)
+                if not body.any() or (body & _sw0).sum() < 0.6 * body.sum():
+                    _skip["no_sidewalk"] = _skip.get("no_sidewalk", 0) + 1
+                    continue                                     # not a real sidewalk there (lot, quay)
+                if _inside(_br_zone, *(q + npx * sgn * k0)):
+                    _skip["bridge"] = _skip.get("bridge", 0) + 1
+                    continue                                     # kerb point on a bridge band
+                # ramp built on the asphalt in front of the kerb: slope up to the kerb top, then a short flat
+                # lip over the sidewalk edge.  The sidewalk and curb are not cut, so their edges stay clean.
+                a_ = q + npx * sgn * (k0 - _rl / SC)
+                kw = to_world(*a_)
+                tw = Vector((tpx[0], -tpx[1], 0)).normalized()
+                nw = Vector((npx[0] * sgn, -npx[1] * sgn, 0)).normalized()
+                # (start, T, N, width, slope length, total length) in world units
+                RAMPS.append((Vector((kw[0], kw[1], 0)), tw, nw, width, _rl, _rl + (k1 - k0) * SC + 0.25))
+    print("RAMP skips", _skip)
+    allow_sw &= ~RAMP_MASK
     SIDEWALK = (EX > 0) & (EX <= SW_PX) & allow_sw
-    GRASS = ground & ~ROAD & ~SIDEWALK & ~SAND & ~ROCK & ~PARKING & ~PLAZA & ~PORT & ~DOCK
-    # slab fields (0.5 iso-line = exact edge): asphalt tucks 1 px under the kerb, sidewalk is an exact band
+    GRASS = ground & ~ROAD & ~SIDEWALK & ~SAND & ~ROCK & ~PARKING & ~PLAZA & ~PORT & ~DOCK & ~RAMP_MASK
+    # slab fields (0.5 iso-line = exact edge): asphalt tucks 1 px under the kerb, sidewalk is an exact band.
+    # Curb + sidewalk are built on a 4x finer field so the 0.8-stud curb band keeps its exact width.
     ASPH_F = np.minimum(np.clip(0.5 + (1.0 - EX), -1, 2), ground_f)
-    SW_F = np.minimum.reduce([np.clip(0.5 + EX, -1, 2), np.clip(0.5 + (SW_PX - EX), -1, 2), blur(allow_sw, 1)])
+    SS_WALK = 4
+    CURB_PX = CURB_WIDTH_STUDS * _U / SC
+    _EXu = upsample(EX, SS_WALK) * SS_WALK                       # distances in fine pixels
+    _ALu = upsample(blur(allow_sw, 1), SS_WALK)
+    _cw, _sw = CURB_PX * SS_WALK, SW_PX * SS_WALK
+    CURB_F = np.minimum.reduce([np.clip(0.5 + _EXu, -1, 2), np.clip(0.5 + (_cw - _EXu), -1, 2), _ALu])
+    SW_F = np.minimum.reduce([np.clip(0.5 + (_EXu - _cw), -1, 2), np.clip(0.5 + (_sw - _EXu), -1, 2), _ALu])
+    del _EXu, _ALu
     for b_ in RG_BRIDGES:                                        # coping / boats / lamps keep clear of the bridges
         band = excess_field([{"pts": np.array([b_["p0"], b_["p1"]]), "w": b_["w"]}], 2) <= 0
         CBR_MASK |= band & water
@@ -1302,7 +1712,8 @@ def create_island_base():
         sand_h = sand_h + 0.14 * (np.sin(jj * 0.31) * np.cos(ii * 0.27) + 0.5 * np.sin(jj * 0.13 + ii * 0.21)) \
             * np.clip(dist * cell / 12.0, 0, 1)
     sandy = blur(s, 1)
-    top = -1.0 * (1 - sandy) + sand_h * sandy        # the plateau itself is the Island_Base slab (clean quay walls)
+    base = np.where(dist >= 3, Z_LAND - 0.15, -1.0)      # inland (sand meets lawn): no dip below the water line
+    top = base * (1 - sandy) + sand_h * sandy        # the plateau itself is the Island_Base slab (clean quay walls)
     beachy = blur(s > 0.3, 4)
     seabed = -7.0 + 4.0 * blur(g > 0.5, 6) + 3.5 * beachy
     cover = np.clip((blur(g, 1) - 0.25) / 0.45, 0, 1)
@@ -1323,6 +1734,8 @@ def create_island_base():
             hh = H[sub]
             if hh.max() < -1.0:
                 continue                      # open sea tile: the flat sea floor plane covers it
+            if sandy[sub].max() < 0.02 and dist[sub].min() >= 3:
+                continue                      # inland tile without sand: hidden under the Island_Base slab
             ny_, nx_ = hh.shape
             verts = np.stack([WX[sub], WY[sub], hh], -1).reshape(-1, 3)
             ii = np.arange(ny_ * nx_).reshape(ny_, nx_)
@@ -1334,6 +1747,10 @@ def create_island_base():
             rk = rock[ti:i1, tj:j1]
             mi = np.where(hc < -0.3, 3, np.where(sc_ > 0.4, 0, np.where(spread > 1.2, 2, 1)))
             mi = np.where((rk > 0.3) & (hc > -2), 4, mi).ravel()
+            hidden = ((sandy[ti:i1, tj:j1] < 0.02) & (dist[ti:i1, tj:j1] >= 4)).ravel()   # under the Island_Base slab
+            q, mi = q[~hidden], mi[~hidden]
+            if not len(q):
+                continue
             me = bpy.data.meshes.new("Terrain_%d_%d" % (ti // T, tj // T))
             me.from_pydata(verts.tolist(), [], q.tolist())
             for nm in names:
@@ -1342,18 +1759,31 @@ def create_island_base():
             o = bpy.data.objects.new(me.name, me)
             COLL["02"].objects.link(o)
             finalize(o)
+            # an open height-field has no inside: recalc_face_normals may point it down, and Roblox
+            # culls back faces, so the beach would vanish from above. Force every face to face the sky.
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+            down = [f for f in bm.faces if f.normal.z < 0]
+            if down:
+                bmesh.ops.reverse_faces(bm, faces=down)
+            bm.to_mesh(o.data)
+            bm.free()
     me = bpy.data.meshes.new("SeaFloor")
     a = 4000.0
     me.from_pydata([(-a, -a, -7.2), (a, -a, -7.2), (a, a, -7.2), (-a, a, -7.2)], [], [(0, 1, 2, 3)])
     me.materials.append(mat("SeaBed"))
     COLL["02"].objects.link(bpy.data.objects.new("SeaFloor", me))
-    base = slab("Island_Base", ground & ~(SAND & erode(SAND, 1)), Z_LAND, -4.0, "Ground", "02", tol=0.4, min_area=20)
+    mbox = np.zeros(land.shape, bool)                    # marina beach: no raised island rim around the sand
+    mbox[MARINA_BOX_PX[1]:MARINA_BOX_PX[3], MARINA_BOX_PX[0]:MARINA_BOX_PX[2] + 30] = True
+    base = slab("Island_Base", ground & ~(SAND & (erode(SAND, 1) | mbox)), Z_LAND, -4.0, "Ground", "02", tol=0.4, min_area=20)
     base.data.materials.append(mat("QuayStone"))
     for f in base.data.polygons:
         if abs(f.normal.z) < 0.5:
             f.material_index = 1
     split_for_roblox(base)
     lawn = (GRASS | (dilate(GRASS, 1) & SIDEWALK)) & ~ROAD if FIX_ROADS_AND_MARKINGS else GRASS & ~dilate(ROAD, 0)
+    lawn &= ~(dilate(water, 1) & ~dilate(SAND, 3))         # the quay profile owns every hard water edge
     for o in split_for_roblox(slab("Grass", lawn, Z_GRASS, Z_LAND - 0.3, "Grass", "02", min_area=20)):
         pass
     slab("Rocks", ROCK, Z_LAND + 0.6, -3.0, "Rock", "02", min_area=10)
@@ -1364,13 +1794,30 @@ def create_island_base():
 def create_roads():
     if ROAD_GRAPH:
         split_for_roblox(slab("Roads_Asphalt", ASPH_F, Z_ROAD, Z_LAND - 0.3, "Asphalt", "03", tol=0.35, min_area=60, smooth=0))
-        sw = slab("Roads_Sidewalks", SW_F, Z_WALK, Z_LAND - 0.3, "Sidewalk", "03", tol=0.35, min_area=12, smooth=0)
+        sw = slab("Roads_Sidewalks", SW_F, Z_WALK, Z_LAND - 0.3, "Sidewalk", "03", tol=0.35, min_area=12, smooth=0,
+                  ss=SS_WALK)
         if sw:
             sw.data.materials.append(mat("Curb"))
             for f in sw.data.polygons:
                 if abs(f.normal.z) < 0.5:
                     f.material_index = 1
-            split_for_roblox(sw)
+            split_for_roblox(sw, tile=SIDEWALK_TILE, force=True)
+        # curb band: road side of every sidewalk, same top as the sidewalk, vertical face down to the asphalt
+        split_for_roblox(slab("Roads_Curbs", CURB_F, Z_WALK, Z_LAND - 0.3, "Curb", "03", tol=0.2, min_area=1,
+                              smooth=0, ss=SS_WALK), tile=SIDEWALK_TILE, force=True)
+        # curb ramps at the zebra ends: asphalt level at the kerb line -> sidewalk level RAMP_LENGTH inside
+        if RAMPS:
+            B = Builder("Curb_Ramps", ["Sidewalk"])
+            zr = Z_ROAD + 0.01
+            for kp, T, N, width, slope, total in RAMPS:
+                fs = slope / total                       # slope from the road up to the kerb top, then a flat lip
+                B.sweep(kp, N * total, T, 4, width / 2, -width / 2,
+                        lambda f, fs=fs: zr + (Z_WALK + 0.01 - zr) * min(f / fs, 1.0), lambda f: Z_ROAD - 0.05, "Sidewalk",
+                        f0=0.0, f1=fs)
+                B.sweep(kp, N * total, T, 1, width / 2, -width / 2, lambda f: Z_WALK + 0.01, lambda f: Z_ROAD - 0.05,
+                        "Sidewalk", f0=fs, f1=1.0)
+            B.finish("03")
+            print("RAMPS", len(RAMPS))
         split_for_roblox(slab("Port_Platform", PORT, Z_PORT, Z_LAND - 0.3, "PortConcrete", "03", min_area=50))
         return
     road_m = (dilate(ROAD, 1) & ~PARKING & ~PLAZA & ~PORT & ground) | ROAD if FIX_ROADS_AND_MARKINGS else ROAD
@@ -1647,6 +2094,8 @@ def create_docks(H):
 
 # ------------------------------------------------------------------------------- 05 lots + palms
 def create_lots():
+    if ROAD_GRAPH:
+        return create_city()
     cx0, cy0 = CENTER
     for n, (rr, cc) in enumerate(components(PARKING | PLAZA, 300)):
         m = np.zeros(land.shape, bool)
@@ -1735,9 +2184,27 @@ def scatter_palms(H):
                 xx, yy = x + d_ * math.cos(a_), y + d_ * math.sin(a_)
                 if inside((GRASS | SAND) & ~ROAD, xx, yy):
                     spots.append((xx, yy))
-    for x, y in spots:
+    no_palm = dilate(PARKING | PLAZA, 2) if ROAD_GRAPH else np.zeros(land.shape, bool)
+    if ROAD_GRAPH:
+        for r_, h_, m_, k_ in CITY_BLDS:
+            no_palm |= dilate(rect_mask(r_), 3)
+    club_spots = [to_px(*p) for p in CLUB_PALMS]
+    for x, y in spots + club_spots:
+        own = (x, y) in club_spots
+        if not own and inside(marina_pave_dilated(), x, y):
+            continue
+        if not own and inside(no_palm, x, y):
+            continue
+        if not own:                                                # areas that place their own props
+            wx0_, wy0_ = to_world(x, y)
+            if any(r_[0] <= wx0_ <= r_[2] and r_[1] <= wy0_ <= r_[3] for r_ in NO_PALM_RECTS):
+                continue
+        if not own and CLUB_ZONE:                                  # the club block places its own palms
+            wx_, wy_ = to_world(x, y)
+            if CLUB_ZONE[0] <= wx_ <= CLUB_ZONE[2] and CLUB_ZONE[1] <= wy_ <= CLUB_ZONE[3]:
+                continue
         i, j = min(int(y / K), H.shape[0] - 1), min(int(x / K), H.shape[1] - 1)
-        z = Z_GRASS if inside(GRASS, x, y) else max(H[i, j], Z_SAND_LO)
+        z = Z_WALK + 0.32 if own else Z_GRASS if inside(GRASS, x, y) else max(H[i, j], Z_SAND_LO)
         if z < 0.2:
             continue
         wx, wy = to_world(x, y)
@@ -1904,7 +2371,7 @@ def bridge_detailed(name, p0, p1, width, zfun, n, style, ends=(0.0, 1.0)):
     N = Vector((-T.y, T.x, 0))
     yaw = math.atan2(T.y, T.x)
     hw = width / 2
-    B = Builder(name, ["Asphalt", "BridgeConcrete", "Guardrail", "RoadLine", "RoadYellow", "Pillar"])
+    B = Builder(name, ["Asphalt", "BridgeConcrete", "Guardrail", "RoadLine", "RoadYellow", "Pillar", "Sidewalk", "Curb"])
     B.sweep(P0, D, N, n, hw, -hw, lambda f: zfun(f), lambda f: zfun(f) - 0.35, "Asphalt")
 
     def dashes(off, dash, gap, mtl, w=0.4):
@@ -1943,21 +2410,30 @@ def bridge_detailed(name, p0, p1, width, zfun, n, style, ends=(0.0, 1.0)):
     else:
         deck_t = 0.9
         arch = lambda f: 1.5 * ((2 * f - 1) ** 2)
-        B.sweep(P0, D, N, n, hw + 0.6, -hw - 0.6, lambda f: zfun(f) - 0.35, lambda f: zfun(f) - deck_t - arch(f), "BridgeConcrete")
+        # raised walkway (sidewalk + curb) on both sides; the railing moves to its outer edge
+        ww = SIDEWALK_WIDTH if BRIDGE_WALKWAYS else 0.0
+        ow = hw + ww                                                   # outer edge of the walkway
+        cw = CURB_WIDTH_STUDS * _U
+        B.sweep(P0, D, N, n, ow + 0.6, -ow - 0.6, lambda f: zfun(f) - 0.35, lambda f: zfun(f) - deck_t - arch(f), "BridgeConcrete")
         for sgn in (1, -1):
-            B.sweep(P0, D, N, n, sgn * (hw + 0.55), sgn * (hw + 0.2), lambda f: zfun(f) + 1.25, lambda f: zfun(f) + 1.0, "Guardrail")
-            B.sweep(P0, D, N, n, sgn * (hw + 0.6), sgn * (hw - 0.1), lambda f: zfun(f) + 0.25, lambda f: zfun(f) - 0.35, "BridgeConcrete")
+            if ww:
+                B.sweep(P0, D, N, n, sgn * (hw + cw), sgn * ow, lambda f: zfun(f) + CURB_H, lambda f: zfun(f) - 0.35, "Sidewalk")
+                B.sweep(P0, D, N, n, sgn * hw, sgn * (hw + cw), lambda f: zfun(f) + CURB_H, lambda f: zfun(f) - 0.35, "Curb")
+            B.sweep(P0, D, N, n, sgn * (ow + 0.55), sgn * (ow + 0.2), lambda f: zfun(f) + 1.25 + (CURB_H if ww else 0),
+                    lambda f: zfun(f) + 1.0 + (CURB_H if ww else 0), "Guardrail")
+            B.sweep(P0, D, N, n, sgn * (ow + 0.6), sgn * (ow - 0.1), lambda f: zfun(f) + 0.25 + (CURB_H if ww else 0),
+                    lambda f: zfun(f) - 0.35, "BridgeConcrete")
             s0 = 1.0
             while s0 < L - 0.5:
                 f = s0 / L
-                q = P0 + D * f + N * (sgn * (hw + 0.37))
-                B.box((q.x, q.y, zfun(f) + 0.62), (0.28, 0.28, 0.8), yaw, "Guardrail")
+                q = P0 + D * f + N * (sgn * (ow + 0.37))
+                B.box((q.x, q.y, zfun(f) + 0.62 + (CURB_H if ww else 0)), (0.28, 0.28, 0.8), yaw, "Guardrail")
                 s0 += 2.2
         dashes(0.0, 2.5, 3.5, "RoadLine", w=0.35)
         for f in ends:                                                                    # abutments on both banks
             c = P0 + D * f
             top_ = zfun(f) - 0.4
-            B.box((c.x, c.y, (top_ - 4.5) / 2), (3.2, width + 2.4, top_ + 4.5), yaw, "BridgeConcrete")
+            B.box((c.x, c.y, (top_ - 4.5) / 2), (3.2, 2 * ow + 2.4, top_ + 4.5), yaw, "BridgeConcrete")
     B.finish("04")
 
 
@@ -1972,7 +2448,9 @@ def detail_terrain(H):
         gm = ground & ~SAND & ~PORT & ~ROCK
         outer_f = blur(gm, 1)
         inner_f = blur(erode(gm, 2), 1)
-        field = np.minimum.reduce([outer_f, 1 - inner_f, blur(dilate(wet, 3), 1), 1 - blur(keep_open, 1)])
+        mbox = np.zeros(land.shape, bool)                # the marina builds its own tiled quay (create_marina_seawall)
+        mbox[:] = True                                    # replaced map-wide by the tiled quay (create_marina_seawall)
+        field = np.minimum.reduce([outer_f, 1 - inner_f, blur(dilate(wet, 3), 1), 1 - blur(keep_open, 1), 1 - blur(mbox, 1)])
         slab("Seawall_Coping", field, Z_WALK + 0.15, Z_LAND - 0.6, "Coping", "02", tol=0.3, min_area=8, smooth=0)
     else:
         coping = ground & ~SAND & ~PORT & dilate(wet, 1) & ~(keep_open & ROAD)
@@ -1984,6 +2462,8 @@ def detail_terrain(H):
     # paths across the bigger parks
     paths = np.zeros(land.shape, bool)
     for rr, cc in components(erode(GRASS, 3), 2800):
+        if MARINA_BOX_PX[0] <= cc.mean() <= MARINA_BOX_PX[2] and MARINA_BOX_PX[1] <= rr.mean() <= MARINA_BOX_PX[3]:
+            continue                                   # the marina park has its own paving (create_marina_paving)
         comp = np.zeros(land.shape, bool)
         comp[rr, cc] = True
         comp = dilate(comp, 3) & GRASS
@@ -2000,6 +2480,9 @@ def detail_terrain(H):
     # coastal boulders on the beach edge and around the cliffs
     B = Builder("Coastal_Rocks", ["Rock", "RockLight"])
     shore = water & dilate(SAND | ROCK, 3) & ~dilate(DOCK | EXIT | CBR_MASK, 8) & ~CANAL_W
+    mb = np.zeros(land.shape, bool)                       # the marina seats its own boulders
+    mb[MARINA_BOX_PX[1]:MARINA_BOX_PX[3], MARINA_BOX_PX[0]:MARINA_BOX_PX[2] + 30] = True
+    shore &= ~mb
     for x, y in greedy(shore, 15, rng):
         if rng.random() < 0.35:
             continue
@@ -2224,6 +2707,32 @@ def detail_roads_graph(H):
     junction = {n for n, d in deg.items() if d >= 3}
     # clear zone around a junction (studs): half the widest crossing road + room for the zebra
     clear = {n: max(rr_["w"] for rr_, _ in arms[n]) / 2 + 5.5 for n in junction}
+    # zebras only at real crossroads (CROSSWALK_MIN_ARMS or more arms), on every arm, so they read as a
+    # pattern.  Where an arm has no zebra its markings run on up to the edge of the junction box.
+    ZEBRA = set()
+    for n in junction:
+        if deg[n] >= CROSSWALK_MIN_ARMS and min(rr_["w"] for rr_, _ in arms[n]) >= CROSSWALK_MIN_ROAD_WIDTH - 0.1:
+            for r, e in arms[n]:
+                ZEBRA.add((n, id(r), e))
+    box = {}
+
+    def arm_dir(r, e):
+        P = r["pts"] if e == "a" else r["pts"][::-1]
+        v = P[min(len(P) - 1, 1)] - P[0]
+        return v / max(np.hypot(*v), 1e-6)
+
+    for n in junction:
+        for r, e in arms[n]:
+            u = arm_dir(r, e)
+            # the junction box edge is set by the roads that cross this arm, not by its own continuation
+            cross = [rr_["w"] for rr_, ee_ in arms[n] if not (rr_ is r and ee_ == e) and float(u @ arm_dir(rr_, ee_)) > -0.9]
+            box[(n, id(r), e)] = max(cross or [r["w"]]) / 2 + 1.5
+
+    def cut(n, r, e):
+        """Distance (studs) from junction n along road r that stays free of lane markings."""
+        if n is None or n not in junction:
+            return 0.0
+        return clear[n] if (n, id(r), e) in ZEBRA else box[(n, id(r), e)]
     near_br = dilate(CBR_MASK | EXIT, 3)
     drive = ROAD & ~near_br
 
@@ -2233,8 +2742,8 @@ def detail_roads_graph(H):
         seg = np.hypot(*np.diff(P, axis=0).T) * SC
         S = np.concatenate([[0.0], np.cumsum(seg)])
         L = S[-1]
-        lo = clear.get(r["a"], 0.0) if r["a"] is not None else 0.0
-        hi = L - (clear.get(r["b"], 0.0) if r["b"] is not None else 0.0)
+        lo = cut(r["a"], r, "a")
+        hi = L - cut(r["b"], r, "b")
         out = []
         for k in range(len(P) - 1):
             a0, a1 = max(S[k], lo), min(S[k + 1], hi)
@@ -2266,13 +2775,16 @@ def detail_roads_graph(H):
                     if on_road(c + T * ((e - s) / 2)) and on_road(c - T * ((e - s) / 2)):
                         B.box((c.x, c.y, zl), (e - s + 0.02, w, 0.03), yaw, m)
                     s = e
-            for sgn in (1, -1):
+            for sgn in ((1, -1) if EDGE_LINES else ()):
                 solid(sgn * (hw - 1.4), 0.35, "RoadLine")                      # edge lines
             if avenue:
                 for sgn in (1, -1):
                     solid(sgn * 0.35, 0.25, "RoadYellow")                      # double yellow centre
             # dashes: global rhythm along the road so they line up across segment joints
-            offs = (hw / 2, -hw / 2) if avenue else (0.0,)
+            # lane divider exactly halfway between the inner edge of the double yellow and the inner edge of
+            # the edge line (or the kerb when there are no edge lines), so both lanes of a direction match
+            mid = ((0.35 + 0.125) + ((hw - 1.4 - 0.175) if EDGE_LINES else hw)) / 2
+            offs = (mid, -mid) if avenue else (0.0,)
             s = math.ceil((a0 + 1.0) / 7.5) * 7.5
             while s + 3.0 <= a1 - 1.0:
                 for off in offs:
@@ -2282,11 +2794,13 @@ def detail_roads_graph(H):
                         n_dash += 1
                 s += 7.5
     B.finish("03")
-    # ---- zebra crossings on every arm of every junction, just outside the crossing box
+    # ---- zebra crossings on every arm of the crossroads in ZEBRA, just outside the crossing box
     B = Builder("Crosswalks", ["RoadLine"])
     n_zebra = 0
     for n in junction:
         for r, e in arms[n]:
+            if (n, id(r), e) not in ZEBRA:
+                continue
             P = r["pts"] if e == "a" else r["pts"][::-1]
             L = polylen(P) * SC
             d = clear[n] - 3.0
@@ -2308,7 +2822,9 @@ def detail_roads_graph(H):
                 if on_road(c + T * 2.2) and on_road(c - T * 2.2):
                     B.box(c, (4.4, 1.2, 0.03), math.atan2(T.y, T.x))
                     ok += 1
-            n_zebra += ok > 0
+            if ok:
+                n_zebra += 1
+    print("CROSSWALKS", n_zebra)
     B.finish("03")
     # ---- street lamps: every 36 studs, alternating sides, in the middle of the sidewalk
     B = Builder("Street_Lamps", ["LampPole", "LampLight"])
@@ -2377,7 +2893,6 @@ def detail_roads_graph(H):
             n_sig += 1
     B.finish("03")
     print("ROADS graph: junctions", len(junction), "dashes", n_dash, "crosswalks", n_zebra, "lamps", n_lamp, "signals", n_sig)
-    parking_lines()
 
 
 # ------------------------------------------------------------------------- phase 4: port + piers
@@ -2597,6 +3112,8 @@ def detail_port(H):
             s_ = rng.uniform(0.8, 1.15)
             p = wpos(x, y, 0)
             hl, hw = 6.6 * s_, 2.5 * s_
+            if MARINA_PX[0] - 10 <= x <= MARINA_PX[2] + 10 and MARINA_PX[1] - 10 <= y <= MARINA_PX[3] + 10:
+                continue                                  # create_marina_zone() moors its own boats there
             if all(inside(clear, *to_px(q.x, q.y)) for q in (p + t_ * hl + n_ * hw, p + t_ * hl - n_ * hw,
                                                             p - t_ * hl + n_ * hw, p - t_ * hl - n_ * hw, p)):
                 boat(B, p, t_, s_, rng)
@@ -2713,17 +3230,1525 @@ def check_meshes():
     print("CHECK done:", issues, "objects with issues")
 
 
+def create_guardrails():
+    """Steel guardrails along the outer edge of the road (or of its sidewalk) where water is right next to it,
+    and on the outside of tight curves of the bigger roads.  Bridges keep their own railings; junctions,
+    lots, the port apron and the docks stay open."""
+    if not (GUARDRAILS and ROAD_GRAPH):
+        return []
+    deg, arms_w = {}, {}
+    for r in RG_ROADS:
+        for e in ("a", "b"):
+            if r[e] is not None:
+                deg[r[e]] = deg.get(r[e], 0) + 1
+                arms_w[r[e]] = max(arms_w.get(r[e], 0.0), r["w"])
+    junctions = [(RG_NODES[n], (arms_w[n] / 2 + SIDEWALK_WIDTH + 3.0) / SC) for n, d in deg.items() if d >= 2]
+    blocked = dilate(BR_BAND | EXIT_DECK | UNDER_BR | CBR_MASK | EXIT, 4) | PORT | DOCK | PARKING | PLAZA
+    reach = GUARDRAIL_WATER_STUDS * _U / SC                      # pixels of look-out beyond the rail
+    r_min = GUARDRAIL_CURVE_RADIUS_STUDS * _U / SC               # pixels
+
+    def at(mask, p):
+        j, i = int(round(p[0])), int(round(p[1]))
+        return 0 <= i < IH and 0 <= j < IW and bool(mask[i, j])
+
+    B = Builder("Road_Guardrails", ["Guardrail", "Pillar"])
+    stats = {"water": 0, "curve": 0, "runs": 0}
+    for r in RG_ROADS:
+        if r.get("exit"):
+            continue
+        P = r["pts"]
+        seg = np.diff(P, axis=0)
+        sl = np.hypot(seg[:, 0], seg[:, 1])
+        cum = np.concatenate([[0.0], np.cumsum(sl)])
+        if cum[-1] < 4:
+            continue
+        S = np.arange(0.0, cum[-1], 0.8)                          # resample every 0.8 px (1 world unit)
+        Q = np.stack([np.interp(S, cum, P[:, 0]), np.interp(S, cum, P[:, 1])], 1)
+        Tg = np.gradient(Q, axis=0)
+        Tg /= np.maximum(np.hypot(Tg[:, 0], Tg[:, 1]), 1e-6)[:, None]
+        Nn = np.stack([-Tg[:, 1], Tg[:, 0]], 1)
+        ang = np.unwrap(np.arctan2(Tg[:, 1], Tg[:, 0]))
+        kap = np.gradient(ang) / 0.8                              # signed curvature, 1/px
+        kap = np.convolve(kap, np.ones(5) / 5, mode="same")
+        hw = r["w"] / 2 / SC
+        for sgn in (1, -1):
+            flag, offs, zs = [], [], []
+            for k in range(len(Q)):
+                q, n = Q[k], Nn[k] * sgn
+                has_sw = at(SIDEWALK, q + n * (hw + 0.5 * SW_PX))
+                off = hw + SW_PX - 0.3 / SC if has_sw else hw + 0.4 / SC
+                edge = q + n * off
+                ok = not any(np.hypot(*(q - c)) < rad for c, rad in junctions) and not at(blocked, edge) \
+                    and not at(blocked, q + n * (off + 1.0))
+                wet = ok and any(at(water, edge + n * t) for t in np.arange(0.5, reach + 0.01, 0.5))
+                # curve outside: the road turns away from this side (curvature sign opposite to the side)
+                bend = ok and r["w"] >= ROAD_WIDTH and abs(kap[k]) > 1.0 / r_min and np.sign(kap[k]) == -sgn
+                flag.append(wet or bend)
+                stats["water"] += wet
+                stats["curve"] += bend and not wet
+                offs.append(off)
+                zs.append(Z_WALK if has_sw else Z_ROAD)
+            # close gaps of up to 2 samples, drop runs shorter than 6 units
+            f = np.array(flag)
+            for k in range(1, len(f) - 2):
+                if not f[k] and f[k - 1] and (f[k + 1] or f[k + 2]):
+                    f[k] = True
+            k = 0
+            while k < len(f):
+                if not f[k]:
+                    k += 1
+                    continue
+                k2 = k
+                while k2 + 1 < len(f) and f[k2 + 1]:
+                    k2 += 1
+                if k2 - k >= 6:
+                    stats["runs"] += 1
+                    pts = []
+                    for j in range(k, k2 + 1):
+                        x, y = to_world(*(Q[j] + Nn[j] * sgn * offs[j]))
+                        pts.append((Vector((x, y, 0)), zs[j]))
+                    for (a, za), (b, zb) in zip(pts, pts[1:]):
+                        D = b - a
+                        if D.length < 1e-4:
+                            continue
+                        T = D.normalized()
+                        N = Vector((-T.y, T.x, 0))
+                        z0 = max(za, zb)
+                        B.sweep(a - T * 0.06, D + T * 0.12, N, 1, 0.06, -0.06,
+                                lambda f_, z0=z0: z0 + 0.85, lambda f_, z0=z0: z0 + 0.55, "Guardrail")
+                    s_acc = 0.0
+                    for j, (a, za) in enumerate(pts):
+                        if j and j < len(pts) - 1 and s_acc < 2.0:
+                            s_acc += (pts[j][0] - pts[j - 1][0]).length
+                            continue
+                        s_acc = 0.0
+                        bot = Z_LAND - 0.3
+                        B.box((a.x, a.y, (za + 0.8 + bot) / 2), (0.16, 0.16, za + 0.8 - bot), 0.0, "Pillar")
+                k = k2 + 1
+    print("GUARDRAILS samples water %(water)d curve %(curve)d runs %(runs)d" % stats)
+    return B.finish("03")
+
+
+def _text_mesh(body, size, extrude, offset=0.0):
+    """Blender text -> mesh (centred on the origin, reading along +X, facing +Z)."""
+    cu = bpy.data.curves.new("txt_" + body, "FONT")
+    cu.body, cu.size, cu.extrude, cu.offset = body, size, extrude, offset
+    cu.align_x, cu.align_y = "CENTER", "CENTER"
+    ob = bpy.data.objects.new("txt_" + body, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    bpy.data.objects.remove(ob)
+    bpy.data.curves.remove(cu)
+    return me
+
+
+def create_club_zone():
+    """The Bombardilo Club block (east of downtown, on the marina channel): a detailed two-storey nightclub with
+    neon art, rooftop sign and lights, VIP entrance with red carpet and ropes, a waterside lounge terrace with DJ
+    booth, sofas and parasols, and a timber boardwalk with railing, string lights and a small pier."""
+    global CLUB_ZONE, CLUB_PALMS, CLUB_DECKS
+    clubs = [r_ for r_, h_, m_, k_ in CITY_BLDS if k_ == "club"]
+    if not clubs:
+        return []
+    x0p, y0p, x1p, y1p = clubs[0]
+    a0, a1 = to_world(x0p, y0p), to_world(x1p + 1, y1p + 1)
+    X0, X1 = min(a0[0], a1[0]), max(a0[0], a1[0])
+    Y0, Y1 = min(a0[1], a1[1]), max(a0[1], a1[1])
+    # outer edge of the sidewalk north of the lot, and the bank of the channel east of it
+    xm, ym = (x0p + x1p) / 2, (y0p + y1p) / 2
+    k = 0
+    while k < 40 and not (EX[int(y0p - k), int(xm)] <= SW_PX):
+        k += 1
+    YS = to_world(xm, y0p - k + 1)[1]
+    k = 0
+    while k < 60 and not water[int(ym), int(x1p + k)]:
+        k += 1
+    XW = to_world(x1p + k - 0.5, ym)[0]
+    print("CLUB lot x %.1f..%.1f y %.1f..%.1f sidewalk %.1f water %.1f" % (X0, X1, Y0, Y1, YS, XW))
+
+    M = ["Club_Wall", "Club_Panel", "Club_PillarHi", "SpeakerFace", "Bomb", "BombHi", "Neon_Orange", "SofaTop",
+         "ChairRed", "Club_Trim", "Club_Pillar", "Club_Glass", "Neon_Pink", "Neon_Cyan", "Neon_Yellow",
+         "Neon_Purple", "Speaker", "SpeakerCone", "Carpet", "Bld_Gold", "RopeRed", "Hedge", "Planter", "Flowers",
+         "Lot_Plaza", "Wood", "WoodDark", "Umbrella", "UmbrellaBlue", "Sofa", "LampPole", "LampLight", "AC_Unit",
+         "Bollard", "Coping"]
+    B = Builder("Club_Bombardilo", M)
+    rng = random.Random(77)
+    zg = Z_WALK + 0.02                        # plaza / terrace / club floor
+    H = 19.0                                  # wall height (two storeys, like the reference)
+    top = zg + H
+    cx1 = XW - 15.0                           # narrow terrace between the club and the boardwalk
+    cx0 = cx1 - 48.0
+    cy1 = Y1 - 2.0
+    cy0 = cy1 - 32.0
+    W = cx1 - cx0
+
+    def boxm(mtx, m):
+        B._tag(bmesh.ops.create_cube(B.bm, size=1.0, matrix=mtx)["verts"], m)
+
+    def seg3(p, q, t, m, d=None):
+        """Square bar of thickness t from p to q (any direction)."""
+        p, q = Vector(p), Vector(q)
+        v = q - p
+        L = v.length
+        if L < 1e-5:
+            return
+        rot = v.normalized().to_track_quat("X", "Z").to_matrix().to_4x4()
+        boxm(Matrix.Translation((p + q) / 2) @ rot @ Matrix.Diagonal((L + t * 0.6, t, d or t, 1.0)), m)
+
+    def cylax(c, r, h, axis, m, seg=12, r2=None):
+        """Cylinder (or cone) whose axis is 'X', 'Y' or 'Z'."""
+        rot = {"X": Matrix.Rotation(math.pi / 2, 4, "Y"), "Y": Matrix.Rotation(math.pi / 2, 4, "X"),
+               "Z": Matrix.Identity(4)}[axis]
+        res = bmesh.ops.create_cone(B.bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r,
+                                    radius2=r if r2 is None else r2, depth=h, matrix=Matrix.Translation(Vector(c)) @ rot)
+        B._tag(res["verts"], m)
+
+    # wall frames: u runs along the wall (left -> right as seen from outside), n = outward normal
+    # (seen from outside, standing in front of the wall: u grows to the right)
+    FACES = {"N": (Vector((cx1, cy1, 0)), Vector((-1, 0, 0)), Vector((0, 1, 0))),
+             "E": (Vector((cx1, cy0, 0)), Vector((0, 1, 0)), Vector((1, 0, 0))),
+             "S": (Vector((cx0, cy0, 0)), Vector((1, 0, 0)), Vector((0, -1, 0))),
+             "W": (Vector((cx0, cy1, 0)), Vector((0, -1, 0)), Vector((-1, 0, 0)))}
+
+    def wp(face, u, z, off=0.0):
+        o, ud, nd = FACES[face]
+        return o + ud * u + nd * off + Vector((0, 0, z))
+
+    def panel(face, u0, u1, z0, z1, off, depth, m):
+        """Box on a wall: from u0..u1 along it, z0..z1 high, standing `off` out, `depth` thick."""
+        o, ud, nd = FACES[face]
+        c = wp(face, (u0 + u1) / 2, (z0 + z1) / 2, off + depth / 2)
+        rot = Matrix((ud, nd, Vector((0, 0, 1)))).transposed().to_4x4()
+        boxm(Matrix.Translation(c) @ rot @ Matrix.Diagonal((abs(u1 - u0), depth, abs(z1 - z0), 1.0)), m)
+
+    def neon(face, pts, m, t=0.22, off=0.08):
+        """Neon tube along a polyline of (u, z) points on a wall."""
+        for (u0, z0_), (u1, z1_) in zip(pts, pts[1:]):
+            seg3(wp(face, u0, z0_, off + t / 2), wp(face, u1, z1_, off + t / 2), t, m)
+
+    def ring(face, u, z, r, m, t=0.22, off=0.08, a0=0.0, a1=math.tau, n=20):
+        pts = [(u + r * math.cos(a0 + (a1 - a0) * i / n), z + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+        neon(face, pts, m, t, off)
+
+    def note(face, u, z, s, m, off=0.08):
+        """A music note in neon: head ring, stem, flag."""
+        ring(face, u, z, 0.45 * s, m, 0.2, off, n=10)
+        neon(face, [(u + 0.45 * s, z), (u + 0.45 * s, z + 2.0 * s), (u + 1.2 * s, z + 1.5 * s)], m, 0.2, off)
+
+    def bolt(face, u, z, s, m, off=0.08):
+        neon(face, [(u - 0.3 * s, z + 1.2 * s), (u + 0.35 * s, z + 0.1 * s), (u - 0.2 * s, z), (u + 0.4 * s, z - 1.2 * s)],
+             m, 0.24, off)
+
+    def disc(face, u, z, off, r_in, r_out, h, m, seg=16):
+        """Cylinder / cone standing out of a wall: r_in on the wall side, r_out on the outer side."""
+        o, ud, nd = FACES[face]
+        rot = nd.to_track_quat("Z", "Y").to_matrix().to_4x4()
+        res = bmesh.ops.create_cone(B.bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r_in, radius2=r_out,
+                                    depth=h, matrix=Matrix.Translation(wp(face, u, z, off + h / 2)) @ rot)
+        B._tag(res["verts"], m)
+
+    def speaker(face, u, z, w, h, off=0.0):
+        """Speaker as in the reference close-up: black cabinet with a bevelled face, a tweeter on top, a big woofer
+        (light surround, dark cone with a ring, dust cap) below and a small badge in the corner."""
+        d = 0.9
+        panel(face, u - w / 2, u + w / 2, z - h / 2, z + h / 2, off, d, "Speaker")
+        panel(face, u - w / 2 + 0.1, u + w / 2 - 0.1, z - h / 2 + 0.1, z + h / 2 - 0.1, off + d, 0.05, "SpeakerFace")
+        f = off + d + 0.05
+        zt, rt = z + h * 0.29, w * 0.17
+        disc(face, u, zt, f, rt, rt, 0.05, "SpeakerCone", 14)
+        disc(face, u, zt, f + 0.05, rt * 0.78, rt * 0.78, 0.03, "Speaker", 12)
+        disc(face, u, zt, f + 0.08, rt * 0.45, rt * 0.2, 0.12, "SpeakerCone", 10)
+        zw, rw = z - h * 0.13, w * 0.37
+        disc(face, u, zw, f, rw, rw, 0.06, "SpeakerCone", 22)                      # surround
+        disc(face, u, zw, f + 0.06, rw * 0.86, rw * 0.86, 0.03, "Speaker", 22)        # cone
+        disc(face, u, zw, f + 0.09, rw * 0.56, rw * 0.56, 0.015, "SpeakerCone", 18)   # ring on the cone
+        disc(face, u, zw, f + 0.105, rw * 0.5, rw * 0.5, 0.015, "Speaker", 18)
+        disc(face, u, zw, f + 0.12, rw * 0.26, rw * 0.18, 0.16, "SpeakerFace", 12)    # dust cap
+        panel(face, u + w / 2 - 0.5, u + w / 2 - 0.22, z - h / 2 + 0.22, z - h / 2 + 0.36, f, 0.03, "AC_Unit")
+
+    # ---------------------------------------------------------------- ground: plaza + terrace + boardwalk
+    B.box(((X0 + XW) / 2, (cy1 + YS) / 2, (zg + Z_LAND - 0.3) / 2), (XW - X0, YS - cy1 + 0.2, zg - Z_LAND + 0.3),
+          0, "Lot_Plaza")
+    B.box(((cx1 + XW) / 2, (Y0 - 4 + cy1) / 2, (zg + Z_LAND - 0.3) / 2), (XW - cx1, cy1 - Y0 + 4, zg - Z_LAND + 0.3),
+          0, "Lot_Plaza")
+    for u in np.arange(X0 + 2, XW - 1, 6.0):                       # paving joints
+        B.box((u, (cy1 + YS) / 2, zg + 0.005), (0.12, YS - cy1, 0.02), 0, "Coping")
+    bw0, bw1 = XW - 1.0, XW + 9.0                                 # boardwalk over the channel
+    by0, by1 = Y0 - 12.0, YS - 1.0
+    B.box(((bw0 + bw1) / 2, (by0 + by1) / 2, zg - 0.15), (bw1 - bw0, by1 - by0, 0.3), 0, "Wood")
+    for y in np.arange(by0 + 0.5, by1, 1.2):                       # plank seams
+        B.box(((bw0 + bw1) / 2, y, zg + 0.005), (bw1 - bw0 - 0.2, 0.08, 0.02), 0, "WoodDark")
+    for y in np.arange(by0 + 1.0, by1, 6.0):                       # pilings
+        for x in (bw0 + 2.0, bw1 - 0.6):
+            B.cyl((x, y, (zg - 0.3 - 1.5) / 2), 0.35, zg - 0.3 + 1.5, "WoodDark", 8)
+    pier_y = Y0 + 6.0                                              # small pier with two bistro tables
+    px0, px1 = bw1, bw1 + 16.0
+    B.box(((px0 + px1) / 2, pier_y, zg - 0.15), (px1 - px0, 6.0, 0.3), 0, "Wood")
+    for x in np.arange(px0 + 3, px1, 5.0):
+        for y in (pier_y - 2.6, pier_y + 2.6):
+            B.cyl((x, y, (zg - 0.3 - 1.5) / 2), 0.3, zg - 0.3 + 1.5, "WoodDark", 8)
+
+    def railing(p, q, posts=2.0):
+        p, q = Vector(p), Vector(q)
+        L = (q - p).length
+        n = max(1, int(L / posts))
+        for i in range(n + 1):
+            c = p + (q - p) * (i / n)
+            B.box((c.x, c.y, zg + 0.55), (0.22, 0.22, 1.1), 0, "WoodDark")
+        seg3((p.x, p.y, zg + 1.1), (q.x, q.y, zg + 1.1), 0.22, "WoodDark")
+        seg3((p.x, p.y, zg + 0.6), (q.x, q.y, zg + 0.6), 0.12, "WoodDark")
+
+    railing((bw1, by0, 0), (bw1, pier_y - 3.0, 0))
+    railing((bw1, pier_y + 3.0, 0), (bw1, by1, 0))
+    railing((bw0, by0, 0), (bw1, by0, 0))
+    railing((px0, pier_y - 3.0, 0), (px1, pier_y - 3.0, 0))
+    railing((px0, pier_y + 3.0, 0), (px1, pier_y + 3.0, 0))
+    railing((px1, pier_y - 3.0, 0), (px1, pier_y + 3.0, 0))
+    # string lights: poles along the boardwalk railing, a sagging line of bulbs between them
+    poles = [Vector((bw1 - 0.3, y, 0)) for y in np.arange(by0 + 1.0, by1, 9.0)]
+    for p in poles:
+        B.cyl((p.x, p.y, zg + 2.4), 0.12, 4.8, "LampPole", 6)
+    for p, q in zip(poles, poles[1:]):
+        prev = None
+        for i in range(13):
+            f = i / 12
+            c = p + (q - p) * f
+            z = zg + 4.7 - 1.1 * 4 * f * (1 - f)
+            cur = Vector((c.x, c.y, z))
+            if prev is not None:
+                seg3(prev, cur, 0.04, "LampPole")
+            if 0 < i < 12:
+                B.box((cur.x, cur.y, z - 0.18), (0.22, 0.22, 0.26), 0, "LampLight")
+            prev = cur
+    # classic lamp posts on the boardwalk and the terrace
+    for x, y in [(bw0 + 1.2, y) for y in np.arange(by0 + 5.0, by1, 14.0)] + [(cx1 + 3.0, Y0 - 2.0)]:
+        B.cyl((x, y, zg + 0.25), 0.35, 0.5, "LampPole", 8)
+        B.cyl((x, y, zg + 2.6), 0.13, 5.0, "LampPole", 8)
+        B.box((x, y, zg + 5.45), (0.75, 0.75, 0.9), 0, "LampLight")
+        B.box((x, y, zg + 6.0), (0.95, 0.95, 0.2), 0, "LampPole")
+    for x in np.arange(px0 + 4, px1 - 1, 7.0):                    # pier tables
+        B.cyl((x, pier_y, zg + 1.0), 0.9, 0.12, "WoodDark", 12)
+        B.cyl((x, pier_y, zg + 0.5), 0.1, 1.0, "LampPole", 6)
+        for dx in (-1.4, 1.4):
+            B.box((x + dx, pier_y, zg + 0.45), (0.8, 0.8, 0.9), 0, "WoodDark")
+
+    # ---------------------------------------------------------------- club body
+    # Read off the reference picture: a compact two-storey box, dark-purple frame with recessed magenta panels,
+    # slate pillars with cyan neon edges (wide on the corners, narrow between the bays), a purple frieze under a
+    # thick dark cornice with a pink and a cyan neon line, a pink neon band at the floor line, three bays on the
+    # street side (waveform + circuits | bomb emblem + entrance | waveform + stage window).
+    D = cy1 - cy0
+    z1 = zg + 7.0                                           # first-floor line
+    zu = (z1 + 0.5 + top - 1.8) / 2                         # middle of the upper storey
+    B.box(((cx0 + cx1) / 2, (cy0 + cy1) / 2, (zg - 0.5 + top) / 2), (W - 0.7, D - 0.7, top - zg + 0.5), 0, "Club_Panel")
+    for face, L in (("N", W), ("E", D), ("S", W), ("W", D)):
+        panel(face, 0, L, zg - 0.3, zg + 1.0, -0.35, 0.6, "Club_Wall")              # plinth
+        panel(face, 0, L, z1 - 0.3, z1 + 0.5, -0.35, 0.5, "Club_Wall")              # floor band
+        panel(face, 0, L, top - 1.8, top, -0.35, 0.55, "Club_Wall")                  # frieze
+        neon(face, [(0.0, z1 + 0.1), (L, z1 + 0.1)], "Neon_Pink", 0.16, 0.2)
+    B.box(((cx0 + cx1) / 2, (cy0 + cy1) / 2, top + 0.7), (W + 1.6, D + 1.6, 1.4), 0, "Club_Trim")              # cornice
+    B.box(((cx0 + cx1) / 2, (cy0 + cy1) / 2, top + 1.55), (W + 1.2, D + 1.2, 0.3), 0, "Club_Pillar")
+    for face, L in (("N", W), ("E", D), ("S", W), ("W", D)):
+        neon(face, [(-0.8, top + 1.05), (L + 0.8, top + 1.05)], "Neon_Pink", 0.24, 0.8)
+        neon(face, [(-0.8, top + 0.4), (L + 0.8, top + 0.4)], "Neon_Cyan", 0.2, 0.8)
+
+    def pillar(face, u, w, corner=False):
+        """Slate pillar as in the reference close-up: stepped base, a shaft with a recessed centre channel holding a
+        cyan tube, a pink tube on each flat strip beside it, light edge mouldings and a stepped capital."""
+        cw = w * 0.36
+        zs0, zs1 = zg + 1.3, top - 1.7
+        for s in (-1, 1):
+            panel(face, *sorted((u + s * cw / 2, u + s * w / 2)), zs0, zs1, -0.2, 1.1, "Club_Pillar")
+            ue = u + s * (w / 2 - 0.06)
+            panel(face, ue - 0.07, ue + 0.07, zs0, zs1, -0.2, 1.13, "Club_PillarHi")              # edge moulding
+            up = u + s * (cw / 2 + (w - cw) / 4)
+            panel(face, up - 0.07, up + 0.07, zs0 + 0.35, zs1 - 0.35, 0.9, 0.12, "Neon_Pink")
+        panel(face, u - cw / 2, u + cw / 2, zs0, zs1, -0.2, 0.8, "Club_Trim")                       # channel
+        panel(face, u - 0.11, u + 0.11, zs0 + 0.25, zs1 - 0.25, 0.6, 0.22, "Neon_Cyan")
+        # base: three steps
+        panel(face, u - w / 2 - 0.35, u + w / 2 + 0.35, zg - 0.3, zg + 0.55, -0.2, 1.55, "Club_Pillar")
+        panel(face, u - w / 2 - 0.2, u + w / 2 + 0.2, zg + 0.55, zg + 0.95, -0.2, 1.4, "Club_PillarHi")
+        panel(face, u - w / 2 - 0.08, u + w / 2 + 0.08, zg + 0.95, zs0, -0.2, 1.22, "Club_Pillar")
+        # capital: three steps growing outwards
+        panel(face, u - w / 2 - 0.08, u + w / 2 + 0.08, zs1, zs1 + 0.35, -0.2, 1.22, "Club_Pillar")
+        panel(face, u - w / 2 - 0.2, u + w / 2 + 0.2, zs1 + 0.35, zs1 + 0.75, -0.2, 1.35, "Club_PillarHi")
+        panel(face, u - w / 2 - 0.35, u + w / 2 + 0.35, zs1 + 0.75, top, -0.2, 1.5, "Club_Pillar")
+
+    PW, pw = 2.6, 1.6                                       # corner / bay pillar widths
+    e1, e2 = W * 0.33, W * 0.66                             # bay pillars on the street side
+    for face, L, mids in (("N", W, (e1, e2)), ("E", D, ()), ("S", W, ()), ("W", D, ())):
+        pillar(face, PW / 2, PW, True)
+        pillar(face, L - PW / 2, PW, True)
+        for u in mids:
+            pillar(face, u, pw)
+    bays = [(PW, e1 - pw / 2), (e1 + pw / 2, e2 - pw / 2), (e2 + pw / 2, W - PW)]
+    bays_n = [0.0, e1, e2, W]                               # used by the planters below
+
+    def waveform(face, u0, u1, zc, amp, m, n=21, mirror=None, t=0.2):
+        for i in range(n):
+            u = u0 + (u1 - u0) * i / (n - 1)
+            f = 1 - abs(i - (n - 1) / 2) / ((n - 1) / 2)
+            h = 0.15 + amp * f * (0.55 + 0.45 * abs(math.sin(i * 1.7)))
+            panel(face, u - t / 2, u + t / 2, zc - (0 if mirror else h), zc + h, 0.1, 0.16, m)
+            if mirror:
+                panel(face, u - t / 2, u + t / 2, zc - h * 0.8, zc - 0.05, 0.1, 0.16, mirror)
+
+    # bay 1 (street, left): cyan waveform upstairs, neon circuit squiggles + bolt + note downstairs
+    a, b = bays[0]
+    waveform("N", a + 1.4, b - 1.4, zu, 1.7, "Neon_Cyan")
+    neon("N", [(a + 0.6, zg + 4.8), (a + 2.0, zg + 4.8), (a + 2.6, zg + 3.8), (a + 4.4, zg + 3.8), (a + 5.0, zg + 5.0),
+               (b - 0.6, zg + 5.0)], "Neon_Cyan", 0.16)
+    neon("N", [(a + 0.6, zg + 2.8), (a + 1.6, zg + 3.4), (a + 3.0, zg + 2.6), (a + 4.6, zg + 3.3), (b - 0.6, zg + 2.5)],
+         "Neon_Pink", 0.16)
+    bolt("N", a + 4.0, zg + 5.8, 0.7, "Neon_Yellow")
+    note("N", b - 2.4, zg + 5.3, 0.6, "Neon_Pink")
+    speaker("N", a + 1.1, top - 3.2, 1.6, 2.4)                                     # wall speaker, top left
+    # bay 2 (street, centre): bomb mascot emblem, canopy, glass doors, speakers
+    a, b = bays[1]
+    uc = (a + b) / 2
+    ze = zu + 0.3
+    cylax(wp("N", uc, ze, 0.3), 1.6, 0.6, "Y", "Club_Trim", 20)                    # bomb body
+    ring("N", uc, ze, 1.65, "Neon_Cyan", 0.2, 0.62, n=20)
+    ring("N", uc, ze + 0.15, 1.85, "Neon_Pink", 0.24, 0.66, a0=0.35, a1=math.pi - 0.35, n=12)   # headphone band
+    for s in (-1, 1):
+        panel("N", uc + s * 1.8 - 0.35, uc + s * 1.8 + 0.35, ze - 0.6, ze + 0.5, 0.6, 0.3, "Neon_Pink")
+        bolt("N", uc + s * 3.4, ze, 0.9, "Neon_Yellow")
+    neon("N", [(uc + 0.9, ze + 1.4), (uc + 1.4, ze + 2.0), (uc + 2.0, ze + 2.1)], "LampPole", 0.12, 0.62)   # fuse
+    for i in range(6):
+        aa = math.tau * i / 6
+        neon("N", [(uc + 2.1, ze + 2.15), (uc + 2.1 + 0.55 * math.cos(aa), ze + 2.15 + 0.55 * math.sin(aa))],
+             "Neon_Yellow", 0.14, 0.62)
+    dw = 5.6
+    panel("N", uc - dw / 2 - 0.3, uc + dw / 2 + 0.3, zg, zg + 5.0, -0.1, 0.35, "LampPole")       # door frame
+    panel("N", uc - dw / 2, uc + dw / 2, zg, zg + 4.75, 0.0, 0.32, "Club_Glass")
+    for u in (uc - dw / 2 + 0.08, uc - 0.08, uc + 0.08, uc + dw / 2 - 0.08):
+        panel("N", u - 0.08, u + 0.08, zg, zg + 4.75, 0.3, 0.06, "LampPole")
+    for s in (-1, 1):
+        panel("N", uc + s * 0.45 - 0.06, uc + s * 0.45 + 0.06, zg + 1.8, zg + 3.0, 0.36, 0.12, "AC_Unit")   # handles
+    zc = zg + 5.6                                                                   # canopy
+    panel("N", uc - dw / 2 - 1.4, uc + dw / 2 + 1.4, zc, zc + 0.75, 0.0, 3.0, "Club_Trim")
+    neon("N", [(uc - dw / 2 - 1.4, zc + 0.5), (uc + dw / 2 + 1.4, zc + 0.5)], "Neon_Pink", 0.22, 3.0)
+    neon("N", [(uc - dw / 2 - 1.4, zc + 0.15), (uc + dw / 2 + 1.4, zc + 0.15)], "Neon_Purple", 0.18, 3.0)
+    for s in (-1, 1):
+        seg3(wp("N", uc + s * (dw / 2 + 0.6), zc + 2.6, 0.1), wp("N", uc + s * (dw / 2 + 0.6), zc + 0.75, 2.8), 0.1,
+             "LampPole")
+        speaker("N", uc + s * (dw / 2 + 1.1), zg + 1.6, 1.4, 3.0, 0.0)
+    # bay 3 (street, right): pink + cyan mirrored waveform upstairs, stage window with light beams downstairs
+    a, b = bays[2]
+    waveform("N", a + 1.2, b - 1.2, zu, 1.3, "Neon_Pink", mirror="Neon_Cyan")
+    panel("N", a + 0.7, b - 0.7, zg + 1.3, z1 - 0.6, -0.05, 0.2, "Club_Glass")
+    neon("N", [(a + 0.7, zg + 1.3), (a + 0.7, z1 - 0.6), (b - 0.7, z1 - 0.6), (b - 0.7, zg + 1.3)], "Neon_Purple", 0.16)
+    for i, m_ in enumerate(("Neon_Cyan", "Neon_Purple", "Neon_Cyan", "Neon_Purple")):
+        u = a + 1.8 + i * (b - a - 3.6) / 3
+        panel("N", u - 0.3, u + 0.3, z1 - 1.3, z1 - 0.7, 0.2, 0.4, "Speaker")           # stage lamp
+        for s in (-0.9, 0.9):
+            neon("N", [(u, z1 - 1.3), (u + s, zg + 1.6)], m_, 0.12, 0.2)
+    speaker("N", b - 1.1, top - 3.2, 1.6, 2.4)
+    # red carpet to the sidewalk, gold stanchions with red ropes
+    ucx = wp("N", uc, 0).x
+    B.box((ucx, (cy1 + YS - 0.6) / 2, zg + 0.03), (3.0, YS - 0.6 - cy1, 0.04), 0, "Carpet")
+    for s in (-1, 1):
+        ys = list(np.arange(cy1 + 1.2, YS - 0.8, 2.2))
+        for y in ys:
+            B.cyl((ucx + s * 2.2, y, zg + 0.05), 0.35, 0.1, "Bld_Gold", 10)
+            B.cyl((ucx + s * 2.2, y, zg + 0.65), 0.09, 1.2, "Bld_Gold", 8)
+            B.cyl((ucx + s * 2.2, y, zg + 1.32), 0.17, 0.2, "Bld_Gold", 8)
+        for ya, yb in zip(ys, ys[1:]):
+            for i in range(6):
+                f0, f1 = i / 6, (i + 1) / 6
+                z0_ = zg + 1.15 - 0.35 * 4 * f0 * (1 - f0)
+                z1_ = zg + 1.15 - 0.35 * 4 * f1 * (1 - f1)
+                seg3((ucx + s * 2.2, ya + (yb - ya) * f0, z0_), (ucx + s * 2.2, ya + (yb - ya) * f1, z1_),
+                     0.1, "RopeRed")
+    # planters with hedges and flowers along the front, bollards at the plaza edge
+    for u0, u1 in ((bays_n[0] + 1.6, bays_n[1] - 1.6), (bays_n[2] + 1.6, bays_n[3] - 1.6)):
+        panel("N", u0, u1, zg, zg + 0.8, 0.0, 1.4, "Planter")
+        n_ = int((u1 - u0) / 1.2)
+        for i in range(n_):
+            u = u0 + 0.6 + i * (u1 - u0 - 1.2) / max(n_ - 1, 1)
+            hh = rng.uniform(0.6, 0.95)
+            panel("N", u - 0.62, u + 0.62, zg + 0.8, zg + 0.8 + hh, 0.1, 1.2, "Hedge")
+            if i % 2:
+                panel("N", u - 0.2, u + 0.2, zg + 0.8 + hh, zg + 1.0 + hh, 0.4, 0.4, "Flowers")
+    for x in np.arange(X0 + 2.0, XW - 2.0, 4.0):
+        if abs(x - ucx) < 3.5:
+            continue
+        B.cyl((x, YS - 0.5, zg + 0.5), 0.22, 1.0, "Bollard", 8)
+    # terrace side (E, u = 0 at the back corner): big neon headphones upstairs, notes, side door, fire escape
+    a, b = PW, D - PW
+    uc = a + (b - a) * 0.55
+    ring("E", uc, zu, 2.4, "Neon_Cyan", 0.28, a0=0.15, a1=math.pi - 0.15, n=16)
+    ring("E", uc, zu, 2.0, "Neon_Pink", 0.16, a0=0.3, a1=math.pi - 0.3, n=14)
+    for s in (-1, 1):
+        panel("E", uc + s * 2.4 - 0.75, uc + s * 2.4 + 0.75, zu - 2.0, zu + 0.2, 0.1, 0.35, "Neon_Pink")
+        panel("E", uc + s * 2.4 - 0.45, uc + s * 2.4 + 0.45, zu - 1.7, zu - 0.1, 0.45, 0.12, "Club_Trim")
+    note("E", uc - 4.0, zu + 0.6, 0.7, "Neon_Yellow")
+    note("E", uc + 4.2, zu - 0.4, 0.6, "Neon_Pink")
+    note("E", b - 3.0, zg + 3.6, 0.9, "Neon_Yellow")
+    neon("E", [(a + 14.0, zg + 5.4), (a + 15.8, zg + 6.2), (a + 17.4, zg + 5.4), (a + 19.0, zg + 6.2)], "Neon_Cyan", 0.15)
+    speaker("E", b - 1.2, top - 3.2, 1.6, 2.4)
+    panel("E", a + 9.6, a + 12.2, zg, zg + 4.2, -0.05, 0.25, "LampPole")                 # side door
+    panel("E", a + 9.8, a + 12.0, zg, zg + 4.0, 0.0, 0.22, "Club_Glass")
+    bz = z1 + 0.5                                                                       # fire-escape landing
+    fa, fb = a + 0.2, a + 4.6
+    panel("E", fa, fb, bz - 0.15, bz, 0.0, 2.2, "LampPole")
+    for u in np.arange(fa, fb + 0.01, (fb - fa) / 6):
+        panel("E", u - 0.05, u + 0.05, bz, bz + 1.1, 2.1, 0.1, "LampPole")
+    panel("E", fa, fb, bz + 1.05, bz + 1.15, 2.1, 0.1, "LampPole")
+    panel("E", fa + 1.0, fb - 1.0, bz, bz + 3.6, 0.02, 0.12, "Club_Glass")
+    # back and west walls: a few neon accents so no side is blank
+    note("S", W * 0.3, zu - 1.0, 1.0, "Neon_Cyan")
+    waveform("S", W * 0.45, W * 0.8, zu, 1.0, "Neon_Pink", n=13)
+    ring("W", D / 2, zu, 1.8, "Neon_Cyan", 0.22, n=18)
+    bolt("W", D / 2 - 4.0, zu, 0.9, "Neon_Yellow")
+
+    # ---------------------------------------------------------------- rooftop: AC units, spotlights, dish, the sign
+    def ac(x, y):
+        B.box((x, y, top + 2.7), (3.2, 2.4, 2.0), 0, "AC_Unit")
+        cylax((x, y + 1.22, top + 2.7), 0.75, 0.06, "Y", "Speaker", 14)
+        for k_ in range(4):
+            B.box((x, y + 1.24, top + 2.15 + k_ * 0.35), (2.6, 0.04, 0.06), 0, "AC_Unit")
+
+    ac(cx1 - 5.0, cy1 - 3.5)                                # the two units the picture shows by the sign
+    ac(cx0 + 5.0, cy1 - 3.5)
+    ac(cx0 + 9.0, cy0 + 4.0)
+
+    def spot(x, y, aim):
+        B.box((x, y, top + 2.0), (0.8, 0.8, 0.6), 0, "Speaker")
+        seg3((x - 0.35, y, top + 2.2), (x - 0.35, y, top + 3.0), 0.12, "Speaker")
+        seg3((x + 0.35, y, top + 2.2), (x + 0.35, y, top + 3.0), 0.12, "Speaker")
+        m_ = Matrix.Translation(Vector((x, y, top + 3.0))) @ aim
+        res = bmesh.ops.create_cone(B.bm, cap_ends=True, cap_tris=False, segments=12, radius1=0.5, radius2=0.7,
+                                    depth=1.3, matrix=m_)
+        B._tag(res["verts"], "Speaker")
+        cap = m_ @ Matrix.Translation(Vector((0, 0, 0.66)))
+        res = bmesh.ops.create_cone(B.bm, cap_ends=True, cap_tris=False, segments=12, radius1=0.62, radius2=0.62,
+                                    depth=0.06, matrix=cap)
+        B._tag(res["verts"], "LampLight")
+
+    spot(cx1 - 1.3, cy1 - 1.3, Matrix.Rotation(-0.45, 4, "X") @ Matrix.Rotation(-0.3, 4, "Y"))
+    spot(cx0 + 1.3, cy1 - 1.3, Matrix.Rotation(-0.45, 4, "X") @ Matrix.Rotation(0.3, 4, "Y"))
+    spot(cx0 + 1.3, cy0 + 1.3, Matrix.Rotation(0.4, 4, "X") @ Matrix.Rotation(0.3, 4, "Y"))
+    spot(cx1 - 1.3, cy0 + 1.3, Matrix.Rotation(0.4, 4, "X") @ Matrix.Rotation(-0.3, 4, "Y"))
+    dish = Matrix.Translation(Vector((cx0 + 2.4, cy1 - 8.0, top + 3.6))) @ Matrix.Rotation(-0.8, 4, "Y")
+    res = bmesh.ops.create_cone(B.bm, cap_ends=True, cap_tris=False, segments=14, radius1=0.15, radius2=1.1,
+                                depth=0.45, matrix=dish)
+    B._tag(res["verts"], "AC_Unit")
+    B.cyl((cx0 + 2.4, cy1 - 8.0, top + 2.6), 0.1, 2.0, "LampPole", 6)
+    B.cyl((cx0 + 4.0, cy1 - 9.5, top + 4.2), 0.05, 5.0, "LampPole", 4)                  # antenna mast
+    for k_ in range(3):
+        B.box((cx0 + 4.0, cy1 - 9.5, top + 5.0 + k_ * 0.8), (1.4 - k_ * 0.3, 0.06, 0.06), 0, "LampPole")
+
+    # the sign (reference close-up): a dark badge shaped like a wide rounded panel with the bomb's round body rising
+    # out of its top, outlined by a pink neon tube with a cyan one inside; the bomb dome with fuse and a yellow star
+    # spark; BOMBARDILO in yellow with an orange rim across the middle, CLUB in cyan below; notes and a bolt in the
+    # corners; standing on two splayed lattice legs. Sign-local coordinates: u to the viewer's right, v up.
+    SW = W * 0.46
+    Hs = SW * 0.5
+    rc = Hs * 0.3
+    Rb = SW * 0.19
+    sx = wp("N", W * 0.5, 0).x
+    sy = cy1 - 2.2
+    zb = top + 3.6                                          # bottom edge of the panel
+    bc = (0.0, Hs + 0.3)                                    # bomb centre
+    yf = sy + 0.45                                          # front face of the badge
+
+    def to_w(u, v, y):
+        return Vector((sx - u, y, zb + v))                  # the sign faces +Y: the viewer's right is -X
+
+    def in_shape(u, v):
+        if (u - bc[0]) ** 2 + (v - bc[1]) ** 2 <= Rb * Rb:
+            return True
+        if abs(u) > SW / 2 or v < 0 or v > Hs:
+            return False
+        du = max(abs(u) - (SW / 2 - rc), 0.0)
+        dv = max(rc - v, v - (Hs - rc), 0.0)
+        return du * du + dv * dv <= rc * rc
+
+    def prism(pts, c, y0, y1, m):
+        """Flat shape (fan around c, which must see every point) extruded between y0 and y1."""
+        cf, cb = B.bm.verts.new(to_w(c[0], c[1], y1)), B.bm.verts.new(to_w(c[0], c[1], y0))
+        vf = [B.bm.verts.new(to_w(u, v, y1)) for u, v in pts]
+        vb = [B.bm.verts.new(to_w(u, v, y0)) for u, v in pts]
+        fs = []
+        for i in range(len(pts)):
+            j = (i + 1) % len(pts)
+            fs += [B.bm.faces.new((cf, vf[i], vf[j])), B.bm.faces.new((cb, vb[j], vb[i])),
+                   B.bm.faces.new((vf[i], vb[i], vb[j], vf[j]))]
+        for f in fs:
+            f.material_index = M.index(m)
+        bmesh.ops.recalc_face_normals(B.bm, faces=fs)
+
+    c0 = (0.0, Hs * 0.55)
+    outline = []
+    NS = 160
+    for i in range(NS):
+        th = math.tau * i / NS
+        lo, hi = 0.0, SW
+        for _ in range(28):
+            mid = (lo + hi) / 2
+            if in_shape(c0[0] + mid * math.cos(th), c0[1] + mid * math.sin(th)):
+                lo = mid
+            else:
+                hi = mid
+        outline.append((c0[0] + lo * math.cos(th), c0[1] + lo * math.sin(th)))
+    prism(outline, c0, sy - 0.45, yf, "Club_Trim")
+
+    def offset_line(pts, d):
+        out_ = []
+        n = len(pts)
+        for i in range(n):
+            (pu, pv), (qu, qv) = pts[i - 1], pts[(i + 1) % n]
+            L = math.hypot(qu - pu, qv - pv) or 1.0
+            out_.append((pts[i][0] + d * (qv - pv) / L, pts[i][1] - d * (qu - pu) / L))
+        return out_
+
+    def tube(pts, y, t, m):
+        for i in range(len(pts)):
+            (au, av), (bu_, bv_) = pts[i], pts[(i + 1) % len(pts)]
+            seg3(to_w(au, av, y), to_w(bu_, bv_, y), t, m)
+
+    tube(offset_line(outline, -0.3), yf + 0.22, 0.44, "Neon_Pink")
+    tube(offset_line(outline, -1.05), yf + 0.15, 0.26, "Neon_Cyan")
+    # bomb dome with a highlight, fuse cap, fuse and the star spark
+    sph = bmesh.ops.create_uvsphere(B.bm, u_segments=24, v_segments=14, radius=Rb * 0.74,
+                                    matrix=Matrix.Translation(to_w(bc[0], bc[1], yf)) @ Matrix.Diagonal((1, 0.42, 1, 1)))
+    B._tag(sph["verts"], "Bomb")
+    sph = bmesh.ops.create_uvsphere(B.bm, u_segments=10, v_segments=6, radius=Rb * 0.16,
+                                    matrix=Matrix.Translation(to_w(bc[0] - Rb * 0.3, bc[1] + Rb * 0.32, yf + Rb * 0.22))
+                                    @ Matrix.Diagonal((1.3, 0.4, 0.8, 1)))
+    B._tag(sph["verts"], "BombHi")
+    fa_ = math.radians(52)
+    p1 = (bc[0] + Rb * 0.7 * math.cos(fa_), bc[1] + Rb * 0.7 * math.sin(fa_))
+    p2 = (bc[0] + Rb * 0.95 * math.cos(fa_), bc[1] + Rb * 0.95 * math.sin(fa_))
+    seg3(to_w(*p1, yf), to_w(*p2, yf), 0.9, "Club_Pillar", 0.9)
+    p3 = (p2[0] + 0.5, p2[1] + 0.9)
+    seg3(to_w(*p2, yf), to_w(*p3, yf), 0.16, "Bld_Gold")
+    sc_c = (p3[0] + 0.6, p3[1] + 0.8)
+    for r_o, r_i, m_, y0_, y1_ in ((1.9, 0.85, "Neon_Orange", yf - 0.1, yf + 0.2), (1.5, 0.65, "Neon_Yellow", yf, yf + 0.35)):
+        star = [(sc_c[0] + (r_o if k % 2 == 0 else r_i) * math.cos(math.pi / 2 + k * math.pi / 5),
+                 sc_c[1] + (r_o if k % 2 == 0 else r_i) * math.sin(math.pi / 2 + k * math.pi / 5)) for k in range(10)]
+        prism(star, sc_c, y0_, y1_, m_)
+    # lettering: yellow with an orange rim, cyan with a purple rim
+    rot = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
+    for txt, wfrac, v, m_, rim in (("BOMBARDILO", 0.84, Hs * 0.47, "Neon_Yellow", "Neon_Orange"),
+                                   ("CLUB", 0.34, Hs * 0.17, "Neon_Cyan", "Neon_Purple")):
+        base = _text_mesh(txt, 1.0, 0.1)
+        xs = [p.co.x for p in base.vertices]
+        ys_ = [p.co.y for p in base.vertices]
+        sc_ = SW * wfrac / max(max(xs) - min(xs), 1e-3)
+        cxx, cyy = (max(xs) + min(xs)) / 2, (max(ys_) + min(ys_)) / 2
+        bpy.data.meshes.remove(base)
+        for off_, mat_, yy in ((0.07, rim, yf + 0.2), (0.0, m_, yf + 0.42)):
+            me = _text_mesh(txt, 1.0, 0.1, off_)
+            tmp = bmesh.new()
+            tmp.from_mesh(me)
+            bmesh.ops.transform(tmp, matrix=Matrix.Translation(to_w(0.0, v, yy)) @ rot @
+                                Matrix.Diagonal((sc_, sc_, 1.0, 1.0)) @ Matrix.Translation(Vector((-cxx, -cyy, 0))),
+                                verts=tmp.verts)
+            tmp_me = bpy.data.meshes.new("tmp_txt")
+            tmp.to_mesh(tmp_me)
+            tmp.free()
+            nv = len(B.bm.verts)
+            B.bm.from_mesh(tmp_me)
+            B.bm.verts.ensure_lookup_table()
+            B._tag(B.bm.verts[nv:], mat_)
+            bpy.data.meshes.remove(tmp_me)
+            bpy.data.meshes.remove(me)
+
+    def snote(u, v, s, m, double=False):
+        y = yf + 0.3
+        cylax(to_w(u, v, y), 0.55 * s, 0.32, "Y", m, 14)
+        seg3(to_w(u + 0.48 * s, v, y), to_w(u + 0.48 * s, v + 2.3 * s, y), 0.26 * s, m)
+        if double:
+            cylax(to_w(u + 1.6 * s, v - 0.3 * s, y), 0.55 * s, 0.32, "Y", m, 14)
+            seg3(to_w(u + 2.08 * s, v - 0.3 * s, y), to_w(u + 2.08 * s, v + 2.0 * s, y), 0.26 * s, m)
+            seg3(to_w(u + 0.48 * s, v + 2.3 * s, y), to_w(u + 2.08 * s, v + 2.0 * s, y), 0.5 * s, m)
+        else:
+            seg3(to_w(u + 0.48 * s, v + 2.3 * s, y), to_w(u + 1.25 * s, v + 1.6 * s, y), 0.24 * s, m)
+
+    snote(-SW * 0.4, Hs * 0.68, 1.1, "Neon_Pink", True)       # top left
+    snote(-SW * 0.36, Hs * 0.06, 1.0, "Neon_Pink", True)      # bottom left
+    snote(SW * 0.2, Hs * 0.7, 1.0, "Neon_Pink", True)         # top right, beside the bomb
+    snote(SW * 0.27, Hs * 0.08, 1.0, "Neon_Yellow")           # right of CLUB
+    bu0, bv0 = SW * 0.38, Hs * 0.82                            # bolt, top right
+    for (a_u, a_v), (b_u, b_v) in (((0.5, 1.7), (-0.5, 0.0)), ((-0.5, 0.0), (0.5, 0.0)), ((0.5, 0.0), (-0.4, -1.7))):
+        for mm, tt, yy in (("Neon_Orange", 0.62, yf + 0.2), ("Neon_Yellow", 0.42, yf + 0.35)):
+            seg3(to_w(bu0 + a_u, bv0 + a_v, yy), to_w(bu0 + b_u, bv0 + b_v, yy), tt, mm)
+    # two splayed lattice legs, each a pair of trusses with cross ties
+    zf = top + 1.7
+    for s in (-1, 1):
+        xa = sx + s * SW * 0.3
+        planes = (sy - 0.9, sy - 2.6)
+        for yy in planes:
+            o_a, o_b = Vector((xa + s * 2.4, yy, zf)), Vector((xa - s * 0.6, yy, zf))
+            i_a, i_b = Vector((xa + s * 0.7, yy, zb + 1.2)), Vector((xa - s * 0.5, yy, zb + 1.2))
+            seg3(o_a, i_a, 0.3, "LampPole")
+            seg3(o_b, i_b, 0.3, "LampPole")
+            for k_ in range(6):
+                f0, f1 = k_ / 6, (k_ + 1) / 6
+                seg3(o_a.lerp(i_a, f0), o_b.lerp(i_b, f1), 0.12, "LampPole")
+                seg3(o_b.lerp(i_b, f1), o_a.lerp(i_a, f1), 0.12, "LampPole")
+        for k_ in range(4):
+            f0 = (k_ + 0.5) / 4
+            pa = Vector((xa + s * 2.4, 0, zf)).lerp(Vector((xa + s * 0.7, 0, zb + 1.2)), f0)
+            seg3((pa.x, planes[0], pa.z), (pa.x, planes[1], pa.z), 0.12, "LampPole")
+        B.box((xa + s * 0.9, (planes[0] + planes[1]) / 2, zf - 0.05), (4.2, 2.4, 0.2), 0, "LampPole")      # foot plate
+
+    # ---------------------------------------------------------------- terrace (reference close-up)
+    # A narrow strip between the club's side wall and the boardwalk: lounge booths against the wall, a column of
+    # parasol tables, an L-shaped hedge in a concrete planter closing it to the street and to the boardwalk, the DJ
+    # kiosk at the back under the fire-escape landing; on the boardwalk: tall bar tables with stools, topiary pots.
+    tx0, tx1 = cx1 + 0.8, XW - 1.0
+    # DJ kiosk at the back of the terrace, open towards the street like in the reference: back wall at the back,
+    # one side against the club wall, the desk along the open front, speakers on the front corners, stools before it
+    kx0, kx1 = tx0 + 0.2, tx0 + 7.4
+    ky0, ky1 = cy0 + 4.0, cy0 + 10.0
+    kx, ky = (kx0 + kx1) / 2, (ky0 + ky1) / 2
+    B.box((kx, ky + 0.3, zg + 0.2), (kx1 - kx0 + 0.6, ky1 - ky0 + 0.6, 0.4), 0, "Club_Trim")          # stage step
+    B.box((kx, ky0 + 0.25, zg + 2.6), (kx1 - kx0, 0.5, 4.4), 0, "Club_Trim")                         # back wall
+    for xx in (kx0 + 0.25, kx1 - 0.25):
+        B.box((xx, ky, zg + 2.6), (0.5, ky1 - ky0, 4.4), 0, "Club_Trim")                             # side walls
+    B.box((kx, ky0 + 0.53, zg + 3.3), (kx1 - kx0 - 1.6, 0.06, 2.2), 0, "Club_Glass")                 # glowing window
+    for i, m_ in enumerate(("Neon_Pink", "Neon_Cyan")):
+        B.box((kx, ky0 + 0.58, zg + 2.1 + i * 2.5), (kx1 - kx0 - 1.4, 0.08, 0.14), 0, m_)
+    B.box((kx, ky + 0.3, zg + 5.0), (kx1 - kx0 + 1.2, ky1 - ky0 + 1.4, 0.4), 0, "Club_Trim")         # roof
+    B.box((kx, ky1 + 1.0, zg + 5.05), (kx1 - kx0 + 1.2, 0.14, 0.3), 0, "Neon_Pink")
+    B.box((kx, ky1 + 1.0, zg + 4.72), (kx1 - kx0 + 1.2, 0.1, 0.16), 0, "Neon_Cyan")
+    B.box((kx, ky1 - 1.2, zg + 1.05), (kx1 - kx0 - 1.8, 1.4, 1.3), 0, "Speaker")                      # DJ desk
+    B.box((kx, ky1 - 1.2, zg + 1.75), (kx1 - kx0 - 1.6, 1.6, 0.1), 0, "Club_Trim")
+    for i, m_ in enumerate(("Neon_Cyan", "Neon_Pink")):
+        B.box((kx, ky1 - 0.48, zg + 0.75 + i * 0.5), (kx1 - kx0 - 2.0, 0.06, 0.14), 0, m_)
+    for s in (-1, 1):
+        B.cyl((kx + s * 1.2, ky1 - 1.2, zg + 1.85), 0.5, 0.08, "SpeakerCone", 14)                   # decks
+        sxk = kx + s * ((kx1 - kx0) / 2 + 0.2)
+        B.box((sxk, ky1 + 0.4, zg + 1.6), (1.3, 1.0, 2.8), 0, "Speaker")                             # floor speakers
+        for zz, rr in ((zg + 2.3, 0.3), (zg + 1.3, 0.45)):
+            cylax((sxk, ky1 + 0.92, zz), rr, 0.06, "Y", "SpeakerCone", 12)
+    for k_ in range(3):                                                                              # bar stools
+        x = kx - 2.0 + k_ * 2.0
+        B.cyl((x, ky1 + 2.4, zg + 0.6), 0.07, 1.2, "LampPole", 6)
+        B.cyl((x, ky1 + 2.4, zg + 1.25), 0.38, 0.14, "Sofa", 10)
+    # lounge booths against the wall: U-shaped, light cushion tops, coloured under-glow, black table with a candle
+    for i, yc in enumerate((cy1 - 3.6, cy1 - 9.2, cy1 - 14.8)):
+        bx0, L_ = tx0 + 0.2, 4.6
+        B.box((bx0 + 1.6, yc, zg + 0.06), (3.1, L_ + 0.3, 0.08), 0, "Neon_Purple" if i % 2 == 0 else "Neon_Cyan")
+        B.box((bx0 + 0.35, yc, zg + 1.0), (0.7, L_, 2.0), 0, "Sofa")                                 # back
+        B.box((bx0 + 0.35, yc, zg + 2.05), (0.8, L_ + 0.05, 0.14), 0, "SofaTop")
+        B.box((bx0 + 1.4, yc, zg + 0.4), (1.6, L_ - 1.2, 0.7), 0, "Sofa")                            # seat
+        B.box((bx0 + 1.4, yc, zg + 0.8), (1.6, L_ - 1.2, 0.14), 0, "SofaTop")
+        for s in (-1, 1):                                                                            # arms
+            B.box((bx0 + 1.6, yc + s * (L_ / 2 - 0.3), zg + 0.65), (2.6, 0.6, 1.2), 0, "Sofa")
+            B.box((bx0 + 1.6, yc + s * (L_ / 2 - 0.3), zg + 1.3), (2.65, 0.65, 0.12), 0, "SofaTop")
+        B.box((bx0 + 3.9, yc, zg + 0.42), (1.3, 1.8, 0.8), 0, "Speaker")                            # coffee table
+        B.box((bx0 + 3.9, yc, zg + 0.85), (1.45, 1.95, 0.06), 0, "Club_Trim")
+        B.cyl((bx0 + 3.9, yc, zg + 1.03), 0.16, 0.3, "LampLight", 8)                                # candle
+    # parasol tables in one column
+    ux = tx0 + 8.0
+    for yc in (cy1 - 4.2, cy1 - 10.0, cy1 - 15.8):
+        B.cyl((ux, yc, zg + 0.05), 0.45, 0.1, "LampPole", 10)
+        B.cyl((ux, yc, zg + 0.5), 0.09, 1.0, "LampPole", 6)
+        B.cyl((ux, yc, zg + 1.05), 1.0, 0.12, "Wood", 14)
+        for a in range(4):
+            aa = a * math.pi / 2 + math.pi / 4
+            px_, py_ = ux + 1.55 * math.cos(aa), yc + 1.55 * math.sin(aa)
+            B.box((px_, py_, zg + 0.38), (0.7, 0.7, 0.76), aa, "WoodDark")
+            B.box((px_, py_, zg + 0.8), (0.75, 0.75, 0.1), aa, "ChairRed")
+            B.box((ux + 1.9 * math.cos(aa), yc + 1.9 * math.sin(aa), zg + 1.25), (0.12, 0.75, 0.9), aa, "WoodDark")
+        B.cyl((ux, yc, zg + 2.3), 0.07, 3.6, "LampPole", 6)
+        n_ = 12
+        for k_ in range(n_):                                                                         # canopy + valance
+            a, b = math.tau * k_ / n_, math.tau * (k_ + 1) / n_
+            m_ = M.index("Umbrella" if k_ % 2 else "UmbrellaBlue")
+            ra, rb_ = (ux + 2.5 * math.cos(a), yc + 2.5 * math.sin(a)), (ux + 2.5 * math.cos(b), yc + 2.5 * math.sin(b))
+            quads = [[(ux, yc, zg + 4.3), (ra[0], ra[1], zg + 3.45), (rb_[0], rb_[1], zg + 3.45)],
+                     [(ra[0], ra[1], zg + 3.45), (ra[0], ra[1], zg + 3.15), (rb_[0], rb_[1], zg + 3.15),
+                      (rb_[0], rb_[1], zg + 3.45)]]
+            for q in quads:
+                v = [B.bm.verts.new(Vector(p)) for p in q]
+                f = B.bm.faces.new(v)
+                f.material_index = m_
+                f2 = B.bm.faces.new([B.bm.verts.new(p.co - Vector((0, 0, 0.04))) for p in v[::-1]])
+                f2.material_index = m_
+        B.box((ux, yc, zg + 4.35), (0.2, 0.2, 0.2), 0, "Umbrella")
+
+    def hedge_run(xa, ya, xb, yb):
+        """Boxy hedge in a concrete planter between two points (axis aligned), with soft bumps on top."""
+        cx_, cy_ = (xa + xb) / 2, (ya + yb) / 2
+        lx, ly = abs(xb - xa) + 1.6, abs(yb - ya) + 1.6
+        B.box((cx_, cy_, zg + 0.4), (lx, ly, 0.8), 0, "Planter")
+        B.box((cx_, cy_, zg + 0.82), (lx + 0.1, ly + 0.1, 0.06), 0, "Coping")
+        B.box((cx_, cy_, zg + 1.35), (lx - 0.3, ly - 0.3, 1.1), 0, "Hedge")
+        L = max(abs(xb - xa), abs(yb - ya))
+        for k_ in range(int(L / 1.3) + 1):
+            f = k_ / max(int(L / 1.3), 1)
+            B.rock((xa + (xb - xa) * f, ya + (yb - ya) * f, zg + 1.95), 0.6, rng, "Hedge")
+
+    hx, hy = tx1 - 0.9, cy1 + 1.0                                     # L hedge: street side, then the boardwalk side
+    hedge_run(tx0 + 5.8, hy, hx, hy)
+    hedge_run(hx, hy - 1.6, hx, cy1 - 12.0)
+    for y in np.arange(cy1 - 15.0, Y0 - 1.0, -4.0):                   # topiary pots further back
+        B.cyl((hx, y, zg + 0.5), 0.65, 1.0, "Planter", 12)
+        B.cyl((hx, y, zg + 1.02), 0.72, 0.08, "Coping", 12)
+        B.rock((hx, y, zg + 1.85), 0.95, rng, "Hedge")
+    for x in np.arange(tx0, tx1 - 2.0, 1.4):                       # hedge along the south edge
+        B.box((x, Y0 - 3.4, zg + 0.45), (1.3, 1.0, 0.9), 0, "Planter")
+        B.box((x, Y0 - 3.4, zg + 1.25), (1.3, 1.1, rng.uniform(0.6, 0.9)), 0, "Hedge")
+    # boardwalk bar tables: tall round tables with two stools each, away from the pier
+    bxm = (bw0 + bw1) / 2 + 0.4
+    for y in np.arange(by0 + 4.0, by1 - 2.0, 5.5):
+        if abs(y - pier_y) < 4.5:
+            continue
+        B.cyl((bxm, y, zg + 0.05), 0.5, 0.1, "LampPole", 10)
+        B.cyl((bxm, y, zg + 1.05), 0.1, 2.0, "LampPole", 6)
+        B.cyl((bxm, y, zg + 2.1), 0.85, 0.12, "Wood", 14)
+        for s in (-1, 1):
+            B.cyl((bxm, y + s * 1.45, zg + 0.75), 0.07, 1.5, "LampPole", 6)
+            B.cyl((bxm, y + s * 1.45, zg + 1.55), 0.42, 0.14, "WoodDark", 10)
+            B.cyl((bxm, y + s * 1.45, zg + 0.55), 0.3, 0.05, "LampPole", 8)
+    for x, y in ((X0 + 2.5, cy1 + 2.0), (cx0 - 2.0, cy1 + 2.0)):      # potted shrubs on the street plaza
+        B.cyl((x, y, zg + 0.5), 0.6, 1.0, "Planter", 10)
+        B.rock((x, y, zg + 1.6), 0.95, rng, "Hedge")
+    out = B.finish("06")
+    CLUB_ZONE = (X0 - 2, Y0 - 14, XW + 30, YS)
+    CLUB_DECKS = [(bw0, by0, bw1, by1), (px0, pier_y - 3.0, px1, pier_y + 3.0)]   # the seawall stays off these
+    CLUB_PALMS = [(tx0 + 9.0, cy0 + 1.5), (X0 + 8.0, cy1 - 6.0), (X0 + 20.0, cy0 + 5.0), (X0 + 33.0, cy1 - 17.0)]
+    print("CLUB built: %d objects" % len(out))
+    return out
+
+
+def speedboat(B, p, t_, s_):
+    """Open runabout as in the marina reference: white hull with a navy stripe, blue seats, windscreen, outboard."""
+    n_ = Vector((-t_.y, t_.x, 0))
+    L, W = 9.0 * s_, 3.3 * s_
+    hull = [(-L / 2, -W / 2), (L * 0.2, -W / 2), (L * 0.4, -W * 0.28), (L / 2, 0), (L * 0.4, W * 0.28),
+            (L * 0.2, W / 2), (-L / 2, W / 2)]
+    fr = (p, t_, n_)
+    prism(B, fr, hull, [(x * 0.86, y * 0.45) for x, y in hull], 1.15, -0.45, "BoatHull")
+    stripe = [(x * 1.01 + (0.03 if x < 0 else 0), y * 1.04) for x, y in hull]
+    prism(B, fr, stripe, stripe, 0.8, 0.5, "BoatStripe")
+    inner = [(x * 0.86, y * 0.78) for x, y in hull]
+    prism(B, fr, inner, inner, 1.2, 1.1, "BoatDeck")
+
+    def at(a, b, z):
+        return p + t_ * a + n_ * b + Vector((0, 0, z))
+    yaw = math.atan2(t_.y, t_.x)
+    B.box(at(-L * 0.34, 0, 1.55), (1.0 * s_, W * 0.7, 0.7), yaw, "SeatBlue")           # rear bench
+    B.box(at(-L * 0.42, 0, 2.0), (0.35 * s_, W * 0.7, 0.9), yaw, "SeatBlue")
+    for s in (-1, 1):                                                                   # two front seats
+        B.box(at(-L * 0.06, s * W * 0.2, 1.5), (0.8 * s_, 0.8 * s_, 0.6), yaw, "SeatBlue")
+        B.box(at(-L * 0.12, s * W * 0.2, 1.95), (0.2 * s_, 0.8 * s_, 0.8), yaw, "SeatBlue")
+    B.box(at(L * 0.1, -W * 0.18, 1.6), (0.7 * s_, 0.8 * s_, 0.9), yaw, "BoatHull")       # console
+    glass = [(L * 0.15, -W * 0.36), (L * 0.22, -W * 0.12), (L * 0.22, W * 0.12), (L * 0.15, W * 0.36)]
+    prism(B, fr, [(x - 0.25, y) for x, y in glass], glass, 2.2, 1.2, "BoatGlass")
+    B.box(at(L * 0.33, 0, 1.25), (L * 0.18, W * 0.4, 0.12), yaw, "SeatBlue")           # bow cushion
+    B.box(at(-L / 2 - 0.35, 0, 1.0), (0.8, 0.8, 1.6), yaw, "Bollard")                  # outboard motor
+    B.box(at(-L / 2 - 0.35, 0, 1.95), (1.0, 0.95, 0.5), yaw, "BoatHull")
+
+
+MARINA_PX = (864, 334, 918, 426)          # pixel box (x0, y0, x1, y1) where the traced docks are replaced
+NO_PALM_RECTS = [(207.0, 42.0, 281.0, 63.0), (169.0, 46.0, 181.0, 58.0)]   # world: dock + pergola, fountain
+
+
+def create_marina_zone(H):
+    """The basin behind the club, styled after the marina reference: a timber dock across the canal mouth with
+    finger slips, two runabouts, lanterns and lifebuoys, a pergola deck with string lights, tables, crates and
+    barrels; a stone coping with a black railing, benches and classic lamps along the park shore; a rock
+    fountain with benches on the park; a lifeguard tower, parasols with loungers, surfboards, grey boulders and
+    shrubs on the beach."""
+    rng = random.Random(404)
+    M = ["Wood", "WoodDark", "LampPole", "LampLight", "Coping", "Boulder", "Hedge", "Umbrella", "UmbrellaBlue",
+         "Lifebuoy", "Surf1", "Surf2", "BoatHull", "BoatStripe", "BoatStripeRed", "BoatDeck", "BoatGlass",
+         "SeatBlue", "Canal", "Bollard", "Planter"]
+    B = Builder("Marina_Zone", M)
+
+    def boxm(mtx, m):
+        B._tag(bmesh.ops.create_cube(B.bm, size=1.0, matrix=mtx)["verts"], m)
+
+    def seg3(p, q, t, m):
+        p, q = Vector(p), Vector(q)
+        v = q - p
+        if v.length < 1e-5:
+            return
+        rot = v.normalized().to_track_quat("X", "Z").to_matrix().to_4x4()
+        boxm(Matrix.Translation((p + q) / 2) @ rot @ Matrix.Diagonal((v.length + t * 0.6, t, t, 1.0)), m)
+
+    def hz(wx, wy):
+        x, y = to_px(wx, wy)
+        i, j = min(int(y / 2), H.shape[0] - 1), min(int(x / 2), H.shape[1] - 1)
+        if inside(SAND, x, y):
+            return max(float(H[i, j]), Z_SAND_LO)
+        return Z_WALK if inside(PLAZA | SIDEWALK, x, y) else Z_GRASS
+
+    def lifebuoy(c, f):
+        """Red and white ring standing upright, facing f."""
+        side = Vector((-f.y, f.x, 0))
+        for k in range(8):
+            a, b = math.tau * k / 8, math.tau * (k + 1) / 8
+            seg3(c + side * (0.55 * math.cos(a)) + Vector((0, 0, 0.55 * math.sin(a))),
+                 c + side * (0.55 * math.cos(b)) + Vector((0, 0, 0.55 * math.sin(b))), 0.26,
+                 "Lifebuoy" if k % 2 == 0 else "Umbrella")
+
+    def lantern(x, y, z):
+        B.box((x, y, z + 0.45), (0.18, 0.18, 0.9), 0, "LampPole")
+        B.box((x, y, z + 1.05), (0.38, 0.38, 0.38), 0, "LampLight")
+        B.box((x, y, z + 1.3), (0.48, 0.48, 0.1), 0, "LampPole")
+
+    def lamp(x, y, z):
+        """Classic black park lamp with a warm lantern."""
+        B.cyl((x, y, z + 0.25), 0.35, 0.5, "LampPole", 8)
+        B.cyl((x, y, z + 2.6), 0.12, 4.6, "LampPole", 8)
+        B.cyl((x, y, z + 5.0), 0.22, 0.25, "LampPole", 8)
+        B.box((x, y, z + 5.55), (0.7, 0.7, 0.85), 0, "LampLight")
+        B.cyl((x, y, z + 6.1), 0.55, 0.3, "LampPole", 4, r2=0.12)
+
+    def bench(c, f):
+        """Wooden park bench on black iron legs, its seat facing direction f."""
+        f = Vector((f.x, f.y, 0)).normalized()
+        lat = Vector((-f.y, f.x, 0))
+        yaw = math.atan2(f.y, f.x)
+        for k in range(3):                                                    # seat slats
+            B.box(c + f * (0.32 - k * 0.32) + Vector((0, 0, 0.78)), (0.26, 2.8, 0.1), yaw, "Wood")
+        for zz in (1.15, 1.5):                                                # back slats
+            B.box(c - f * 0.58 + Vector((0, 0, zz)), (0.1, 2.8, 0.24), yaw, "Wood")
+        for s in (-1, 1):
+            B.box(c + lat * (s * 1.2) + Vector((0, 0, 0.38)), (1.1, 0.12, 0.76), yaw, "LampPole")      # legs
+            B.box(c + lat * (s * 1.2) - f * 0.62 + Vector((0, 0, 1.1)), (0.12, 0.12, 0.9), yaw, "LampPole")
+            B.box(c + lat * (s * 1.2) + Vector((0, 0, 1.12)), (1.0, 0.12, 0.1), yaw, "LampPole")      # arm
+
+    def deck(x0, y0, x1, y1, posts=4.0, tall_piles=()):
+        """Axis-aligned plank deck at Z_DOCK with seams across the long axis and posts under the long edges."""
+        lx, ly = x1 - x0, y1 - y0
+        B.box(((x0 + x1) / 2, (y0 + y1) / 2, Z_DOCK - 0.25), (lx, ly, 0.5), 0, "Wood")
+        along_x = lx >= ly
+        L = lx if along_x else ly
+        for k in range(int(L / 1.1)):
+            t = (x0 if along_x else y0) + 0.55 + k * 1.1
+            if along_x:
+                B.box((t, (y0 + y1) / 2, Z_DOCK + 0.005), (0.08, ly - 0.15, 0.03), 0, "WoodDark")
+            else:
+                B.box(((x0 + x1) / 2, t, Z_DOCK + 0.005), (lx - 0.15, 0.08, 0.03), 0, "WoodDark")
+        for k in range(int(L / posts) + 1):
+            t = min(k * posts, L)
+            for s in (0, 1):
+                if along_x:
+                    px_, py_ = x0 + t, (y0 + 0.25) if s == 0 else (y1 - 0.25)
+                else:
+                    px_, py_ = (x0 + 0.25) if s == 0 else (x1 - 0.25), y0 + t
+                B.cyl((px_, py_, (Z_DOCK - 6.5) / 2), 0.28, Z_DOCK + 6.5, "WoodDark", 6)
+        for px_, py_ in tall_piles:                                                    # mooring piles
+            B.cyl((px_, py_, (Z_DOCK + 1.4 - 6.5) / 2), 0.32, Z_DOCK + 1.4 + 6.5, "WoodDark", 8)
+            B.cyl((px_, py_, Z_DOCK + 1.45), 0.36, 0.1, "Bollard", 8)
+
+    # ------------------------------------------------------------------ the dock across the canal mouth
+    ys0, ys1 = 48.0, 52.0                                   # spine
+    sx0, sx1 = 238.0, 279.0
+    deck(sx0, ys0, sx1, ys1)
+    fingers = (246.0, 256.0, 266.0)
+    fy = 35.0
+    for fx in fingers:
+        deck(fx - 1.1, fy, fx + 1.1, ys0, tall_piles=[(fx - 1.35, fy + 0.4), (fx + 1.35, fy + 0.4)])
+    for x in np.arange(sx0 + 3.0, sx1 - 1.0, 7.0):                                    # lanterns along the spine
+        for y in (ys0 + 0.25, ys1 - 0.25):
+            if any(abs(x - fx) < 1.6 for fx in fingers) and y < 50:
+                continue
+            lantern(x, y, Z_DOCK)
+    for fx in fingers:
+        lantern(fx, fy + 0.3, Z_DOCK)
+        for y in np.arange(fy + 3.0, ys0, 4.5):                                       # cleats on the fingers
+            for s in (-1, 1):
+                B.box((fx + s * 0.95, y, Z_DOCK + 0.12), (0.2, 0.7, 0.24), 0, "Bollard")
+    B.cyl((sx1 - 3.0, ys0 + 0.3, Z_DOCK + 0.9), 0.12, 1.8, "WoodDark", 6)            # lifebuoy posts
+    lifebuoy(Vector((sx1 - 3.0, ys0 + 0.0, Z_DOCK + 1.3)), Vector((0, -1, 0)))
+    B.cyl((fingers[0] - 0.8, fy + 1.2, Z_DOCK + 0.9), 0.12, 1.8, "WoodDark", 6)
+    lifebuoy(Vector((fingers[0] - 1.05, fy + 1.2, Z_DOCK + 1.3)), Vector((-1, 0, 0)))
+    for k_, fx in enumerate(fingers[:2]):                                             # runabouts in the slips
+        speedboat(B, Vector((fx + 5.0, 41.5, 0)), Vector((0, -1, 0)), 1.0 - 0.06 * k_)
+    boat(B, Vector((196.0, -10.0, 0)), Vector((0.96, 0.28, 0)).normalized(), 1.0, rng)   # yacht in the basin
+
+    # ------------------------------------------------------------------ pergola deck at the park end of the dock
+    px0, px1, py0, py1 = PERGOLA_RECT[0], PERGOLA_RECT[1], PERGOLA_RECT[2], PERGOLA_RECT[3]
+    deck(px0, py0, px1, py1, posts=3.5)
+    B.box(((px0 + px1) / 2, (py0 + py1) / 2, (Z_DOCK + Z_GRASS - 0.6) / 2),
+          (px1 - px0, py1 - py0, Z_DOCK - Z_GRASS + 0.6), 0, "WoodDark")              # skirt down to the lawn
+    zt = Z_DOCK + 4.4
+    cols = [(x, y) for x in (px0 + 0.6, (px0 + px1) / 2, px1 - 0.6) for y in (py0 + 0.6, py1 - 0.6)]
+    for x, y in cols:
+        B.box((x, y, (Z_DOCK + zt) / 2), (0.45, 0.45, zt - Z_DOCK), 0, "WoodDark")
+    for y in (py0 + 0.6, py1 - 0.6):                                                  # beams
+        B.box(((px0 + px1) / 2, y, zt + 0.25), (px1 - px0 + 0.8, 0.4, 0.5), 0, "WoodDark")
+    for x in np.arange(px0 - 0.2, px1 + 0.3, 0.9):                                    # rafters
+        B.box((x, (py0 + py1) / 2, zt + 0.62), (0.22, py1 - py0 + 1.4, 0.26), 0, "Wood")
+    for y in np.arange(py0 + 0.2, py1, 1.6):                                          # purlins on top
+        B.box(((px0 + px1) / 2, y, zt + 0.85), (px1 - px0 + 0.6, 0.16, 0.16), 0, "WoodDark")
+    for y in (py0 + 0.6, py1 - 0.6):                                                  # string lights
+        for (xa, xb) in ((px0 + 0.6, (px0 + px1) / 2), ((px0 + px1) / 2, px1 - 0.6)):
+            prev = None
+            for i in range(11):
+                f = i / 10
+                c = Vector((xa + (xb - xa) * f, y, zt - 0.1 - 0.7 * 4 * f * (1 - f)))
+                if prev is not None:
+                    seg3(prev, c, 0.04, "LampPole")
+                if 0 < i < 10:
+                    B.box((c.x, c.y, c.z - 0.15), (0.2, 0.2, 0.24), 0, "LampLight")
+                prev = c
+    for x in (px0 + 4.5, px1 - 5.0):                                                  # picnic tables
+        y = (py0 + py1) / 2
+        B.box((x, y, Z_DOCK + 1.0), (3.6, 1.4, 0.14), 0, "Wood")
+        for s in (-1, 1):
+            B.box((x + s * 1.4, y, Z_DOCK + 0.5), (0.18, 1.1, 1.0), 0, "WoodDark")
+            B.box((x, y + s * 1.35, Z_DOCK + 0.6), (3.6, 0.5, 0.1), 0, "Wood")
+            B.box((x, y + s * 1.35, Z_DOCK + 0.3), (3.0, 0.12, 0.6), 0, "WoodDark")
+    for (x, y, sz) in ((px1 - 1.2, py1 - 1.6, 1.0), (px1 - 2.4, py1 - 1.5, 0.8), (px1 - 1.3, py1 - 2.7, 0.7)):
+        B.box((x, y, Z_DOCK + sz / 2), (sz, sz, sz), rng.uniform(0, 0.4), "Wood")        # crates
+    for (x, y) in ((px0 + 1.4, py1 - 1.5), (px0 + 2.4, py1 - 1.3)):                     # barrels
+        B.cyl((x, y, Z_DOCK + 0.65), 0.5, 1.3, "WoodDark", 10)
+        for zz in (0.25, 1.05):
+            B.cyl((x, y, Z_DOCK + zz), 0.53, 0.1, "Bollard", 10)
+    lamp(px0 - 1.5, py0 - 1.5, MARINA_PAVE_Z)
+    lamp(px1 + 1.5, py0 - 1.5, MARINA_PAVE_Z)
+
+    # ------------------------------------------------------------------ quay (separate model) + benches and lamps on it
+    runs, stairs = create_marina_seawall()
+    create_marina_paving()
+    landish = (GRASS | PLAZA | SIDEWALK | PARKING) & ~SAND
+    seat_ok = landish & ~dilate(ROAD, 2) & ~dilate(SAND, 8)
+    busy = {(ri, k) for ri, a, b in stairs for k in range(a - 3, b + 3)}
+    nb = nl = 0
+    for ri, run in enumerate(runs):
+        acc = 6.0
+        for k, (A, Bw, nW) in enumerate(run):
+            acc += (Bw - A).length
+            if acc < 15.0 or (ri, k) in busy:
+                continue
+            cw = (A + Bw) / 2
+            pxq, pyq = to_px(cw.x, cw.y)
+            if not (MARINA_BOX_PX[0] <= pxq <= MARINA_BOX_PX[2] and MARINA_BOX_PX[1] <= pyq <= MARINA_BOX_PX[3]):
+                continue                                     # benches only along the marina quay
+            r0 = NO_PALM_RECTS[0]
+            if r0[0] - 3 <= cw.x <= r0[2] + 3 and r0[1] - 3 <= cw.y <= r0[3] + 3:
+                continue
+            sp = cw - nW * 2.6
+            if not inside(seat_ok, *to_px(sp.x, sp.y)):
+                continue
+            acc = 0.0
+            if (nb + nl) % 2 == 0:
+                bench(Vector((sp.x, sp.y, MARINA_PAVE_Z)), nW)
+                nb += 1
+            else:
+                lp = cw - nW * 1.5
+                lamp(lp.x, lp.y, MARINA_PAVE_Z)
+                nl += 1
+    # rock fountain on the park crossing, ringed by benches
+    fx_, fy_ = 175.0, 52.0
+    zf = MARINA_PAVE_Z - 0.1
+    B.cyl((fx_, fy_, zf + 0.1), 4.4, 0.25, "Coping", 24)
+    B.cyl((fx_, fy_, zf + 0.5), 3.7, 0.9, "Planter", 24)
+    for k in range(20):                                                          # coping ring on the rim
+        a = math.tau * k / 20
+        B.box((fx_ + 3.55 * math.cos(a), fy_ + 3.55 * math.sin(a), zf + 1.0), (1.2, 0.55, 0.14), a + math.pi / 2, "Coping")
+    B.cyl((fx_, fy_, zf + 0.98), 3.3, 0.06, "Canal", 24)
+    B.cyl((fx_, fy_, zf + 1.05), 1.6, 1.1, "Coping", 8)                               # plinth in the basin
+    B.cyl((fx_, fy_, zf + 1.66), 1.8, 0.14, "Coping", 8)
+    B.rock((fx_ - 1.3, fy_ + 1.0, zf + 0.95), 1.0, rng, "Boulder")
+    B.rock((fx_ + 1.4, fy_ - 0.9, zf + 0.9), 0.85, rng, "Boulder")
+    place_john_porc(fx_, fy_, zf + 1.73, math.radians(30))                           # statue instead of the rock
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        c = Vector((fx_ + 7.0 * math.cos(a), fy_ + 7.0 * math.sin(a), zf))
+        bench(c, Vector((-math.cos(a), -math.sin(a), 0)))
+        nb += 1
+        B.rock((fx_ + 5.6 * math.cos(a + math.pi / 4), fy_ + 5.6 * math.sin(a + math.pi / 4), zf + 0.5), 0.9, rng,
+               "Hedge")
+
+    # ------------------------------------------------------------------ beach: lifeguard tower, parasols, boulders
+    box_m = np.zeros(SAND.shape, bool)
+    box_m[330:450, 860:1000] = True
+    sand_in = erode(SAND, 3) & box_m & ~dilate(ROAD | SIDEWALK, 3)
+    spots = greedy(sand_in, 16, random.Random(5))
+    spots.sort(key=lambda p: p[1])
+    gx, gy = direction_field(water & box_m, 12)
+    placed = 0
+    for x, y in spots:
+        c = wpos(x, y, 0)
+        f = wvec(gx[int(y), int(x)], gy[int(y), int(x)])                           # towards the water
+        f = Vector((f.x, f.y, 0)).normalized()
+        lat = Vector((-f.y, f.x, 0))
+        z = hz(c.x, c.y)
+        yaw = math.atan2(f.y, f.x)
+        if placed == 0:                                                             # lifeguard tower
+            for s1 in (-1, 1):
+                for s2 in (-1, 1):
+                    B.box(c + f * (s1 * 1.3) + lat * (s2 * 1.3) + Vector((0, 0, z + 1.6)), (0.28, 0.28, 3.4), yaw,
+                          "WoodDark")
+                seg3(c + f * (s1 * 1.3) + lat * 1.3 + Vector((0, 0, z + 0.4)),
+                     c + f * (s1 * 1.3) - lat * 1.3 + Vector((0, 0, z + 2.8)), 0.16, "WoodDark")
+            zp = z + 3.3
+            B.box(c + Vector((0, 0, zp)), (3.4, 3.4, 0.25), yaw, "Wood")
+            for s in (-1, 1):
+                B.box(c + lat * (s * 1.55) + Vector((0, 0, zp + 1.2)), (3.2, 0.2, 2.2), yaw, "Wood")
+            B.box(c - f * 1.55 + Vector((0, 0, zp + 1.2)), (0.2, 3.2, 2.2), yaw, "Wood")
+            B.box(c + f * 1.6 + Vector((0, 0, zp + 0.6)), (0.15, 3.3, 0.15), yaw, "WoodDark")   # front rail
+            res = bmesh.ops.create_cone(B.bm, cap_ends=True, cap_tris=False, segments=4, radius1=3.1,
+                                        radius2=0.2, depth=1.3,
+                                        matrix=Matrix.Translation(c + Vector((0, 0, zp + 2.95)))
+                                        @ Matrix.Rotation(yaw + math.pi / 4, 4, "Z"))
+            B._tag(res["verts"], "WoodDark")
+            lifebuoy(c + f * 1.75 + Vector((0, 0, zp + 0.2)), f)
+            for i in range(9):                                                      # stairs down the side
+                t = i / 8
+                B.box(c + lat * 2.1 + f * (1.0 - t * 4.0) + Vector((0, 0, zp - 0.1 - t * (zp - z - 0.2))),
+                      (0.45, 1.1, 0.12), yaw, "Wood")
+            for s in (-1, 1):
+                seg3(c + lat * (2.1 + s * 0.55) + f * 1.0 + Vector((0, 0, zp + 0.9)),
+                     c + lat * (2.1 + s * 0.55) - f * 3.0 + Vector((0, 0, z + 1.0)), 0.12, "WoodDark")
+            for k, m_ in enumerate(("Surf1", "Surf2")):                             # surfboards leaning on it
+                q = c - lat * 2.2 - f * (0.6 - k * 1.1)
+                rot = Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(0.35, 4, "Y")
+                boxm(Matrix.Translation(q + Vector((0, 0, z + 1.35))) @ rot @ Matrix.Diagonal((0.18, 0.9, 2.9, 1)), m_)
+        elif placed <= 4:                                                           # parasol + two loungers
+            B.cyl((c.x, c.y, z + 1.6), 0.07, 3.3, "LampPole", 6)
+            for k_ in range(10):
+                a, b = math.tau * k_ / 10, math.tau * (k_ + 1) / 10
+                v = [B.bm.verts.new(Vector((c.x, c.y, z + 3.5))),
+                     B.bm.verts.new(Vector((c.x + 2.2 * math.cos(a), c.y + 2.2 * math.sin(a), z + 2.75))),
+                     B.bm.verts.new(Vector((c.x + 2.2 * math.cos(b), c.y + 2.2 * math.sin(b), z + 2.75)))]
+                fc = B.bm.faces.new(v)
+                fc.material_index = M.index("Umbrella" if k_ % 2 else "UmbrellaBlue")
+                f2 = B.bm.faces.new([B.bm.verts.new(p.co - Vector((0, 0, 0.04))) for p in v[::-1]])
+                f2.material_index = fc.material_index
+            for s in (-1, 1):
+                q = c + lat * (s * 1.2) - f * 0.4
+                B.box(q + Vector((0, 0, z + 0.4)), (2.2, 0.85, 0.14), yaw, "Umbrella")
+                B.box(q + Vector((0, 0, z + 0.52)), (1.6, 0.7, 0.1), yaw, "UmbrellaBlue")
+                for sg in (-1, 1):
+                    B.box(q + f * (sg * 0.9) + Vector((0, 0, z + 0.2)), (0.1, 0.8, 0.4), yaw, "Umbrella")
+                rot = Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(-0.7, 4, "Y")
+                boxm(Matrix.Translation(q - f * 1.2 + Vector((0, 0, z + 0.85))) @ rot @
+                     Matrix.Diagonal((0.9, 0.8, 0.12, 1)), "UmbrellaBlue")
+        else:                                                                       # shrub clumps
+            for k in range(3):
+                B.rock((c.x + rng.uniform(-1.5, 1.5), c.y + rng.uniform(-1.5, 1.5), z + 0.5), rng.uniform(0.7, 1.1),
+                       rng, "Hedge")
+        placed += 1
+    out = B.finish("06")
+    create_marina_boulders(hz)
+    print("MARINA built: benches %d lamps %d beach spots %d objects %d" % (nb, nl, placed, len(out)))
+    return out
+
+
+MARINA_BOX_PX = (760, 338, 905, 445)      # pixel box of the whole marina (park shore, basin, beach, south channel)
+MARINA_STAIRS = []                        # world points for stairs down to the water (removed at the user's request)
+
+
+def marina_shore_lines(step=1.0):
+    """Hard (non-sand) quay edges inside the marina as open world polylines that follow EXACTLY the outline of the
+    Island_Base slab (same blurred field, same contour level, same simplification), resampled every `step` studs.
+    Returns [(pts, ns)]: points and mitered unit normals pointing to the water."""
+    x0, y0, x1, y1 = (0, 0, IW, IH)                       # the whole map: every hard edge on the water
+    real_br = np.zeros(land.shape, bool)                   # CBR strips that only hug the shore are not bridges
+    for rr, cc in components(CBR_MASK):
+        comp = np.zeros(land.shape, bool)
+        comp[rr, cc] = True
+        ring = dilate(comp, 1) & ~comp
+        if (ring & ground).sum() < 0.3 * max(ring.sum(), 1):
+            real_br |= comp
+    KO_PARTS = [dilate(real_br, 3), EXIT & ~dilate(ground, 2)]      # only real bridge decks and the exit causeways break the wall
+    keep_open = KO_PARTS[0] | KO_PARTS[1]
+    for nm_ in ("BR_BAND", "UNDER_BR", "EXIT_DECK"):              # bridges and their ramps stay open
+        if isinstance(globals().get(nm_), np.ndarray):
+            KO_PARTS.append(dilate(globals()[nm_], 1))
+            keep_open |= KO_PARTS[-1]
+    beach = SAND & dilate(erode(SAND, 2), 3)                      # real beaches; thin traced sand rims get the quay too
+    hard = ground & ~dilate(beach, 1) & ~ROCK                      # beaches and wooden cliffs keep their edges
+    wet = ~ground                                                   # everything that is not island counts as water
+    lines = []
+    for loop in contours(blur(ground, 1), 0.5):
+        if len(loop) < 30:
+            continue
+        P = simplify(np.asarray(loop, float), 0.4)
+        n_ = len(P)
+        ok, whys = [], []
+        for i in range(n_):
+            a, b = P[i], P[(i + 1) % n_]
+            m = (a + b) / 2
+            d = b - a
+            Ld = float(np.hypot(*d))
+            good = x0 <= m[0] <= x1 and y0 <= m[1] <= y1 and Ld > 1e-3 and not inside(keep_open, *m)
+            why = 1 if good else (([10 + k_ for k_, P_ in enumerate(KO_PARTS) if inside(P_, *m)] or [5])[0])
+            if good:
+                nrm = np.array([-d[1], d[0]]) / Ld
+                wa, wb = inside(wet, *(m + nrm * 2.0)), inside(wet, *(m - nrm * 2.0))
+                good = wa != wb and inside(hard, *(m - nrm * 2.0 if wa else m + nrm * 2.0))
+                why = 1 if good else (3 if wa == wb else 4)
+            ok.append(good)
+            whys.append(why)
+        for i in range(n_):                              # short gaps at rounded corners / canal ends: close them
+            if ok[i] or not ok[i - 1]:
+                continue
+            j = 0
+            while j < 4 and not ok[(i + j) % n_]:
+                j += 1
+            if 0 < j < 4 and ok[(i + j) % n_] and all(whys[(i + t) % n_] in (3, 4) for t in range(j)):
+                for t in range(j):
+                    ok[(i + t) % n_] = True
+        if not any(ok):
+            continue
+        starts = [0] if all(ok) else [i for i in range(n_) if ok[i] and not ok[i - 1]]
+        for s in starts:
+            pts, i = [P[s]], s
+            while ok[i % n_] and len(pts) <= n_:
+                i += 1
+                pts.append(P[i % n_])
+            W = [wpos(p[0], p[1], 0) for p in pts]
+            cum = [0.0]
+            for p, q in zip(W, W[1:]):
+                cum.append(cum[-1] + (q - p).length)
+            if cum[-1] < 4.0:
+                continue
+            k = max(2, int(round(cum[-1] / step)))
+            st, j = [], 0
+            for t in np.linspace(0, cum[-1], k + 1):
+                while j < len(cum) - 2 and cum[j + 1] < t:
+                    j += 1
+                f = (t - cum[j]) / max(cum[j + 1] - cum[j], 1e-6)
+                st.append(W[j].lerp(W[j + 1], min(max(f, 0.0), 1.0)))
+            for _ in range(2):                                   # light smoothing of the pixel steps
+                st = [st[0]] + [(st[i - 1] + st[i] * 2 + st[i + 1]) / 4 for i in range(1, len(st) - 1)] + [st[-1]]
+            sn = []
+            votes = 0
+            for A, B_ in zip(st, st[1:]):
+                d = (B_ - A).normalized()
+                n = Vector((-d.y, d.x, 0))
+                votes += 1 if inside(wet, *to_px(*((A + B_) / 2 + n * 2.0).xy)) else -1
+                sn.append(n)
+            if votes < 0:
+                sn = [-n for n in sn]
+            ns = [sn[0]]
+            for a_, b_ in zip(sn, sn[1:]):
+                m = (a_ + b_).normalized()
+                ns.append(m / max(0.55, m.dot(a_)))              # miter, clipped on sharp bends
+            ns.append(sn[-1])
+            lines.append((st, ns))
+    return lines
+
+
+def create_marina_seawall():
+    """Separate model of the marina quay, after the close-up reference. Everything is extruded as ONE continuous
+    profile along each shore line (no loose boxes, no gaps at bends): a thick coping with a rounded nose, a wall
+    of large cream tiles with dark joints, a darker wet course into the water, a black railing with continuous
+    rails, and stone stairs down to the water with wooden posts and a handrail."""
+    B = Builder("Quay_Seawall", ["QuayTile", "QuayJoint", "QuayWet", "Coping", "LampPole", "WoodDark", "Wood"])
+    MI = {m: i for i, m in enumerate(B.mats)}
+    zc = Z_WALK + 0.08                                   # coping top
+    zu = zc - 0.34                                       # coping underside = top of the tiled face
+    FACE = 0.32                                          # wall face, outside the island slab edge
+
+    def extrude(pts, ns, prof, mats, cap="Coping"):
+        rings = [[B.bm.verts.new(Vector((p.x + n.x * o, p.y + n.y * o, z))) for (o, z) in prof] for p, n in zip(pts, ns)]
+        for r0, r1 in zip(rings, rings[1:]):
+            for i in range(len(prof)):
+                f = B.bm.faces.new((r0[i], r1[i], r1[(i + 1) % len(prof)], r0[(i + 1) % len(prof)]))
+                f.material_index = MI[mats[i]]
+        for r in (rings[0], rings[-1][::-1]):
+            B.bm.faces.new(r).material_index = MI[cap]
+
+    wall_prof = [(-1.9, TERRAIN_Z - 0.5), (-1.9, MARINA_PAVE_Z + 0.01), (-1.0, MARINA_PAVE_Z + 0.01), (-1.0, zc),
+                 (FACE - 0.17, zc), (FACE + 0.04, zc - 0.05), (FACE + 0.15, zc - 0.17), (FACE + 0.04, zc - 0.29),
+                 (FACE, zu), (FACE, 0.25), (FACE, -2.8), (-1.9, -2.8)]
+    wall_mats = ["Coping", "Coping", "Coping", "Coping", "Coping", "Coping", "Coping", "Coping",
+                 "QuayTile", "QuayWet", "Coping", "Coping"]
+
+    def sub(pts, ns, keep):
+        """Split a line into the runs of consecutive kept vertices."""
+        out, cur = [], []
+        for p, n, k in zip(pts, ns, keep):
+            if k:
+                cur.append((p, n))
+            elif cur:
+                out.append(cur)
+                cur = []
+        if cur:
+            out.append(cur)
+        return [([p for p, _ in c], [n for _, n in c]) for c in out if len(c) >= 2]
+
+    global ROAD_NEAR
+    ROAD_NEAR = dilate(ROAD, 2) | dilate(PORT, 2) | dilate(DOCK | PIER, 2)   # guardrail / cargo quay / dock access: no railing
+    lines = marina_shore_lines()
+
+    def near_deck(p, pad):
+        return any(a - pad <= p.x <= c + pad and b - pad <= p.y <= d + pad for a, b, c, d in CLUB_DECKS)
+    cut = []
+    for pts, ns in lines:                                  # the club boardwalk IS the edge there: no wall under it
+        for rp, rn in sub(pts, ns, [not near_deck(p, 1.5) for p in pts]):
+            if sum((q - p).length for p, q in zip(rp, rp[1:])) >= 4.0:
+                cut.append((rp, rn))
+    lines = cut
+    runs, stairs = [], []
+    for li, (pts, ns) in enumerate(lines):
+        extrude(pts, ns, wall_prof, wall_mats)
+        for zj in (0.98,):                                                       # horizontal tile joint
+            extrude(pts, ns, [(FACE - 0.02, zj - 0.035), (FACE + 0.035, zj - 0.035), (FACE + 0.035, zj + 0.035),
+                              (FACE - 0.02, zj + 0.035)], ["QuayJoint"] * 4, "QuayJoint")
+        cum = [0.0]
+        for p, q in zip(pts, pts[1:]):
+            cum.append(cum[-1] + (q - p).length)
+        for s in np.arange(0.8, cum[-1] - 0.3, 1.6):                             # vertical tile joints
+            j = min(int(np.searchsorted(cum, s)), len(pts) - 1)
+            j = max(j, 1)
+            f = (s - cum[j - 1]) / max(cum[j] - cum[j - 1], 1e-6)
+            p = pts[j - 1].lerp(pts[j], f)
+            n = ns[j - 1].lerp(ns[j], f).normalized()
+            yaw = math.atan2(n.x, -n.y)
+            B.box(p + n * (FACE + 0.01) + Vector((0, 0, (zu - 0.6) / 2)), (0.07, 0.06, zu + 0.6), yaw, "QuayJoint")
+        # stairs: picked by the closest vertex to each requested point
+        open_v = [False] * len(pts)
+        for sx, sy in MARINA_STAIRS:
+            dists = [(p - Vector((sx, sy, 0))).length for p in pts]
+            k = int(np.argmin(dists))
+            if dists[k] > 8 or cum[-1] < 12:
+                continue
+            s0 = min(max(cum[k] - 2.8, 1.0), cum[-1] - 6.8)
+            s1 = s0 + 5.6
+            stairs.append((li, s0, s1))
+            for v in range(len(pts)):
+                if s0 - 0.6 <= cum[v] <= s1 + 0.4:
+                    open_v[v] = True
+        for v, p in enumerate(pts):
+            if 233.0 <= p.x <= 242.0 and 46.5 <= p.y <= 53.5:                    # dock entrance stays open
+                open_v[v] = True
+        # railing: continuous rails, posts every 2.4 studs, on the coping
+        road_side = [inside(ROAD_NEAR, *to_px(*(p - n * 1.6).xy)) or near_deck(p, 3.5)       # guardrail / boardwalk
+                     for p, n in zip(pts, ns)]
+        for rp, rn in sub(pts, ns, [not (o or r_) for o, r_ in zip(open_v, road_side)]):
+            for zr in (zc + 1.05, zc + 0.55):
+                extrude(rp, rn, [(-0.6, zr - 0.05), (-0.5, zr - 0.05), (-0.5, zr + 0.05), (-0.6, zr + 0.05)],
+                        ["LampPole"] * 4, "LampPole")
+            acc = 99.0
+            for i in range(len(rp)):
+                acc += (rp[i] - rp[i - 1]).length if i else 0.0
+                if acc >= 2.4 or i == len(rp) - 1:
+                    acc = 0.0
+                    B.box(rp[i] + rn[i] * -0.55 + Vector((0, 0, zc + 0.56)), (0.13, 0.13, 1.12), 0, "LampPole")
+        # pieces for the benches / lamps placed by create_marina_zone
+        run = []
+        for i in range(len(pts) - 1):
+            run.append((pts[i], pts[i + 1], (ns[i] + ns[i + 1]).normalized()))
+        runs.append(run)
+
+    def at_arc(pts, cum, s):
+        j = max(1, min(int(np.searchsorted(cum, s)), len(pts) - 1))
+        f = (s - cum[j - 1]) / max(cum[j] - cum[j - 1], 1e-6)
+        p = pts[j - 1].lerp(pts[j], min(max(f, 0), 1))
+        t = (pts[j] - pts[j - 1]).normalized()
+        return p, t
+
+    stair_pieces = []
+    for li, s0, s1 in stairs:                                                     # stone stairs down to the water
+        pts, ns = lines[li]
+        cum = [0.0]
+        for p, q in zip(pts, pts[1:]):
+            cum.append(cum[-1] + (q - p).length)
+        _, t0 = at_arc(pts, cum, (s0 + s1) / 2)
+        n = Vector((-t0.y, t0.x, 0))
+        mid = at_arc(pts, cum, (s0 + s1) / 2)[0]
+        if not inside(water, *to_px(*(mid + n * 2.5).xy)):
+            n = -n
+        steps, land_len = 7, 1.6
+        z_top, z_low = zc - 0.12, 0.25
+        run_len = (s1 - s0 - land_len) / steps
+        for i in range(steps + 1):
+            a = s0 + run_len * i
+            ln = run_len if i < steps else land_len
+            p, t = at_arc(pts, cum, a + ln / 2)
+            z = z_top - (i + 1) * (z_top - z_low) / (steps + 1) if i < steps else z_low
+            yaw = math.atan2(t.y, t.x)
+            B.box(p + n * (FACE + 1.0) + Vector((0, 0, (z - 2.8) / 2)), (ln + 0.03, 2.0, z + 2.8), yaw, "Coping")
+            B.box(p + n * (FACE + 1.0) + Vector((0, 0, z + 0.005)), (ln - 0.06, 1.9, 0.02), yaw, "QuayTile")
+        tops = []
+        for f in (0.08, 0.5, 0.92):                                               # wooden posts on the water side
+            p, t = at_arc(pts, cum, s0 + (s1 - s0) * f)
+            zt = z_top - f * (z_top - z_low) + 1.35
+            q = p + n * (FACE + 2.15)
+            B.box(q + Vector((0, 0, (zt - 2.8) / 2)), (0.34, 0.34, zt + 2.8), math.atan2(t.y, t.x), "WoodDark")
+            B.box(q + Vector((0, 0, zt + 0.08)), (0.42, 0.42, 0.16), math.atan2(t.y, t.x), "LampPole")
+            tops.append(q + Vector((0, 0, zt - 0.15)))
+        for a_, b_ in zip(tops, tops[1:]):                                        # handrail
+            v = b_ - a_
+            rot = v.normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
+            res = bmesh.ops.create_cone(B.bm, cap_ends=True, cap_tris=False, segments=6, radius1=0.09, radius2=0.09,
+                                        depth=v.length, matrix=Matrix.Translation((a_ + b_) / 2) @ rot)
+            B._tag(res["verts"], "Wood")
+        k0 = max(0, int(np.searchsorted(cum, s0)) - 1)
+        k1 = min(len(runs[li]) - 1, int(np.searchsorted(cum, s1)))
+        stair_pieces.append((li, k0, k1))
+    B.finish("06")
+    print("SEAWALL built: lines %d length %.0f stairs %d" % (len(lines), sum(
+        sum((q - p).length for p, q in zip(l[0], l[0][1:])) for l in lines), len(stairs)))
+    return runs, stair_pieces
+
+
+def place_john_porc(x, y, z, yaw, voxel=0.1):
+    """The John Porc statue comes from its own model file (blender/personaje/john_porc.py)."""
+    import importlib.util
+    here = project_dir()
+    cands = [os.path.join(here, p, "john_porc.py") for p in (os.path.join("..", "personaje"), "personaje",
+                                                              os.path.join("blender", "personaje"))]
+    path = next((os.path.normpath(p) for p in cands if os.path.exists(p)), None)
+    if not path:
+        print("JOHN_PORC model file not found near", here)
+        return []
+    spec = importlib.util.spec_from_file_location("john_porc", path)
+    jp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(jp)
+    PALETTE.update(jp.JP_PALETTE)
+    o = jp.john_porc_object("Statue_JohnPorc", voxel, mat)
+    o.location = (x, y, z)
+    o.rotation_euler = (0, 0, yaw)
+    COLL["06"].objects.link(o)
+    finalize(o)
+    return split_for_roblox(o)
+
+
+MARINA_PAVE_Z = TERRAIN_Z + 0.22          # top of the marina paving (a low step above the lawn)
+PERGOLA_RECT = (213.0, 233.0, 48.0, 59.0)  # world x0, x1, y0, y1 of the pergola deck, square on the plaza
+_MPAVE = None
+_MPAVE_D = None
+
+
+def marina_paving_mask():
+    """Paving layout of the marina park (px mask), laid out square to the pergola: a stone promenade along the
+    quay, a rectangular plaza holding the pergola and meeting the dock, a round plaza around the John Porc
+    fountain, and two straight paths crossing at the fountain (east one runs straight into the pergola plaza)."""
+    global _MPAVE
+    if _MPAVE is not None:
+        return _MPAVE
+    x0, y0, x1, y1 = MARINA_BOX_PX
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    WX, WY = (xx - CENTER[0]) * SC, -(yy - CENTER[1]) * SC
+
+    def seg(ax, ay, bx, by, w):
+        dx, dy = bx - ax, by - ay
+        t = np.clip(((WX - ax) * dx + (WY - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+        return np.hypot(WX - ax - t * dx, WY - ay - t * dy) <= w / 2
+
+    m = seg(126, 52, 212, 52, 3.4) | seg(175, 12, 175, 66, 3.4)                     # cross paths
+    m |= np.hypot(WX - 175, WY - 52) <= 8.6                                         # fountain plaza
+    px_ = PERGOLA_RECT
+    m |= (WX >= px_[0] - 4) & (WX <= 240) & (WY >= px_[2] - 3.5) & (WY <= px_[3] + 3)  # pergola plaza
+    full = np.zeros(land.shape, bool)
+    full[y0:y1, x0:x1] = m
+    region = np.zeros(land.shape, bool)
+    region[y0:y1, x0:x1] = WX < 240
+    ok = ground & ~SAND & ~dilate(SAND, 4) & ~ROAD & ~PARKING & ~DOCK & ~PIER & region
+    prom = dilate(water, 3) & ~water                                                # promenade along the quay
+    _MPAVE = (full | prom) & ok & ~dilate(water, 1)        # the quay profile covers the last 1.9 studs
+    return _MPAVE
+
+
+def marina_pave_dilated():
+    global _MPAVE_D
+    if _MPAVE_D is None:
+        _MPAVE_D = dilate(marina_paving_mask(), 2)
+    return _MPAVE_D
+
+
+def create_marina_paving():
+    """Separate model: stone paving with a tile grid, curbs to the lawn and low box hedges along the paths."""
+    MP = marina_paving_mask()
+    split_for_roblox(slab("Marina_Paving", MP, MARINA_PAVE_Z, TERRAIN_Z - 0.3, "Paving", "06", tol=0.3, min_area=4,
+                          smooth=0))
+    x0, y0, x1, y1 = MARINA_BOX_PX
+    box_ = np.zeros(land.shape, bool)
+    box_[y0:y1, x0:x1] = True
+    hedge = dilate(MP, 1) & ~MP & GRASS & box_ & ~dilate(water, 5)     # never on the quay side
+    keep_gap = np.zeros(land.shape, bool)                       # openings in the hedges onto the lawns
+    for wx, wy in ((150, 52), (200, 52), (175, 36), (140, 20), (205, 22), (160, 20)):
+        px, py = to_px(wx, wy)
+        keep_gap[int(py) - 3:int(py) + 4, int(px) - 3:int(px) + 4] = True
+    hedge &= ~keep_gap
+    split_for_roblox(slab("Marina_Hedges", hedge, TERRAIN_Z + 0.95, TERRAIN_Z - 0.1, "Hedge", "06", tol=0.35, smooth=0, ss=3,
+                          min_area=3))
+    B = Builder("Marina_Paving_Joints", ["PavingJoint"])
+    wx0, wy1 = to_world(x0, y0)
+    wx1, wy0 = to_world(x1, y1)
+    for axis in (0, 1):
+        lines = np.arange(math.floor(wx0 / 2.0) * 2.0, wx1, 2.0) if axis == 0 else np.arange(math.floor(wy0 / 2.0) * 2.0, wy1, 2.0)
+        lo, hi = (wy0, wy1) if axis == 0 else (wx0, wx1)
+        for g in lines:
+            start = None
+            for t in np.arange(lo, hi + 0.5, 0.5):
+                x, y = (g, t) if axis == 0 else (t, g)
+                on = inside(MP, *to_px(x, y)) and inside(MP, *to_px(*((x + 0.6, y) if axis else (x, y + 0.6))))
+                if on and start is None:
+                    start = t
+                if (not on or t >= hi) and start is not None:
+                    if t - start > 0.8:
+                        c = ((g, (start + t) / 2) if axis == 0 else ((start + t) / 2, g))
+                        size = (0.07, t - start, 0.02) if axis == 0 else (t - start, 0.07, 0.02)
+                        B.box((c[0], c[1], MARINA_PAVE_Z + 0.006), size, 0, "PavingJoint")
+                    start = None
+    B.finish("06")
+    print("PAVING built: cells %d hedge cells %d" % (int(MP.sum()), int(hedge.sum())))
+
+
+def create_marina_boulders(hz):
+    """Separate model: grey boulders placed on purpose, never floating: a low rock breakwater on the thin sand
+    spit in the basin, and clusters where the beach meets the water or the quay. Every rock is seated with its
+    base under the sand / water line."""
+    rng = random.Random(31)
+    B = Builder("Marina_Boulders", ["Boulder", "BoulderDark"])
+    x0, y0, x1, y1 = MARINA_BOX_PX
+    box_ = np.zeros(land.shape, bool)
+    box_[y0:y1, x0:x1] = True
+    spit = SAND & box_ & ~dilate(erode(SAND, 2), 2)          # sand thinner than ~5 px: the spit in the basin
+    spit_comp = np.zeros(land.shape, bool)
+    for rr, cc in components(spit, 6):
+        if len(rr) < 300:
+            spit_comp[rr, cc] = True
+    n_spit = 0
+    beach = SAND & box_ & ~spit_comp
+    edge = beach & dilate(water, 2)
+    centers = greedy(edge, 13, random.Random(9))
+    n_cl = 0
+    for x, y in centers[:7]:
+        c0 = wpos(x, y, 0)
+        gx, gy = 0.0, 0.0
+        for dx in (-3, 0, 3):
+            for dy in (-3, 0, 3):
+                if inside(water, x + dx, y + dy):
+                    gx, gy = gx + dx, gy + dy
+        f = wvec(gx, gy) if (gx or gy) else Vector((1, 0, 0))
+        f = Vector((f.x, f.y, 0)).normalized()
+        for k in range(rng.randint(3, 5)):
+            p = c0 + f * rng.uniform(-0.8, 1.8) + Vector((-f.y, f.x, 0)) * rng.uniform(-2.2, 2.2)
+            r = rng.uniform(0.8, 1.9) if k else rng.uniform(1.6, 2.2)
+            zb = min(hz(p.x, p.y), 0.4)
+            B.rock((p.x, p.y, zb - 0.25 + r * 0.45), r, rng, rng.choice(["Boulder", "Boulder", "BoulderDark"]))
+        n_cl += 1
+    B.finish("06")
+    print("BOULDERS built: clusters %d" % n_cl)
+
+
+CLUB_ZONE = None
+CLUB_PALMS = []
+CLUB_DECKS = []
+
 # ------------------------------------------------------------------------------------- build
 create_water()
 HEIGHTS = create_island_base()
 create_roads()
+create_guardrails()
 create_bridges()
 create_docks(HEIGHTS)
 create_lots()
+create_club_zone()
 scatter_palms(HEIGHTS)
 for flag, phase in ((RUN_TERRAIN, detail_terrain), (RUN_ROADS, detail_roads), (RUN_PORT, detail_port)):
     if flag:
         phase(HEIGHTS)
+create_marina_zone(HEIGHTS)
 organize_road_network()
 check_meshes()
 print("OBJECTS", len(bpy.data.objects), "TRIS", sum(sum(len(p.vertices) - 2 for p in o.data.polygons)
