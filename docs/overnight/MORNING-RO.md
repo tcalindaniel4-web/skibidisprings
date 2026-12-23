@@ -19,6 +19,7 @@
 | Pornit din | `7ca1f76`, cea mai nouă versiune locală a jocului |
 | Harta v37 | `blender/Skibidi-Springs-v37.blend`, fișierele pentru Roblox în `blender/overhaul37/roblox` |
 | Catalogul cu poze | [gallery.html](../../tools/catalog/out/gallery.html), se deschide în browser |
+| Raportul hărții | [HARTA-V37-RO.md](HARTA-V37-RO.md) |
 | Stadiul complet | [STATUS.md](STATUS.md), [ANIMATIONS.md](ANIMATIONS.md), [MAP-HANDOFF.md](MAP-HANDOFF.md) |
 
 ## Traseul de cinci minute în Demo.rbxl

@@ -1,0 +1,46 @@
+# Harta v37: interioare mai mici și case de jefuit
+
+Sursa: `blender/Skibidi-Springs-v37.blend`. Pentru Roblox: `blender/overhaul37/roblox`. Poze: `blender/overhaul37/captures`. Nu e importată și nici publicată.
+
+## Mobila
+
+- 218 feluri de obiecte micșorate din 251, adică 1.878 de piese așezate.
+- O piesă ocupă în medie cu 47% mai puțin loc pe podea și are 76% din înălțimea veche.
+- Scaunele nu depășesc personajul, iar seiful mare e cât un personaj Roblox.
+- Mai mult loc liber în fiecare interior verificat. Exemple, cât din podea e liber înainte și după: Brrr Arms 68% → 77%, livingul Tralala 53% → 62%, Capi Karat 68% → 76%, Family Home 01 44% → 51%.
+
+## Casele
+
+| Casă | Nivel | Loc securizat | Containere |
+|---|---|---|---|
+| Family Home 01 | Green | un seif | 7 |
+| Family Home 02 | Green | un seif | 5 |
+| Family Home 03 | Green | un seif | 7 |
+| Villa Solana | Green | un seif | 7 |
+| Villa Glassmaxx | Purple | cameră de securitate | 15 |
+| The Sigma Lookout | Purple | cameră de securitate | 15 |
+| Palm Fever Lodge | Purple | cameră de securitate | 15 |
+| Capi Manor | Legendary | seif-cameră cu 4 seifuri mari | 25 |
+| Villa Tralala | Legendary | seif-cameră cu 3 seifuri mari | 22 |
+
+În total 118 containere. Seifurile și dulapurile se deschid 15 grade și rămân așa după jaf. Ușile camerelor se deschid complet.
+
+## Verificat
+
+Doi jucători reali, într-o copie locală: 89 din 89. Fără cheie, cu cheia greșită, de departe sau prin perete, serverul refuză. Un obiect ajunge la un singur jucător. Toate cele 28 de treceri de ușă sunt libere.
+
+Dimensiune față de v36: 1.481 de modele în loc de 1.433 și 2.404.324 de triunghiuri în loc de 2.394.479. Trei case se încarcă în Studio în 6,3 secunde.
+
+## Neverificat
+
+- Importul real al fișierelor în Roblox, condusul pe hartă și viteza jocului cu orașul întreg.
+- Fereastra de jaf lângă modelele adevărate.
+- În branch-ul nou, casele nu sunt încă legate de joc. Jaful lor a fost testat separat, cu fișierele din `overhaul37/roblox`.
+
+## Lucruri existente pe care le-am schimbat
+
+- **Arhivate, nu șterse:** 131 de obiecte de la Capi Beach Bar și Brain Freeze, seifurile mici vechi din cele patru case verzi, mașina din garajul Lookout, un scaun de bar și patru puncte de jaf la Solana, un poster, câteva dulapuri și valize.
+- **Șterse:** 40 de piese de test rămase din v36.
+- **Mutate:** o bancă, câteva lămpi, un hidrant, trecerea de pietoni de lângă Family Home 02, stația de autobuz de la muzeu, 23 de plante, mobila care stătea în fața ușilor.
+- **Refăcute:** tejghelele din secție, bijuterie, farmacii și cele șase magazine; paturile din casele de familie sunt acum de o persoană.
+- Parcarea băncii a rămas exact cum era.
