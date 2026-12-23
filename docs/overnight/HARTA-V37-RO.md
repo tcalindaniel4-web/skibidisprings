@@ -35,7 +35,7 @@ Dimensiune față de v36: 1.481 de modele în loc de 1.433 și 2.404.324 de triu
 
 Pe 23 decembrie la 10:07 am refăcut `blender/overhaul37/roblox/Solids.luau` (16.578 de cutii). Dacă ai copiat fișierul înainte de ora asta, ia-l pe cel nou: cu cel vechi, unele locuri nu se puteau atinge pe jos.
 
-La 13:18 l-am completat încă o dată (16.858 de cutii). Pontoanele și docurile se vedeau, dar nu aveau podea, deci jucătorul cădea prin ele. Cutiile noi sunt la sfârșitul fișierului, sub `#Pier_decks`. După un export nou se adaugă cu `node blender/overhaul37/city/decks37.js write`. Verificat doar prin calcul, nu încă în joc.
+La 13:49 l-am completat încă o dată (16.662 de cutii). Pontoanele și docurile se vedeau, dar nu aveau podea, deci jucătorul cădea prin ele. Cutiile noi sunt la sfârșitul fișierului, sub `#Pier_decks`. După un export nou se adaugă cu `node blender/overhaul37/city/decks37.js write`. Măsurat în Studio pe copia hărții: podeaua există pe toate pontoanele, iar un corp de mărimea personajului nu cade. Rosturile dintre scânduri au fost închise după aceea, verificat prin calcul.
 
 ## Neverificat
 

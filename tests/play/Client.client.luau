@@ -303,13 +303,14 @@ function commands.fuse()
 end
 function commands.act(...)
 	RS.Remotes.CityAction:FireServer(...)
+	task.wait(0.1) -- the server drops a second call within 0.05 seconds
 end
 function commands.desk(action, a, b)
 	RS.Remotes.DeskAction:FireServer(action, a, b)
 	task.wait(0.4)
 	local Desk = require(UI.Desk)
 	local panel = gui.SkibidiWindows:FindFirstChild("Desk")
-	return { State = Desk.State, Open = panel ~= nil and panel:GetAttribute("Open") == true, Texts = panel and wordsOf(panel, 30) }
+	return { State = Desk.State, Open = panel ~= nil and panel:GetAttribute("Open") == true, Texts = panel and wordsOf(panel, 60) }
 end
 function commands.closeDesk()
 	require(UI.Desk).Close()
