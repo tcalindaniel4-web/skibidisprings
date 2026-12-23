@@ -6,11 +6,19 @@
 | Branch | `feature/economy-v3`, local only, never pushed |
 | Baseline | `7ca1f76` (`test/unire-masini-adrian`): the newest local systems; its merge base with `origin/main` is `cb5caf4`, which is `origin/main` itself |
 | Test places | built with Rojo into the scratch folder, PlaceId 0, no data store, temporary profiles |
-| Shared place | not opened, not changed. Nothing pushed, merged, published, uploaded or bought |
+| Shared place | opened on 2026-12-23 to read, version 115, not changed. The branch is pushed on the owner's word. Nothing merged, published, uploaded or bought |
 | Next runnable task | run the two-player test and the city copy again (build 48 changed only jobs and pier floors). Then the phone with a small map |
 
 States: VERIFIED_IN_LOCAL_STUDIO (real Play session), VERIFIED_OFFLINE (rule tests), IMPLEMENTED_UNTESTED, BLOCKED, NOT_STARTED, WAITING_FOR_TEAMMATE_MAP.
 "Look not seen": the screen was locked all night, so windows, poses and models were checked by numbers, never by eye. No key was pressed by a hand: the tests call what the key calls.
+
+## Before the code goes into the shared place
+
+- Every live script of version 115 is already in Git, so no work of the teammate would be lost.
+- `ServerScriptService.Server.RifleServer` is our `Rifle` under another name. It has to go when `Rifle` comes, or two scripts answer every shot.
+- `default.project.json` also writes `ServerStorage.MotelBlender`. Use `team.project.json` instead: code and the three cars, nothing of the motel, nothing of the map.
+- The Rojo plugin is not installed in the owner's Studio.
+- Order: a downloaded copy, sync and test there, then the shared place.
 
 ## Counters
 

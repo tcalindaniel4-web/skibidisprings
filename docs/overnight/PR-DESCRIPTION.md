@@ -1,6 +1,6 @@
 # Economy V3: items, base, day and night, police, clans, bank heist
 
-Branch `feature/economy-v3` → `main`. Not pushed. Needs one teammate review, as AGENTS.md asks.
+Branch `feature/economy-v3` → `main`, pushed on 2026-12-23. Needs one teammate review, as AGENTS.md asks.
 
 ## What it does
 
@@ -11,6 +11,10 @@ Branch `feature/economy-v3` → `main`. Not pushed. Needs one teammate review, a
 - **Account.** Daily and weekly missions, achievements, a collection of found items, settings, five saved outfits, first steps for new players.
 - **Season.** 50 levels, free lane. The paid lane is closed.
 - **English.** All player texts that were still Romanian are translated.
+
+## Tests
+
+Rules 3341 of 3341, whole play test 550 of 550 (build 48, local place, PlaceId 0). Two players 72 of 72 and the city copy 258 of 258 on build 44, before the last four day jobs; not repeated since. Not tested: the shared place itself, the real Street Kid character, real keys, a phone, a gamepad.
 
 ## How it is built
 

@@ -1,0 +1,31 @@
+{
+  "name": "SkibidiSprings-Code",
+  "servePlaceIds": [0],
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "$ignoreUnknownInstances": true,
+      "Server": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$ignoreUnknownInstances": true,
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "ServerStorage": {
+      "$ignoreUnknownInstances": true,
+      "Vehicles": {
+        "$className": "Folder",
+        "CorvetteC8": { "$path": "assets/CorvetteC8.rbxm" },
+        "GWagon": { "$path": "assets/GWagon.rbxm" },
+        "Corolla": { "$path": "assets/Corolla.rbxm" }
+      }
+    }
+  }
+}
