@@ -12,6 +12,7 @@ local Shop = require(script.Parent.Parent.Core.Shop)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
+local ShiftService = require(script.Parent.ShiftService)
 local WorldBuilder = require(script.Parent.WorldBuilder)
 
 local BlackMarketService = {}
@@ -40,6 +41,8 @@ local function canTrade(player: Player, data: any): boolean
 	end
 	return nearVendor(player)
 end
+
+BlackMarketService.CanTrade = canTrade
 
 local function stateFor(player: Player, data: any)
 	return {
@@ -87,6 +90,9 @@ local function onAction(player: Player, action: unknown, id: unknown, cost: unkn
 		DataService.Refresh(player)
 		InventoryService.Push(player)
 		DataService.Save(player)
+		if action == "buy" and not result.Again then
+			ShiftService.Note(player, "Bought", 1)
+		end
 		local where = if action == "buy" and Shop.Delivery(item) == "Stash" then " • stored for your plot" else ""
 		Remotes.Notify:FireClient(player, DONE[action] .. item.Name .. where, "success")
 	elseif result.Reason then

@@ -366,6 +366,9 @@ function DeskService.Act(player: Player, action: any, a: any, b: any)
 			result = Wallet.Open(data, ShiftService.Mode())
 		elseif action == "deposit" then
 			result = Wallet.Deposit(data, a, os.time(), b)
+			if result.Ok and not result.Again then
+				ShiftService.Note(player, "Deposited", 1)
+			end
 		elseif action == "withdraw" then
 			result = Wallet.Withdraw(data, a, os.time(), b)
 		end
@@ -376,6 +379,9 @@ function DeskService.Act(player: Player, action: any, a: any, b: any)
 	elseif desk.Kind == "Count" then
 		if action == "count" and typeof(b) == "string" then
 			result = Counting.Start(data, data.SettlementLevel, "Motel", a, os.time(), b)
+			if result.Ok and not result.Again then
+				ShiftService.Note(player, "Counted", result.Amount)
+			end
 		elseif action == "collect" and typeof(a) == "string" then
 			result = Counting.Collect(data, "Motel", a)
 		end

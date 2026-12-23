@@ -27,6 +27,7 @@ local Works = require(Core.Works)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
+local ShiftService = require(script.Parent.ShiftService)
 local WorldBuilder = require(script.Parent.WorldBuilder)
 local WorldItemService = require(script.Parent.WorldItemService)
 
@@ -609,6 +610,23 @@ local function allowed(player: Player): boolean
 	return true
 end
 
+-- What a station gave, for the missions.
+local function count(player: Player, action: string, result: any)
+	if result.Again then
+		return
+	elseif action == "collect" then
+		local jars = 0
+		for id, number in result.Got do
+			jars += if Registry.ById[id].Essence then number else 0
+		end
+		ShiftService.Note(player, "Jars", jars)
+	elseif action == "take" then
+		ShiftService.Note(player, "Made", 1)
+	elseif action == "count" then
+		ShiftService.Note(player, "Counted", result.Amount)
+	end
+end
+
 local QUIET = { quote = true, color = true, deposit = true, withdraw = true }
 local function finish(player: Player, yard: Yard, action: string, result: any)
 	if not result then
@@ -650,6 +668,9 @@ local function request(handlers: { [string]: Handler }, player: Player, action: 
 		return
 	end
 	finish(player, yard, action, result)
+	if handlers ~= build and result and result.Ok then
+		count(player, action, result)
+	end
 	if handlers == build then
 		PlotService.Push(player, result)
 	else

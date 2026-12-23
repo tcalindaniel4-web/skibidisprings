@@ -364,6 +364,7 @@ function commands.season(action, ...)
 	local good, result = pcall(function()
 		local Page = require(UI.SeasonPage)
 		if action == "open" or action == "close" then
+			gui:SetAttribute("LobbyPage", "BATTLE PASS")
 			gui:SetAttribute("SeasonOpen", action == "open")
 		else
 			RS.Remotes.SeasonAction:FireServer(action, table.unpack(args, 1, args.n))
@@ -409,6 +410,42 @@ function commands.heist(...)
 end
 function commands.travel(...)
 	RS.Remotes.Travel:FireServer(...)
+end
+function commands.fire(remote, ...)
+	RS.Remotes[remote]:FireServer(...)
+	task.wait(0.25)
+end
+-- A page of the lobby dialog as the side menu opens it; no name closes the dialog.
+function commands.page(name, part)
+	local good, result = pcall(function()
+		gui:SetAttribute("SeasonOpen", false)
+		if not name then
+			task.wait(0.2)
+			return { Open = false }
+		end
+		if part and name == "MISSIONS" then
+			require(UI.MissionsPage).Tab = part
+		elseif part then
+			require(UI.PresetsPage).Slot = part
+		end
+		gui:SetAttribute("LobbyPage", name)
+		gui:SetAttribute("SeasonOpen", true)
+		task.wait(0.5)
+		local dialog
+		for _, item in gui.SeasonMenu:GetDescendants() do
+			if item:IsA("TextLabel") and item.Text == name and item.Parent.Visible and item.TextSize == 27 then
+				dialog = item.Parent
+			end
+		end
+		local grid = dialog and dialog:FindFirstChild("Items", true)
+		return { Open = dialog ~= nil, Texts = if dialog then wordsOf(dialog, 90) else "", Cells = grid and #grid:GetChildren() }
+	end)
+	return if good then result else { Open = false, Error = result, Texts = tostring(result) }
+end
+function commands.setting(key, value)
+	require(UI.SettingsPage).Set(key, value)
+	task.wait(0.1)
+	return gui:GetAttributes()
 end
 
 tool.OnClientInvoke = function(name, ...)

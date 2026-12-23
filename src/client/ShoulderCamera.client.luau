@@ -76,6 +76,13 @@ Input.InputBegan:Connect(function(key,used)
 	preferred = -preferred
 	gui:SetAttribute("ShoulderSide",preferred)
 end)
+-- the setting picks the first side; X still swaps
+local function firstSide()
+	preferred = if gui:GetAttribute("LeftShoulder") then -1 else 1
+	gui:SetAttribute("ShoulderSide",preferred)
+end
+gui:GetAttributeChangedSignal("LeftShoulder"):Connect(firstSide)
+if gui:GetAttribute("LeftShoulder") then firstSide() end
 
 local function release()
 	hud.Enabled = false
@@ -120,8 +127,11 @@ local function update(dt)
 	Input.MouseIconEnabled = not lock
 	if lock and locked then
 		local delta = Input:GetMouseDelta()
-		yaw -= delta.X * sensitivity*(1-.35*zoom)
-		pitch = math.clamp(pitch - delta.Y * sensitivity*(1-.35*zoom) + (gui:GetAttribute("AKKick") or 0), math.rad(-65), math.rad(65))
+		-- 1 and 1 are the approved feel; the settings only multiply it
+		local look = (gui:GetAttribute("LookSpeed") or 1)*(1+((gui:GetAttribute("AimSpeed") or 1)-1)*zoom)
+		local vertical = if gui:GetAttribute("InvertY") then -look else look
+		yaw -= delta.X * sensitivity*(1-.35*zoom)*look
+		pitch = math.clamp(pitch - delta.Y * sensitivity*(1-.35*zoom)*vertical + (gui:GetAttribute("AKKick") or 0), math.rad(-65), math.rad(65))
 	end
 	gui:SetAttribute("AKKick",nil)
 	locked = lock

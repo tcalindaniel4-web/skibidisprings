@@ -65,7 +65,7 @@ function Shift.Enter(city: City, user: number, answer: any, now: number): any
 	city.Next += 1
 	local visit = {
 		Id = city.Next, Role = answer.Role, Squad = answer.Squad, At = now, Mode = answer.Mode,
-		Loot = 0, Sold = 0, Jobs = 0, Earned = 0, XP = 0, Alarms = 0, Heists = 0, Downs = 0,
+		Loot = 0, Sold = 0, Jobs = 0, Earned = 0, XP = 0, Alarms = 0, Heists = 0, Downs = 0, Epic = 0,
 	}
 	city.Visits[user] = visit
 	return { Ok = true, Visit = visit }

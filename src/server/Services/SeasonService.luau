@@ -131,6 +131,7 @@ function SeasonService.Start()
 					local record = Season.Of(data)
 					record.Minutes = (record.Minutes or 0) + 1
 					SeasonService.Earn(player, MINUTE)
+					ShiftService.Note(player, "Minutes", 1)
 					if record.Minutes == 5 then
 						goal(player, "five", 50, "Five minutes in the game")
 					end

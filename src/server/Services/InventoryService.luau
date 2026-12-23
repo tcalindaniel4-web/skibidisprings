@@ -14,6 +14,7 @@ local Bag = require(ReplicatedStorage.Shared.Items.Bag)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
+local ShiftService = require(script.Parent.ShiftService)
 local Migration = require(script.Parent.Parent.Core.Migration)
 local Deaths = require(script.Parent.Parent.Core.Deaths)
 
@@ -71,6 +72,9 @@ function InventoryService.Swapped(player: Player)
 	InventoryService.Push(player)
 end
 
+-- MissionService listens here: items somebody had in hand or in the bag, for the collection.
+InventoryService.Found = nil :: ((Player, { string }) -> ())?
+
 function InventoryService.Push(player: Player)
 	local data = DataService.Get(player)
 	if not data then
@@ -87,6 +91,13 @@ function InventoryService.Push(player: Player)
 	end
 	syncArmor(player, data, loadout)
 	Remotes.InventoryState:FireClient(player, stateFor(data))
+	if InventoryService.Found then
+		local ids = {}
+		for id in data.Inventory do
+			table.insert(ids, id)
+		end
+		InventoryService.Found(player, ids)
+	end
 end
 
 -- Loot of one cell may go straight to a free slot; bigger loot stays where the player sees it.
@@ -293,6 +304,9 @@ local function onAction(player: Player, action: unknown, a: unknown, b: unknown)
 	end
 	data.Loadout = trial
 	InventoryService.Push(player)
+	if action == "equip" or action == "quick" then
+		ShiftService.Note(player, "Equipped", 1)
+	end
 end
 
 function InventoryService.Start()

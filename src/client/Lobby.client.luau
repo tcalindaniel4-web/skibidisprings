@@ -6,6 +6,9 @@ local Lighting=game:GetService("Lighting")
 local p=Players.LocalPlayer
 local gui=p:WaitForChild("PlayerGui")
 local SeasonPage=require(script.Parent:WaitForChild("UI"):WaitForChild("SeasonPage"))
+local MissionsPage=require(script.Parent.UI:WaitForChild("MissionsPage"))
+local SettingsPage=require(script.Parent.UI:WaitForChild("SettingsPage"))
+local PresetsPage=require(script.Parent.UI:WaitForChild("PresetsPage"))
 local function make(class,parent,props)
 	local o=Instance.new(class)
 	for k,v in props do o[k]=v end
@@ -60,12 +63,13 @@ location.TextStrokeTransparency=.55
 local play,playText=button(home,"PLAY",0,287,282,72,true)
 playText.Text="LOADING"
 playText.TextSize=21
-local missions=button(home,"MISSIONS",0,375,282,50)
-local settings=button(home,"SETTINGS",0,436,282,50)
-local info=button(home,"CONTROLS",0,497,282,50)
+local missions=button(home,"MISSIONS",0,371,282,46)
+local outfits=button(home,"OUTFITS",0,425,282,46)
+local settings=button(home,"SETTINGS",0,479,282,46)
+local info=button(home,"CONTROLS",0,533,282,46)
 local wallet=label(home,"",790,26,350,34,23,"FFE699")
 wallet.TextXAlignment=Enum.TextXAlignment.Right
-local hint=label(home,"",0,556,550,36,14,"FFD6EB")
+local hint=label(home,"",0,584,550,30,14,"FFD6EB")
 local card=frame(home,842,300,298,246,"140D25",.08)
 round(card,"C84CFF")
 frame(card,20,23,5,21,"FF3E94")
@@ -136,6 +140,9 @@ local function draw(which)
 	fade.Enabled=scene and not which
 	shade.BackgroundTransparency=if which then .28 else 0
 	if which~="BATTLE PASS" then SeasonPage.Hide() end
+	if which~="MISSIONS" then MissionsPage.Hide() end
+	if which~="SETTINGS" then SettingsPage.Hide() end
+	if which~="OUTFITS" then PresetsPage.Hide() end
 	body:ClearAllChildren()
 	if not which then
 		if not scene then
@@ -149,25 +156,11 @@ local function draw(which)
 	if which=="BATTLE PASS" then
 		SeasonPage.Fill(body)
 	elseif which=="MISSIONS" then
-		local season=SeasonPage.State or {Goals={},Minutes=0}
-		label(body,"+10 XP for every minute in the game",0,0,580,36,19,"FFDA9A")
-		for i,entry in {{"Play 5 minutes",math.min(5,season.Minutes).." / 5","+50 XP"},{"Visit Skibidi Springs",if season.Goals.city then "1 / 1" else "0 / 1","+100 XP"}} do
-			local row=frame(body,0,55+(i-1)*79,580,70,"281B3B")
-			label(row,entry[1],14,0,300,70,19)
-			label(row,entry[2],333,0,90,70,18)
-			label(row,entry[3],451,0,120,70,18,"EB95FF")
-		end
-		label(body,"Each bonus is given once per season. Jobs, alarms, heists and arrests give XP too.",0,219,580,40,15,"E4CFF9")
-		local back=button(body,"BATTLE PASS",0,300,580,52)
-		back.Activated:Connect(function() draw("BATTLE PASS") end)
+		MissionsPage.Fill(body)
 	elseif which=="SETTINGS" then
-		label(body,"Field of view",0,5,580,40,23)
-		label(body,"The shoulder camera widens while running and closes in while aiming.",0,54,580,32,16,"DAC6FA")
-		for i,v in {72,77,82} do
-			local option=button(body,tostring(v).."°",190*(i-1),112,177,62,(gui:GetAttribute("BaseFov") or 77)==v)
-			option.Activated:Connect(function() gui:SetAttribute("BaseFov",v) draw("SETTINGS") end)
-		end
-		label(body,"This setting applies to the current session on PC.",0,199,560,40,17)
+		SettingsPage.Fill(body)
+	elseif which=="OUTFITS" then
+		PresetsPage.Show(body)
 	else
 		for i,v in {"WASD    /    Move                 SHIFT    /    Sprint","SPACE    /    Jump                 C    /    Crouch or slide","Q    /    Take cover            A, D    /    Move to the corner","Right click    /    Aim, or peek at a corner","Left click    /    Fire           R    /    Reload","G    /    Inventory             ALT    /    Free the cursor","X    /    Swap shoulder       E    /    Pick up, search, use"} do
 			label(body,v,0,49*(i-1),580,46,18)
@@ -187,7 +180,6 @@ local function refresh()
 	hint.Text=if p:GetAttribute("SessionOnly") then "Local test  •  Progress is not saved" else ""
 	playText.Text=if entering then "ENTERING…" elseif ready then "PLAY" else "LOADING…"
 	playText.TextSize=if ready and not entering then 32 else 20
-	if page=="MISSIONS" then draw(page) end
 end
 local function start()
 	if not scene or entering or page or not p:GetAttribute("DataLoaded") or not p:GetAttribute("SeasonXP") then return end
@@ -218,16 +210,21 @@ remote.OnClientEvent:Connect(function(action,text)
 	elseif action=="notice" then toast(text) end
 end)
 SeasonPage.Mount(refresh)
+MissionsPage.Mount()
+SettingsPage.Mount()
+PresetsPage.Mount()
 for _,attr in {"SeasonXP","SeasonLevel","Money","SessionOnly","DataLoaded"} do
 	p:GetAttributeChangedSignal(attr):Connect(refresh)
 end
 p:GetAttributeChangedSignal("Playing"):Connect(entered)
 gui:GetAttributeChangedSignal("SeasonOpen"):Connect(function()
-	if gui:GetAttribute("SeasonOpen") then draw("BATTLE PASS") end
+	-- the side menu names the page it wants
+	if gui:GetAttribute("SeasonOpen") then draw(gui:GetAttribute("LobbyPage") or "BATTLE PASS") end
 end)
 play.Activated:Connect(start)
 missions.Activated:Connect(function() draw("MISSIONS") end)
 settings.Activated:Connect(function() draw("SETTINGS") end)
+outfits.Activated:Connect(function() draw("OUTFITS") end)
 open.Activated:Connect(function() draw("BATTLE PASS") end)
 info.Activated:Connect(function() draw("CONTROLS") end)
 close.Activated:Connect(function() draw(nil) end)

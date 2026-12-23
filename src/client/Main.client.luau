@@ -21,6 +21,10 @@
 --   Patrol          cards of the SSPD, being down, hands up
 --   Terminal        the screens of a heist
 --   SeasonPage      the Battle Pass (drawn inside the lobby dialog)
+--   MissionsPage    missions, achievements and the collection (same dialog)
+--   SettingsPage    camera, interface and accessibility settings (same dialog)
+--   PresetsPage     five saved outfits (same dialog)
+--   GuideCard       the first steps of a new player
 --   Parts           small pieces shared by the newer windows
 --   Station         the windows of Grow Stations, machines, Counting Stations and storage
 -- The "Car" bar (V) spawns your Supercar (CarService); driving is in Cars.client.luau.
@@ -75,11 +79,18 @@ Desk.Mount()
 City.Mount(hudGui)
 Crew.Mount(hudGui)
 Patrol.Mount(hudGui)
+require(UI:WaitForChild("GuideCard")).Mount(hudGui) -- after the cards it makes room for
 Terminal.Mount()
 RebirthPage.Mount()
 Hud.OpenRebirth = RebirthPage.Toggle
 Hotbar.OpenInventory = Inventory.Open
 InventoryState.Start()
+
+-- Pages of the lobby dialog, opened while playing.
+local function page(name: string)
+	player.PlayerGui:SetAttribute("LobbyPage", name)
+	player.PlayerGui:SetAttribute("SeasonOpen", true)
+end
 
 -- Menu bars on the left. Items without OnClick show a lock and "coming in a later update".
 SideMenu.Mount(hudGui, {
@@ -102,8 +113,17 @@ SideMenu.Mount(hudGui, {
 		end,
 	},
 	{ Name = "Squad & Clan", Icon = "👥", Color = Theme.Colors.Cyan, OnClick = Crew.Toggle },
+	{ Name = "Missions", Icon = "🎯", Color = Theme.Colors.Gold, OnClick = function()
+		page("MISSIONS")
+	end },
+	{ Name = "Outfits", Icon = "🎽", Color = Theme.Colors.Cyan, OnClick = function()
+		page("OUTFITS")
+	end },
 	{ Name = "Battle Pass", Icon = Icons.UI.Rebirth, Color = Theme.Colors.Purple, OnClick = function()
-		player.PlayerGui:SetAttribute("SeasonOpen",true)
+		page("BATTLE PASS")
 	end },
 	{ Name = "Rebirth", Icon = Icons.UI.Rebirth, Color = Theme.Colors.Purple, OnClick = RebirthPage.Toggle },
+	{ Name = "Settings", Icon = "⚙️", Color = Theme.Colors.Purple, OnClick = function()
+		page("SETTINGS")
+	end },
 })

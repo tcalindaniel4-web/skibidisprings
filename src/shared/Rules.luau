@@ -246,4 +246,78 @@ Rules.Raid = {
 
 Rules.Season = { Id = "S1", Name = "Neon Getaway", Levels = 50, Weeks = 7, XP = 100, Grow = 20 } -- level n needs XP + Grow x (n - 1)
 
+-- Missions. Goal = what ShiftService.Note counts. Level = the Settlement title somebody needs before it is offered.
+-- One goal of every group; a swap always brings a calm one, so nobody has to rob or fight.
+Rules.Missions = {
+	Bonus = 50, -- season XP for all three daily missions
+	Daily = {
+		Groups = { "Calm", "Night", "Any" },
+		Calm = {
+			{ Id = "d_jobs", Name = "Honest Hustle", Text = "Finish 2 Day contracts.", Goal = "Jobs", Count = 2, XP = 80 },
+			{ Id = "d_earned", Name = "Clean Pockets", Text = "Earn $2,500 with Day contracts.", Goal = "Earned", Count = 2500, XP = 80 },
+			{ Id = "d_minutes", Name = "Just Vibing", Text = "Play for 20 minutes.", Goal = "Minutes", Count = 20, XP = 60 },
+			{ Id = "d_jars", Name = "Green Fingers", Text = "Collect 15 jars from your farm.", Goal = "Jars", Count = 15, XP = 80, Level = 1 },
+			{ Id = "d_made", Name = "Factory Settings", Text = "Collect 2 finished batches from your machines.", Goal = "Made", Count = 2, XP = 90, Level = 3 },
+		},
+		Night = {
+			{ Id = "d_drawers", Name = "Nosy Neighbor", Text = "Search 8 different containers in the city.", Goal = "Drawers", Count = 8, XP = 80 },
+			{ Id = "d_alarms", Name = "Silence, Please", Text = "Cut 2 alarms in time.", Goal = "Alarms", Count = 2, XP = 90 },
+			{ Id = "d_loot", Name = "Sticky Fingers", Text = "Find loot worth $4,000 in the city.", Goal = "Loot", Count = 4000, XP = 80 },
+			{ Id = "d_sold", Name = "Night Regular", Text = "Sell goods for $3,000 at night.", Goal = "Sold", Count = 3000, XP = 80 },
+		},
+		Any = {
+			{ Id = "d_exits", Name = "Round Trip", Text = "Leave the city through a checkpoint 2 times.", Goal = "Exits", Count = 2, XP = 60 },
+			{ Id = "d_bought", Name = "Retail Therapy", Text = "Buy 3 things at the Black Market.", Goal = "Bought", Count = 3, XP = 60 },
+			{ Id = "d_counted", Name = "Cash Symphony", Text = "Count $10,000 of Dirty Cash.", Goal = "Counted", Count = 10000, XP = 80 },
+		},
+	},
+	Weekly = {
+		Groups = { "Calm", "Night", "Team" },
+		Calm = {
+			{ Id = "w_jobs", Name = "Employee of the Week", Text = "Finish 10 Day contracts.", Goal = "Jobs", Count = 10, XP = 250 },
+			{ Id = "w_jars", Name = "Harvest Party", Text = "Collect 100 jars from your farm.", Goal = "Jars", Count = 100, XP = 250, Level = 1 },
+			{ Id = "w_minutes", Name = "Resident", Text = "Play for 3 hours.", Goal = "Minutes", Count = 180, XP = 200 },
+		},
+		Night = {
+			{ Id = "w_places", Name = "Grand Theft Tour", Text = "Finish heists in 3 different major places.", Goal = "Heists", Count = 3, XP = 400, Distinct = true },
+			{ Id = "w_epic", Name = "Shiny Things", Text = "Carry 3 Epic or better finds out of the city.", Goal = "Extracted", Count = 3, XP = 300 },
+			{ Id = "w_alarms", Name = "Do Not Disturb", Text = "Cut 10 alarms in time.", Goal = "Alarms", Count = 10, XP = 300 },
+		},
+		Team = {
+			{ Id = "w_revives", Name = "Guardian Angel", Text = "Get 3 teammates back on their feet.", Goal = "Revives", Count = 3, XP = 300 },
+			{ Id = "w_evidence", Name = "By the Book", Text = "Hand in 3 pieces of stolen cargo as an officer.", Goal = "Evidence", Count = 3, XP = 300 },
+			{ Id = "w_exits", Name = "Frequent Flyer", Text = "Leave the city through a checkpoint 12 times.", Goal = "Exits", Count = 12, XP = 250 },
+		},
+	},
+}
+
+-- Once per account; a Rebirth neither takes them nor gives them again.
+Rules.Achievements = {
+	{ Id = "extraction", Name = "First Extraction", Text = "Leave the city with loot.", Goal = "Haul", Count = 1, XP = 100 },
+	{ Id = "home", Name = "First Home", Text = "Own your first Settlement title.", Goal = "Title", Count = 1, XP = 150 },
+	{ Id = "vault", Name = "First Vault", Text = "Finish a major heist.", Goal = "Heists", Count = 1, XP = 200 },
+	{ Id = "worker", Name = "Pillar of Society", Text = "Finish 50 Day contracts.", Goal = "Jobs", Count = 50, XP = 300 },
+	{ Id = "angel", Name = "Everybody Up", Text = "Get 10 teammates back on their feet.", Goal = "Revives", Count = 10, XP = 250 },
+	{ Id = "law", Name = "Long Arm", Text = "Make 10 arrests as an officer.", Goal = "Arrests", Count = 10, XP = 250 },
+	{ Id = "collector", Name = "Master Collector", Text = "Find 150 different items.", Goal = "Found", Count = 150, XP = 400 },
+	{ Id = "million", Name = "Millionaire", Text = "Own $1,000,000 in clean money.", Goal = "Wealth", Count = 1000000, XP = 400 },
+	{ Id = "tour", Name = "Seven of Seven", Text = "Finish all seven major heists.", Goal = "Heists", Count = 7, XP = 500, Distinct = true },
+	{ Id = "again", Name = "New Life", Text = "Complete a Rebirth.", Goal = "Rebirths", Count = 1, XP = 500 },
+}
+
+-- Names of the five saved outfits until somebody saves one.
+Rules.Presets = { "Budget Run", "Stealth", "Bank", "Heavy", "Cargo" }
+
+-- The first steps of a new player, in the order they are shown; any order counts.
+Rules.Guide = {
+	{ Id = "pick", Name = "Grab something", Text = "Look at a bottle or a tool on a shelf and press E.", Goal = "Picked", XP = 20 },
+	{ Id = "search", Name = "Search a drawer", Text = "Hold still in front of a drawer or locker, press E and wait for the last item.", Goal = "Searched", XP = 20 },
+	{ Id = "equip", Name = "Gear up", Text = "Open the bag with G and put something on or on your hotbar.", Goal = "Equipped", XP = 20 },
+	{ Id = "city", Name = "Visit Skibidi Springs", Text = "Open the map at the exit gate. By day you work, by night you do not.", Goal = "Arrived", XP = 30 },
+	{ Id = "job", Name = "Honest money first", Text = "Take a Day contract at a job board and finish it. No money needed.", Goal = "Jobs", XP = 40 },
+	{ Id = "bank", Name = "Put it in the bank", Text = "Deposit some cash at the bank or an ATM. Money there survives a bad night.", Goal = "Deposited", XP = 20 },
+	{ Id = "exit", Name = "Drive home", Text = "Leave the city through a checkpoint. You can leave whenever you want.", Goal = "Exits", XP = 20 },
+	{ Id = "home", Name = "Your own land", Text = "Buy the first Settlement title at the Title Office. It comes with a plot.", Goal = "Title", XP = 40 },
+}
+
 return Rules

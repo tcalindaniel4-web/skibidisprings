@@ -50,6 +50,12 @@ local Remotes = {
 	HeistAction = makeEvent("HeistAction"), -- client -> server: (action, a, b) start/pick/press/leave
 	SeasonState = makeEvent("SeasonState"), -- server -> client: (state) XP, level and claimed rewards
 	SeasonAction = makeEvent("SeasonAction"), -- client -> server: (action, level, lane, request id) open/claim/all
+	MissionState = makeEvent("MissionState"), -- server -> client: (state) missions, achievements and the collection
+	MissionAction = makeEvent("MissionAction"), -- client -> server: (action, mission id) open/swap/skip/replay
+	PresetState = makeEvent("PresetState"), -- server -> client: (state) the five saved outfits with what is missing
+	PresetAction = makeEvent("PresetAction"), -- client -> server: (action, slot, value, request id) open/save/equip/buy/delete
+	SettingsState = makeEvent("SettingsState"), -- server -> client: (values) saved settings
+	SettingsAction = makeEvent("SettingsAction"), -- client -> server: (values) all settings, checked by Shared.Preferences
 	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my car next to me (CarService; optional car Id, default Supercar)
 }
 

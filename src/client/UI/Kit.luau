@@ -34,6 +34,9 @@ function Kit.make(className: string, props: { [string]: any }?, parent: Instance
 end
 
 function Kit.tween(instance: Instance, info: TweenInfo, goal: { [string]: any }): Tween
+	if playerGui:GetAttribute("Calm") and info.RepeatCount == 0 then
+		info = TweenInfo.new(0.01) -- reduced motion: the result at once
+	end
 	local tween = TweenService:Create(instance, info, goal)
 	tween:Play()
 	return tween
@@ -228,9 +231,13 @@ function Kit.autoScale(target: GuiObject, minScale: number?, maxScale: number?)
 		end
 		local viewport = camera.ViewportSize
 		local s = math.min(viewport.X / Theme.DesignSize.X, viewport.Y / Theme.DesignSize.Y)
-		scale.Scale = math.clamp(s, minScale or Theme.MinScale, maxScale or Theme.MaxScale)
+		scale.Scale = math.clamp(s, minScale or Theme.MinScale, maxScale or Theme.MaxScale) * ((playerGui:GetAttribute("InterfaceScale") :: number?) or 1)
 	end
 	update()
+	local changed = playerGui:GetAttributeChangedSignal("InterfaceScale"):Connect(update)
+	target.Destroying:Connect(function()
+		changed:Disconnect()
+	end)
 	local camera = Workspace.CurrentCamera
 	if camera then
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)

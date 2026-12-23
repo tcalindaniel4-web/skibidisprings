@@ -107,6 +107,14 @@ local function search(p,box)
 				s.delay=rng:NextNumber(1,2)
 				s.nextAt=workspace:GetServerTimeNow()+s.delay
 				send(p,s)
+				-- a container somebody looked through to the end counts once a day
+				local day=os.time()//86400
+				if s.seen==#box.items then Shift.Note(p,"Searched",1) end
+				if s.seen==#box.items and box.location=="City" and not box.open and (box.looked or {})[p.UserId]~=day then
+					box.looked=box.looked or {}
+					box.looked[p.UserId]=day
+					Shift.Note(p,"Drawers",1)
+				end
 			end
 		end
 	end)
@@ -131,6 +139,8 @@ remote.OnServerEvent:Connect(function(p,action,boxName,index,target,expected)
 		if not Inventory.Deposit(p,index) then remote:FireClient(p,"error","This item is not available.") return end
 		box.items[at]=index
 		box.sizes[at]=Config.Shape(index)
+		box.brought=box.brought or {}
+		box.brought[at]=true -- taking it back is not loot
 		s.known[at]=true
 		box.reset=nil
 		box.prompt.Enabled=true
@@ -153,7 +163,12 @@ remote.OnServerEvent:Connect(function(p,action,boxName,index,target,expected)
 		else
 			box.items[index]=false
 		end
-		if box.location=="City" and not box.open then Shift.Note(p,"Loot",(Config.BlackMarketById[id].Value or 0)*count) end
+		local own=box.brought and box.brought[index]
+		if own and not box.items[index] then box.brought[index]=nil end
+		if box.location=="City" and not box.open and not own then
+			Shift.Note(p,"Loot",(Config.BlackMarketById[id].Value or 0)*count)
+			if Config.BlackMarketById[id].Rarity>=3 then Shift.Note(p,"Epic",count) end
+		end
 	else return end
 	for other,session in active do
 		if session.box==box then send(other,session) end

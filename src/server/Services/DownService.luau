@@ -200,6 +200,7 @@ function DownService.Help(by: Player, target: Player): boolean
 				InventoryService.Take(by, FIRST_AID)
 			end
 			Remotes.Notify:FireClient(target, by.DisplayName .. " got you back on your feet.", "success")
+			ShiftService.Note(by, "Revives", 1)
 		end
 	end)
 	return true

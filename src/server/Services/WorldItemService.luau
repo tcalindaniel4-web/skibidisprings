@@ -17,6 +17,7 @@ local Props = require(Shared.Items.Props)
 local Registry = require(Shared.Items.Registry)
 local World = require(script.Parent.Parent.Core.World)
 local InventoryService = require(script.Parent.InventoryService)
+local ShiftService = require(script.Parent.ShiftService)
 local Remotes = require(script.Parent.Remotes)
 
 local WorldItemService = {}
@@ -226,6 +227,7 @@ local function pickUp(player: Player, thing: World.Thing)
 				entry.Prompt.ObjectText = label(thing)
 			end
 			Remotes.PickedUp:FireClient(player, result.Item, result.Count, result.Left)
+			ShiftService.Note(player, "Picked", 1)
 			if entry.Options.OnTaken then
 				entry.Options.OnTaken(player, thing)
 			end
@@ -322,6 +324,9 @@ local function lift(player: Player, thing: World.Thing, point: Vector3, own: Ins
 	end, function()
 		local wasIn = thing.Holder
 		if World.Lift(store, thing.Id, player.UserId, action, os.clock()).Ok then
+			if InventoryService.Found then
+				InventoryService.Found(player, { thing.Item })
+			end
 			if entry.Prompt then
 				entry.Prompt.Enabled = false
 			end

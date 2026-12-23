@@ -133,6 +133,9 @@
 			"PlayTestCrew": {
 				"$path": "tests/play/Crew.luau"
 			},
+			"PlayTestPages": {
+				"$path": "tests/play/Pages.luau"
+			},
 			"PlayTestHeists": {
 				"$path": "tests/play/Heists.luau"
 			},

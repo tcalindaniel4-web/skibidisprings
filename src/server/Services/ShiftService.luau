@@ -24,7 +24,7 @@ ShiftService.Shields = {} :: { (Player, Player) -> boolean }
 ShiftService.PoliceDuty = function(_player: Player, _join: boolean?): (boolean, string)
 	return false, "The SSPD is not recruiting yet."
 end
-ShiftService.Noted = {} :: { (Player, string, number) -> () } -- every entry of a visit summary, for missions and the season
+ShiftService.Noted = {} :: { (Player, string, number, string?) -> () } -- every entry of a visit summary, for missions and the season
 ShiftService.Entered = {} :: { (Player, any) -> () }
 ShiftService.Left = {} :: { (Player, any) -> () }
 
@@ -122,7 +122,8 @@ function ShiftService.Leave(player: Player)
 	end
 end
 
-function ShiftService.Note(player: Player, key: string, amount: number)
+-- what: the name of the thing, for goals that want different ones.
+function ShiftService.Note(player: Player, key: string, amount: number, what: string?)
 	Shift.Note(city, player.UserId, key, amount)
 	local gain = if player:GetAttribute("Role") == "Criminal" then Shift.Crime(key, amount) else 0
 	if gain > 0 then
@@ -136,7 +137,7 @@ function ShiftService.Note(player: Player, key: string, amount: number)
 		end
 	end
 	for _, listener in ShiftService.Noted do
-		task.spawn(listener, player, key, amount)
+		task.spawn(listener, player, key, amount, what)
 	end
 end
 

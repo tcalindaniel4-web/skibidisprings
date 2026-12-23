@@ -96,6 +96,11 @@ local function onTravel(player: Player, destination: unknown, _mode: unknown, sh
 
 	mapOpenedAt[player] = nil
 	if destination ~= "City" then
+		local visit = ShiftService.Visit(player)
+		if visit then
+			visit.Out = true -- left through a checkpoint, on their own feet
+			ShiftService.Note(player, "Exits", 1)
+		end
 		setLocation(player, destination)
 		return
 	end

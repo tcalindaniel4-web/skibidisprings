@@ -208,6 +208,9 @@ function PoliceService.Evidence(player: Player)
 	if id then
 		local close = other ~= nil and (SquadService.Same(player, other) or PoliceService.Mates(player, other))
 		local result = Police.Return(force, player.UserId, data, Registry.ById[id], from, close, now())
+		if result.Money > 0 then
+			ShiftService.Note(player, "Evidence", 1)
+		end
 		DataService.Refresh(player)
 		DataService.Save(player)
 		Remotes.Notify:FireClient(player, if result.Money > 0 then "Evidence logged.  +" .. Format.Money(result.Money) .. ", +" .. result.XP .. " XP" else "Evidence logged. No reward for this one.", "success")

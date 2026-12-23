@@ -318,7 +318,7 @@ function City.Mount(gui: Instance)
 				alarmTime.Text = string.format("%.1f", left)
 				alarmFill.Size = UDim2.fromScale(math.clamp(left / 10, 0, 1), 1)
 			elseif alarmState.State == "Ringing" then
-				red.BackgroundTransparency = 0.94 + 0.05 * math.sin(now * 7)
+				red.BackgroundTransparency = if player.PlayerGui:GetAttribute("Calm") then 0.94 else 0.94 + 0.05 * math.sin(now * 7)
 				if left <= 0 then
 					alarm.Visible = false
 				end

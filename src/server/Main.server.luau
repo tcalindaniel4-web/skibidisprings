@@ -57,6 +57,8 @@ PoliceService.Start()
 ClanService.Start()
 HeistService.Start()
 SeasonService.Start()
+require(Services.MissionService).Start()
+require(Services.PersonalService).Start()
 LiftService.Start()
 CityService.Start() -- after the services that wait for its anchors
 BridgeService.Start()

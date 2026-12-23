@@ -488,7 +488,7 @@ local function step()
 			for user in heist.Crew do
 				local member = Players:GetPlayerByUserId(user)
 				if member then
-					ShiftService.Note(member, "Heists", 1)
+					ShiftService.Note(member, "Heists", 1, kind)
 				end
 			end
 		elseif new == "Cooldown" then
