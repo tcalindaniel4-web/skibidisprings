@@ -265,6 +265,8 @@ function LootService.Reset(box)
 	if box.onReset then box.onReset() end
 end
 
+LootService.Search=search -- what the E key does
+
 local function start()
 	if started then return end
 	started=true

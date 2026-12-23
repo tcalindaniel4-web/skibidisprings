@@ -59,6 +59,13 @@ local function proxy(character: Model, item: string?, where: CFrame?)
 	shown:PivotTo(where)
 end
 
+-- Shoulder to fingertips, a little bent.
+function HandPose.ArmLength(joints: any, index: number): number
+	local upper = joints[index + 1].Attachment0.Position - joints[index].Attachment1.Position
+	local lower = joints[index + 2].Attachment0.Position - joints[index + 1].Attachment1.Position
+	return upper.Magnitude + lower.Magnitude + 0.3
+end
+
 export type Kit = {
 	childFrame: (CFrame, any) -> CFrame,
 	grip: (any, number, CFrame, CFrame, number) -> (),
@@ -106,7 +113,16 @@ function HandPose.Apply(c: Model, s: any, speed: number, kit: Kit): boolean
 		joints[2].Transform *= CFrame.fromOrientation(-action.Bend * weight, yaw * 0.45 * weight, 0)
 		joints[3].Transform *= CFrame.fromOrientation(math.clamp(math.atan2(point.Y - 1.5, 2.2), -0.7, 0.4) * weight, yaw * 0.4 * weight, 0)
 		if rig then
-			local torso = kit.childFrame(kit.childFrame(CFrame.identity, joints[1]), joints[2])
+			local pelvis = kit.childFrame(CFrame.identity, joints[1])
+			local torso = kit.childFrame(pelvis, joints[2])
+			-- lean further when the arm alone is too short
+			local arm = joints[if side < 0 then 4 else 10]
+			local gap = (point - torso * arm.Attachment0.Position).Magnitude - HandPose.ArmLength(joints, if side < 0 then 4 else 10)
+			if gap > 0 then
+				local lean = math.min(gap / 1.5, 0.75) * weight * (1 - move)
+				joints[2].Transform *= CFrame.fromOrientation(if point.Y > 1.9 then 0 else -lean, if side < 0 then -lean * 0.5 else lean * 0.5, 0)
+				torso = kit.childFrame(pelvis, joints[2])
+			end
 			local bag = Vector3.new(side * 0.85, -0.55, -0.35)
 			local goal = point:Lerp(bag, move)
 			if action.Hands == 2 then

@@ -133,6 +133,19 @@ end
 Registry.ById = byId
 Registry.ByCode = byCode
 
+-- Rows name the kind of rounds a weapon fires; everything else wants the ammo item itself.
+local rounds: { [string]: string } = {}
+for _, item in list do
+	if item.AmmoType then
+		rounds[item.AmmoType] = item.Id
+	end
+end
+for _, item in list do
+	if item.Ammo then
+		item.Ammo = rounds[item.Ammo]
+	end
+end
+
 -- The item behind any key that was ever used: current id, catalogue code or an old saved key.
 function Registry.Resolve(key: any): Item?
 	if typeof(key) ~= "string" then

@@ -172,6 +172,9 @@
 				"Corolla": {
 					"$path": "assets/Corolla.rbxm"
 				}
+			},
+			"Tests": {
+				"$path": "tests"
 			}
 		}
 	}

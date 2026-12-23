@@ -9,6 +9,14 @@ return function(t: any)
 	local mk1, mk2, mk3 = Guns.Get("AssaultRifle"), Guns.Get("SS233"), Guns.Get("SS234")
 	t.ok("three AK marks fire", mk1 and mk2 and mk3)
 	t.eq("a weapon without firing has no numbers", Guns.Get("Sniper"), nil)
+	-- every weapon names the ammo item it really takes from the bag
+	for _, item in Registry.Items do
+		if item.Role == "weapon" and item.Ammo then
+			local ammo = Registry.ById[item.Ammo]
+			t.ok(item.Name .. " takes a real ammo item", ammo and ammo.AmmoType ~= nil, item.Ammo)
+		end
+	end
+	t.eq("the AK takes rifle rounds", mk1 and mk1.Ammo, "AmmoMedium")
 	if not (mk1 and mk2 and mk3) then
 		return
 	end

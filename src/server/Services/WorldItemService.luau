@@ -21,7 +21,7 @@ local Remotes = require(script.Parent.Remotes)
 
 local WorldItemService = {}
 
-local REACH = 5.2 -- from the middle of the body to the thing; about an arm's length from the shoulder
+local REACH = 4.4 -- from the middle of the body to the thing: an arm's length and a lean
 local CARGO_REACH = 6
 local TRUNK_REACH = 9
 local HEAVY: { [string]: boolean } = { cargosafe = true, pallet = true, goldduck = true }
@@ -30,7 +30,7 @@ type Shown = { Model: Model, Size: Vector3, Prompt: ProximityPrompt?, Options: a
 
 local store = World.New()
 local shown: { [string]: Shown } = {}
-local trunks: { [Instance]: { Point: Attachment, Capacity: number, Key: string, Last: CFrame } } = {}
+local trunks: { [Instance]: any } = {} -- Point, Capacity, Key, Last (place), Load(player), Unload(player)
 local folder: Folder
 
 local function say(player: Player, text: string, kind: string?)
@@ -197,7 +197,7 @@ local function pickUp(player: Player, thing: World.Thing)
 	if not free(player, character, name) then
 		return
 	end
-	local why = refuse(player, point, REACH + 0.8, entry.Options.Location, entry.Model)
+	local why = refuse(player, point, REACH + 0.6, entry.Options.Location, entry.Model)
 	if why then
 		if why == "Far" then
 			say(player, "Move closer.", "info")
@@ -246,7 +246,7 @@ function WorldItemService.Place(id: string, where: CFrame, options: any?): World
 	prompt.ObjectText = label(thing)
 	prompt:SetAttribute("Precise", true)
 	prompt.Triggered:Connect(function(player)
-		pickUp(player, thing)
+		WorldItemService.Use(player, thing.Id)
 	end)
 	entry.Prompt = prompt
 	return thing
@@ -431,13 +431,25 @@ function WorldItemService.PlaceCargo(id: string, where: CFrame, options: any?): 
 	local prompt = promptFor(thing.Id, "Carry", CARGO_REACH, entry.Size)
 	prompt.ObjectText = label(thing)
 	prompt.Triggered:Connect(function(player)
-		local point = entry.Model:GetPivot().Position
-		if thing.Where == "World" and refuse(player, point, CARGO_REACH + 0.8, settings.Location, entry.Model) == nil then
-			lift(player, thing, point, entry.Model, CARGO_REACH)
-		end
+		WorldItemService.Use(player, thing.Id)
 	end)
 	entry.Prompt = prompt
 	return thing
+end
+
+-- What the E key does on a thing in the world: a loose item goes into the bag, cargo into the hands.
+function WorldItemService.Use(player: Player, id: string)
+	local thing, entry = store.Things[id], shown[id]
+	if not thing or not entry or thing.Where ~= "World" then
+		return
+	elseif thing.Kind == "Loose" then
+		pickUp(player, thing)
+		return
+	end
+	local point = entry.Model:GetPivot().Position
+	if refuse(player, point, CARGO_REACH + 0.8, entry.Options.Location, entry.Model) == nil then
+		lift(player, thing, point, entry.Model, CARGO_REACH)
+	end
 end
 
 -- What the player holds, for contracts, stations and buyers.
@@ -496,7 +508,7 @@ function WorldItemService.AddTrunk(vehicle: Model, capacity: number, mayUse: (Pl
 	point.Position = Vector3.new(0, 0.6, chassis.Size.Z / 2 + 1.4)
 	point.Parent = chassis
 	store.Next += 1
-	local trunk = { Point = point, Capacity = capacity, Key = "v" .. store.Next, Last = chassis.CFrame }
+	local trunk: any = { Point = point, Capacity = capacity, Key = "v" .. store.Next, Last = chassis.CFrame }
 	trunks[vehicle] = trunk
 
 	local function prompt(name: string, text: string, need: string): ProximityPrompt
@@ -523,7 +535,7 @@ function WorldItemService.AddTrunk(vehicle: Model, capacity: number, mayUse: (Pl
 		end
 		return refuse(player, point.WorldPosition, TRUNK_REACH + 1, nil, vehicle) == nil
 	end
-	prompt("Load", "Load Cargo", "NeedsCargo").Triggered:Connect(function(player)
+	trunk.Load = function(player: Player)
 		local character = parts(player)
 		local thing = World.Of(store, player.UserId)
 		local act = character and character:GetAttribute("Act")
@@ -551,8 +563,8 @@ function WorldItemService.AddTrunk(vehicle: Model, capacity: number, mayUse: (Pl
 				say(player, "The trunk is full.")
 			end
 		end, function() end)
-	end)
-	prompt("Unload", "Unload Cargo", "NeedsFree").Triggered:Connect(function(player)
+	end
+	trunk.Unload = function(player: Player)
 		if not ready(player) then
 			return
 		end
@@ -562,7 +574,9 @@ function WorldItemService.AddTrunk(vehicle: Model, capacity: number, mayUse: (Pl
 				return
 			end
 		end
-	end)
+	end
+	prompt("Load", "Load Cargo", "NeedsCargo").Triggered:Connect(trunk.Load)
+	prompt("Unload", "Unload Cargo", "NeedsFree").Triggered:Connect(trunk.Unload)
 	WorldItemService.CountTrunk(trunk.Key)
 	chassis:GetPropertyChangedSignal("CFrame"):Connect(function()
 		trunk.Last = chassis.CFrame
@@ -622,5 +636,6 @@ function WorldItemService.Start()
 end
 
 WorldItemService.Store = store
+WorldItemService.Trunks = trunks
 
 return WorldItemService

@@ -87,8 +87,24 @@ local function main(player)
 	end))
 	task.wait(1.5)
 	local data = Data.Get(player)
-	local function client(...)
-		return tool:InvokeClient(player, ...)
+	local boxes = {}
+	local function client(name, ...)
+		if name ~= "press" then
+			return tool:InvokeClient(player, name, ...)
+		end
+		-- the prompt the player's screen gave the E key to
+		local prompt = tool:InvokeClient(player, "active")
+		if not prompt then
+			return false
+		end
+		if prompt.Name == "SearchPrompt" then
+			Loot.Search(player, boxes[prompt])
+		elseif prompt.Name == "PickPrompt" then
+			Items.Use(player, prompt:FindFirstAncestorOfClass("Model"):GetAttribute("ThingId"))
+		else
+			Items.Trunks[prompt:FindFirstAncestorOfClass("Model")][prompt.Name](player)
+		end
+		return true
 	end
 	local function body()
 		return player.Character, player.Character.HumanoidRootPart, player.Character.Humanoid
@@ -120,6 +136,7 @@ local function main(player)
 		anchor.CFrame = CFrame.new(anchor.Position) * CFrame.Angles(math.rad(90), 0, 0)
 	end
 	local box = Loot.Register({ Kind = "Small", Anchor = anchor, Title = "Cabinet", Theme = "Kitchen", Location = player:GetAttribute("Location") })
+	boxes[box.prompt] = box
 	goTo(0, -4.4, Vector3.new(0, 0, -8))
 	local character, root, humanoid = body()
 	eq("standing on the stage", humanoid.FloorMaterial ~= Enum.Material.Air, true)
@@ -148,6 +165,7 @@ local function main(player)
 	eq("gone from the shelf", soda.Where, "Gone")
 	eq("medicine still there", pills.Where, "World")
 	note("closest distance between hand and bottle: " .. tostring(reached))
+	ok("the hand really gets to the bottle", reached <= 0.6, reached)
 	ok("no window opened", client("windows") == 0, client("windows"))
 	eq("message", client("received"), "+1 Berry Soda")
 	ok("hands free again", until_(1.5, function() return character:GetAttribute("HandsBusy") == nil end))
@@ -194,10 +212,11 @@ local function main(player)
 	goTo(0, -4.4, Vector3.new(0, 0, -8))
 	client("look", BASE + Vector3.new(-0.9, 2.95, -7.4))
 	task.wait(0.4)
+	local jars = data.Inventory.SS278 or 0
 	client("press")
 	client("press")
 	ok("then it works", until_(1.5, function() return pills.Where == "Gone" end))
-	eq("two presses, one jar", (data.Inventory.SS278 or 0) - (kept.SS278 or 0), 1)
+	eq("two presses, one jar", (data.Inventory.SS278 or 0) - jars, 1)
 
 	-- low and high shelf, a stack, glass
 	local rounds = Items.Place("AmmoMedium", spot(12, 1.1, -7.6), { Count = 3 })
@@ -357,6 +376,10 @@ local function main(player)
 	task.wait(0.6)
 	eq("too far from a vendor: nothing sold", data.Inventory.AssaultRifle, nil)
 	Shop.AddVendor(vendor, open)
+	client("shop", "research", "AssaultRifle", 12000, "t0b")
+	task.wait(0.6)
+	eq("level 0 cannot research the rifle", data.Unlocked.AssaultRifle, nil)
+	Data.Set(player, "SettlementLevel", 1)
 	client("shop", "buy", "AssaultRifle", 4000, "t1")
 	task.wait(0.6)
 	eq("not researched yet: nothing sold", data.Inventory.AssaultRifle, nil)

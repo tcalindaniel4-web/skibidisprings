@@ -13,7 +13,7 @@ end
 local UI = player:WaitForChild("PlayerScripts"):WaitForChild("Client"):WaitForChild("UI")
 
 local target: Vector3? = nil
-RunService:BindToRenderStep("PlayTestLook", Enum.RenderPriority.Last.Value + 5, function()
+local function lookNow()
 	local character = player.Character
 	local head = character and character:FindFirstChild("Head")
 	if target and head then
@@ -21,7 +21,10 @@ RunService:BindToRenderStep("PlayTestLook", Enum.RenderPriority.Last.Value + 5, 
 		local back = if flat.Magnitude > 0.1 then flat.Unit else Vector3.zAxis
 		workspace.CurrentCamera.CFrame = CFrame.lookAt(head.Position - back * 4 + Vector3.new(0, 1.3, 0), target)
 	end
-end)
+end
+-- Render steps stop while the computer's screen is locked, so the camera is also set before physics.
+RunService:BindToRenderStep("PlayTestLook", Enum.RenderPriority.Last.Value + 5, lookNow)
+RunService.PreSimulation:Connect(lookNow)
 
 local received = {}
 RS:WaitForChild("Remotes"):WaitForChild("PickedUp").OnClientEvent:Connect(function(id, count)
@@ -58,14 +61,9 @@ end
 function commands.count()
 	return #active()
 end
-function commands.press(hold)
-	local prompt = active()[1]
-	if prompt then
-		prompt:InputHoldBegin()
-		task.wait(hold or 0.08)
-		prompt:InputHoldEnd()
-	end
-	return prompt ~= nil
+-- Roblox draws no prompts while the screen is locked, so the server uses the chosen prompt itself.
+function commands.active()
+	return active()[1]
 end
 function commands.reach(_, point)
 	local closest = 1e9
@@ -122,8 +120,8 @@ end
 function commands.windows()
 	local count = 0
 	local windows = gui:FindFirstChild("SkibidiWindows")
-	for _, panel in if windows then windows:GetChildren() else {} do
-		if panel:IsA("GuiObject") and panel.Visible then
+	for _, panel in if windows and windows.Enabled then windows:GetChildren() else {} do
+		if panel:GetAttribute("Open") then
 			count += 1
 		end
 	end

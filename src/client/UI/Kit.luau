@@ -816,6 +816,7 @@ function Kit.window(title: string, accent: Color3, size: Vector2): Window
 			return
 		end
 		open = false
+		backdrop:SetAttribute("Open", false) -- controls return at once, not after the animation
 		if currentWindow == window then
 			currentWindow = nil
 		end
@@ -840,6 +841,7 @@ function Kit.window(title: string, accent: Color3, size: Vector2): Window
 			return
 		end
 		open = true
+		backdrop:SetAttribute("Open", true)
 		backdrop.Visible = true
 		popScale.Scale = 0.9
 		Kit.tween(backdrop, Theme.Tweens.Normal, { BackgroundTransparency = 0.35 })

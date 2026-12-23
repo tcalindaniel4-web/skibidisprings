@@ -73,7 +73,7 @@ local function busyWithMenu(): boolean
 	local windows = playerGui:FindFirstChild("SkibidiWindows")
 	if windows and (windows :: ScreenGui).Enabled then
 		for _, panel in windows:GetChildren() do
-			if panel:IsA("GuiObject") and panel.Visible then
+			if panel:GetAttribute("Open") then
 				return true
 			end
 		end
