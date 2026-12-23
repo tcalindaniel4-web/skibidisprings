@@ -460,7 +460,7 @@ local function compass(gui: ScreenGui)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
-	local directions = {"N","NE","E","SE","S","SV","V","NV"}
+	local directions = {"N","NE","E","SE","S","SW","W","NW"}
 	local markers = {}
 	for i=0,47 do
 		local major = i%6==0
