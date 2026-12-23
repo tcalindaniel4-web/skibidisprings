@@ -215,7 +215,7 @@ end
 local function jobs(state: any)
 	local body = column(0, 1, "Jobs")
 	local need = Rules.Jobs.XP[state.Level + 1]
-	text(body, "Job level " .. state.Level .. (if need then "  ·  " .. state.XP .. " / " .. need .. " XP" else "  ·  highest level") .. "  ·  +" .. percent(Rules.Jobs.LevelBonus * (state.Level - 1)) .. " pay", 16, Theme.Colors.Text, 0, 26)
+	text(body, "Job level " .. state.Level .. (if need then "  ·  " .. state.XP .. " / " .. need .. " XP" else "  ·  highest level") .. "  ·  +" .. percent(Rules.Jobs.LevelBonus * (state.Level - 1)) .. " pay" .. (if (state.Fish or 0) > 0 then "  ·  fishing log " .. state.Fish .. " / " .. #Rules.Jobs.Fish else ""), 16, Theme.Colors.Text, 0, 26)
 	for index, job in Rules.Jobs.List do
 		local info = state.List[index]
 		local locked = state.Level < job.Level
@@ -232,7 +232,20 @@ local function jobs(state: any)
 	end
 end
 
-local VIEWS = { Sell = { "Night Buyer", sell }, Bank = { "Skibidi Springs Bank", bank }, Jobs = { "Day Jobs", jobs }, Count = { "Counting Station", count } } :: { [string]: { any } }
+-- Repair -----------------------------------------------------------------------------
+local function repair(state: any)
+	local body = column(0, 1, "Repair")
+	text(body, state.Text, 22, Theme.Colors.Text, 0, 40)
+	text(body, "Which part helps?  ·  " .. Format.Money(state.Pay) .. " for this car, a wrong part costs " .. percent(Rules.Jobs.Wrong), 15, Theme.Colors.Muted, 1, 28)
+	for index, part in state.Parts do
+		local holder = Kit.make("Frame", { Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1, LayoutOrder = index + 1 }, body)
+		button(holder, if state.Tried[index] then part .. "  ·  not it" else part, false, not state.Tried[index], UDim2.new(1, 0, 0, 52), nil, function()
+			action:FireServer("part", index)
+		end)
+	end
+end
+
+local VIEWS = { Sell = { "Night Buyer", sell }, Bank = { "Skibidi Springs Bank", bank }, Jobs = { "Day Jobs", jobs }, Repair = { "Repair", repair }, Count = { "Counting Station", count } } :: { [string]: { any } }
 
 render = function()
 	local state = Desk.State

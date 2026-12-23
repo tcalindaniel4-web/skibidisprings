@@ -31,6 +31,10 @@ Check alone: open a local copy, put one part with the tag `MotelCounter` near th
 | `NightVendor` | on the van or person model | hidden during the Day Shift |
 | `BankDesk`, `Atm` | – | account desk; ATMs never take Dirty Cash |
 | `JobBoard` | – | list of day jobs |
+| `TaxiStop` | `Title` | taxi; at least 5 signs at the curb, some of them 200 studs apart; a car must be able to stop within 26 studs |
+| `BrokenCar` | `Title` | road service; at least 4 parked cars, 120 studs apart, one side free to stand at |
+| `FishingSpot` | `Title` | fishing; the pier hands out the contract, no job board needed |
+| `CraneDesk` | `Title` | crane work on the quay |
 | `CourierDepot`, `DeliveryPoint` | `Title` | courier jobs; at least 6 doors, 120 studs apart from the depot |
 | `RecyclePile`, `RecycleBin` | `Title` | recycling |
 | `KitchenCounter`, `CustomerTable` | `Title` | restaurant |

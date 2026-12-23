@@ -81,6 +81,8 @@ function City.Mount(gui: Instance)
 		Kit.corner(lamp, 10)
 		lamps[index] = lamp
 	end
+	local idle = text(track, "", 15, Theme.Colors.Muted, 0, 0, 332, 34, Enum.TextXAlignment.Center)
+	idle.ZIndex = 4
 	local press = Kit.button({ Text = "Cut", Style = "primary", Size = UDim2.fromOffset(150, 38), TextSize = 16 }, pulse)
 	press.Position = UDim2.fromOffset(36, 120)
 	local walk = Kit.button({ Text = "Leave", Style = "dark", Size = UDim2.fromOffset(150, 38), TextSize = 16 }, pulse)
@@ -115,10 +117,14 @@ function City.Mount(gui: Instance)
 			return
 		end
 		if state.Zones then
-			round_ = { Zones = state.Zones, Period = state.Period, Window = state.Window, From = state.From, Round = 1 }
-			pulseTitle.Text = state.Name .. "  ·  cut when the pulse is green"
+			if not round_ then
+				wasFree = player.PlayerGui:GetAttribute("CursorFree") == true
+			end
+			round_ = { Zones = state.Zones, Period = state.Period, Window = state.Window, From = state.From, Round = 1, Single = state.Words ~= nil }
+			pulseTitle.Text = state.Name .. "  ·  " .. (state.Words or "cut when the pulse is green")
+			press.Text = state.Button or "Cut"
+			idle.Text = state.Idle or ""
 			pulse.Visible = true
-			wasFree = player.PlayerGui:GetAttribute("CursorFree") == true
 			player.PlayerGui:SetAttribute("CursorFree", true)
 			if GuiService:IsTenFootInterface() or UserInputService.GamepadEnabled then
 				GuiService.SelectedObject = press
@@ -132,6 +138,7 @@ function City.Mount(gui: Instance)
 		end
 		if round_ then
 			for index, lamp in lamps do
+				lamp.Visible = not round_.Single
 				lamp.BackgroundColor3 = if index < round_.Round then Theme.Colors.Success else Theme.Colors.Locked
 			end
 			zone.Position = UDim2.fromScale(round_.Zones[round_.Round] or 0.5, 0)
@@ -234,7 +241,8 @@ function City.Mount(gui: Instance)
 		end
 		if state then
 			jobTitle.Text = state.Name
-			jobStep.Text = (if state.Loaded then "Deliver to " else "Pick up at ") .. state.Title .. "  ·  " .. state.At .. " / " .. state.Total
+			local verb = if state.Way == "Ride" then (if state.Loaded then "Drive to " else "Customer at ") elseif state.Way == "Fix" then "Repair: " elseif state.Way == "Timing" then "Work at " elseif state.Loaded then "Deliver to " else "Pick up at "
+			jobStep.Text = verb .. state.Title .. "  ·  " .. state.At .. " / " .. state.Total
 			jobPay.Text = Format.Money(state.Pay) .. " for this stop" .. (if state.Damage > 0 then "  ·  " .. math.floor(state.Damage * 100 + 0.5) .. "% damaged" else "")
 		end
 	end
@@ -328,6 +336,9 @@ function City.Mount(gui: Instance)
 			red.BackgroundTransparency = 1
 		end
 		if round_ then
+			-- a job starts its pulse a little later: until then only the words show
+			local waiting = now < round_.From
+			idle.Visible, needle.Visible, zone.Visible = waiting, not waiting, not waiting
 			needle.Position = UDim2.fromScale(((now - round_.From) % round_.Period) / round_.Period, 0)
 		end
 		if deathState and deathState.Kind == "Choose" and death.Visible then

@@ -86,7 +86,7 @@ local PROPS: { [string]: (Build, string) -> () } = {
 		for _, x in { -2.2, 2.2 } do
 			piece(b, "Post", Vector3.new(0.3, 6.4, 0.3), Vector3.new(x, 3.2, 0.4), STEEL, Enum.Material.Metal)
 		end
-		write(piece(b, "Panel", Vector3.new(4.8, 3, 0.25), Vector3.new(0, 3.9, 0.3), DARK), "DAY JOBS\ncourier · service · freight", Color3.fromRGB(235, 228, 255))
+		write(piece(b, "Panel", Vector3.new(4.8, 3, 0.25), Vector3.new(0, 3.9, 0.3), DARK), "DAY JOBS\ncourier · taxi · repairs · freight", Color3.fromRGB(235, 228, 255))
 		write(piece(b, "Header", Vector3.new(4.8, 0.9, 0.35), Vector3.new(0, 5.9, 0.3), PURPLE), "JOB BOARD", Color3.new(1, 1, 1))
 	end,
 	Depot = function(b)
@@ -126,6 +126,35 @@ local PROPS: { [string]: (Build, string) -> () } = {
 		end
 		piece(b, "Post", Vector3.new(0.3, 6, 0.3), Vector3.new(0, 3, 3.6), STEEL, Enum.Material.Metal)
 		write(piece(b, "Sign", Vector3.new(3.6, 1.6, 0.25), Vector3.new(0, 5.4, 3.4), DARK), string.upper(title), Color3.fromRGB(255, 214, 90))
+	end,
+	Taxi = function(b, title)
+		piece(b, "Post", Vector3.new(0.3, 7, 0.3), Vector3.new(0, 3.5, 0.2), STEEL, Enum.Material.Metal)
+		write(piece(b, "Header", Vector3.new(3, 1, 0.3), Vector3.new(0, 6.6, 0), Color3.fromRGB(255, 205, 50)), "TAXI", DARK)
+		write(piece(b, "Name", Vector3.new(3, 0.9, 0.25), Vector3.new(0, 5.6, 0), DARK), string.upper(title), Color3.fromRGB(255, 226, 130))
+	end,
+	-- the parked car itself belongs to the map; only a warning triangle stands in front of it
+	Warn = function(b)
+		for _, side in { -1, 1 } do
+			local bar = piece(b, "Bar", Vector3.new(0.18, 1.7, 0.12), Vector3.new(side * 0.42, 0.8, -0.3), Color3.fromRGB(255, 70, 60), Enum.Material.Neon)
+			bar.CFrame *= CFrame.Angles(0, 0, side * math.rad(30))
+			bar.CanCollide = false
+		end
+		piece(b, "Base", Vector3.new(1.9, 0.18, 0.4), Vector3.new(0, 0.12, -0.3), Color3.fromRGB(255, 70, 60), Enum.Material.Neon).CanCollide = false
+	end,
+	Rod = function(b)
+		piece(b, "Holder", Vector3.new(0.4, 2.6, 0.4), Vector3.new(0, 1.3, 0), WOOD, Enum.Material.Wood)
+		local rod = piece(b, "Rod", Vector3.new(0.12, 7, 0.12), Vector3.new(0, 4.6, 1.7), DARK)
+		rod.CFrame *= CFrame.Angles(math.rad(40), 0, 0)
+		rod.CanCollide = false
+		piece(b, "Bucket", Vector3.new(1.1, 1, 1.1), Vector3.new(1.6, 0.5, 0), Color3.fromRGB(80, 170, 230))
+		write(piece(b, "Sign", Vector3.new(2, 0.8, 0.15), Vector3.new(0, 2.3, -0.3), Color3.fromRGB(30, 110, 170)), "FISHING", Color3.new(1, 1, 1))
+	end,
+	Crane = function(b)
+		piece(b, "Desk", Vector3.new(3, 2.6, 1.2), Vector3.new(0, 1.3, 0.3), DARK, Enum.Material.Metal)
+		for index, color in { Color3.fromRGB(80, 230, 120), Color3.fromRGB(255, 205, 50), Color3.fromRGB(255, 80, 80) } do
+			piece(b, "Light", Vector3.new(0.35, 0.2, 0.35), Vector3.new((index - 2) * 0.8, 2.7, 0.1), color, Enum.Material.Neon)
+		end
+		write(piece(b, "Sign", Vector3.new(2.6, 0.9, 0.15), Vector3.new(0, 1.5, -0.35), Color3.fromRGB(240, 150, 50)), "CRANE", DARK)
 	end,
 	Table = function(b)
 		piece(b, "Top", Vector3.new(3.2, 0.25, 3.2), Vector3.new(0, 2.6, 0), WOOD, Enum.Material.Wood)

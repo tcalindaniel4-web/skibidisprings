@@ -141,6 +141,8 @@ return function(t: any)
 		alarmed += 1
 	end
 	t.eq("buildings with an alarm", alarmed, 25)
+	t.ok("signs for a taxi", #places.TaxiStop >= 12)
+	t.ok("cars to repair", #places.BrokenCar >= 10)
 	for home in HomeConfig.Homes do
 		t.ok("the alarm covers " .. home, buildings[home])
 	end
@@ -165,14 +167,49 @@ return function(t: any)
 		for index, place in places[job.To] do
 			table.insert(points, { Key = tostring(index), Position = place.At })
 		end
-		local walks = job.Least ~= nil
+		local walks = job.Least ~= nil and job.Way ~= "Fix"
 		local clock, refused = 0, 0
 		while clock < 36000 do
 			local answer = Jobs.Take(worker, id, "Day", start, points, clock, function()
 				return rng:NextNumber()
 			end)
 			local c = answer.Contract
+			local here = start
 			while c.Stops[c.At] do
+				if job.Way then
+					-- ride: to the customer, stop, drive, stop; fix: drive, get out, read, fit; timing: wait, a pulse, a breath
+					local stop = c.Stops[c.At]
+					local done: any
+					if job.Way == "Ride" then
+						local pick = places[job.To][tonumber(stop.Pick) :: number].At
+						clock += (pick - here).Magnitude / 45 + 9
+						Jobs.Board(c, stop.Pick, clock)
+						clock += stop.Distance / 45 + 9
+						done = Jobs.Deliver(worker, c, stop.Key, clock)
+					elseif job.Way == "Fix" then
+						clock += stop.Distance / 45 + 25
+						Jobs.Inspect(c, stop.Key, function()
+							return rng:NextNumber()
+						end)
+						local right = table.find(stop.Choices, stop.Fault)
+						done = Jobs.Repair(worker, c, stop.Key, right, clock)
+					else
+						local pulse = Jobs.Cast(c, clock, function()
+							return rng:NextNumber()
+						end)
+						clock = pulse.From + pulse.Zone * pulse.Period
+						done = Jobs.Pull(worker, c, clock, clock, function()
+							return rng:NextNumber()
+						end)
+						clock += 1
+					end
+					if not done.Ok then
+						refused += 1
+						break
+					end
+					here = stop.Position
+					continue
+				end
 				local way = c.Stops[c.At].Distance / (if walks then 18 else 45)
 				Jobs.Load(c, clock)
 				clock += way + (if walks then 3 else 14)

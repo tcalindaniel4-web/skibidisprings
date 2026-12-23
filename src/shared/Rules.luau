@@ -205,15 +205,38 @@ Rules.Jobs = {
 	XP = { 0, 100, 300, 700, 1400, 2500, 4200, 6800, 10500, 16000 },
 	LevelBonus = 0.03,
 	MaxSpeed = 170, -- studs per second; nobody delivers faster than a car can drive
+	Timing = { Period = 1.6, Window = 0.4 }, -- seconds of one pulse, and how long it is green
+	Wrong = 0.15, -- part of the pay lost by a wrong part or a dented container
+	-- Way: nothing = carry a parcel, Ride = stop a car at a sign, Fix = find the fault of a parked car, Timing = press at the right moment
 	List = {
 		{ Id = "courier", Name = "Tactical Taco Courier", Text = "Bring three parcels from the depot to three marked doors.", Level = 1, Cargo = "SS516", Stops = 3, Stop = 480, Stud = 0.5, XP = 14, From = "CourierDepot", To = "DeliveryPoint", MinDistance = 120 },
 		{ Id = "recycle", Name = "Laser Milk Recycling", Text = "Carry scrap from the pile to the bin with the same sign.", Level = 1, Cargo = "SS518", Stops = 6, Stop = 140, Stud = 0.4, XP = 5, From = "RecyclePile", To = "RecycleBin", MinDistance = 0, Least = 1.5 },
+		{ Id = "fishing", Name = "Six Seven Sardine Fishing", Text = "Five bites at a pier. Pull when the pulse is green.", Level = 1, Way = "Timing", Stops = 5, Stop = 125, Stud = 0, XP = 4, From = "FishingSpot", To = "FishingSpot", MinDistance = 0, Least = 6, Wait = 4,
+			Prompt = "Fish", Words = "pull when the pulse is green", Button = "Pull", Idle = "Waiting for a bite…" },
 		{ Id = "restaurant", Name = "Rizzeria Table Service", Text = "Bring six orders from the counter to the right tables.", Level = 2, Cargo = "SS516", Stops = 6, Stop = 85, Stud = 0.4, XP = 4, From = "KitchenCounter", To = "CustomerTable", MinDistance = 0, Least = 1.5 },
 		{ Id = "fragile", Name = "Goose.exe Fragile Express", Text = "Two fragile parcels. Every hard bump costs ten percent.", Level = 3, Cargo = "SS517", Stops = 2, Stop = 700, Stud = 0.75, XP = 26, From = "CourierDepot", To = "DeliveryPoint", MinDistance = 250, Fragile = 0.1 },
+		{ Id = "taxi", Name = "Skrrt Skrrt Taxi", Text = "Four customers. Stop your car at the sign to pick up and to drop off.", Level = 3, Way = "Ride", Stops = 4, Stop = 260, Stud = 0.5, XP = 16, From = "TaxiStop", To = "TaxiStop", MinDistance = 200 },
 		{ Id = "warehouse", Name = "Harbor Freight Sorting", Text = "Move eight pallets to the bay with the same number.", Level = 4, Cargo = "SS518", Stops = 8, Stop = 135, Stud = 0.5, XP = 6, From = "PalletRow", To = "FreightBay", MinDistance = 0, Least = 2 },
+		{ Id = "mechanic", Name = "Zero Torque Road Service", Text = "Three cars that do not start. Read what is wrong and fit the right part.", Level = 4, Way = "Fix", Stops = 3, Stop = 330, Stud = 0.45, XP = 20, From = "JobBoard", To = "BrokenCar", MinDistance = 120, Least = 3, Prompt = "Check the car" },
+		{ Id = "crane", Name = "Harbor Crane Operator", Text = "Set six containers down. Release when the hook is over the green marks.", Level = 5, Way = "Timing", Stops = 6, Stop = 150, Stud = 0, XP = 8, From = "CraneDesk", To = "CraneDesk", MinDistance = 0, Least = 5, Wait = 3, Miss = true,
+			Prompt = "Operate the crane", Words = "release over the green marks", Button = "Release", Idle = "Moving the next container…" },
 		{ Id = "freight", Name = "Croco Loco Freight Run", Text = "Four pallets across the city. You need a van.", Level = 6, Cargo = "SS518", Stops = 4, Stop = 700, Stud = 0.6, XP = 34, From = "FreightBay", To = "FreightDrop", MinDistance = 400 },
 	},
 }
+
+-- What a car says and the part that helps. The parts are borrowed: they are never in the bag.
+Rules.Jobs.Faults = {
+	{ Text = "It clicks once, then nothing.", Part = "Battery" },
+	{ Text = "Steam comes from under the hood.", Part = "Coolant Hose" },
+	{ Text = "It squeals every time it stops.", Part = "Brake Pads" },
+	{ Text = "One headlight is dark.", Part = "Light Bulb" },
+	{ Text = "It leans to one side and hisses.", Part = "Tire" },
+	{ Text = "There is a puddle of oil under the engine.", Part = "Oil Filter" },
+	{ Text = "It smells of fuel and coughs uphill.", Part = "Fuel Line" },
+	{ Text = "It turns over but never fires.", Part = "Spark Plugs" },
+}
+-- For the fishing log. Every catch pays the same; the list goes from common to rare.
+Rules.Jobs.Fish = { "Six Seven Sardine", "Sigma Salmon", "Mewing Mullet", "Drip Carp", "Tung Tung Tuna", "Ohio Eel", "Ballerina Bass", "Fanum Flounder", "Aura Angelfish", "Golden Rizzfish" }
 
 Rules.Clan = {
 	Cost = 250000,

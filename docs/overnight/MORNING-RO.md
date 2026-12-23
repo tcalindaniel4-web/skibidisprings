@@ -67,7 +67,8 @@ Dacă vrei ziua, ieși din oraș și alege Day Shift: banca și curieratul merg 
 - **Arme:** doar AK-47 are model și trage. Celelalte 43 au reguli, dar nu se vând și nu apar în joc.
 - **Animații:** nicio animație nouă încărcată. Pozele de mână, cărat, reanimare și arest sunt desenate din cod. Lipsesc cele pentru seif, drill, banc de lucru, mască, vestă, urcat peste obstacole și emoji.
 - **Sunete:** lipsesc foșnet, sticlă, bani, sirenă, cătușe, drill.
-- **Neîncepute:** telefon, minihartă, schimburi între jucători, recompense pe capul cuiva, munca de mecanic, taxi, macara și pescuit, clasamente de clan și poliție.
+- **Neîncepute:** telefon, minihartă, schimburi între jucători, recompense pe capul cuiva, munca de autobuz și tractare, clasamente de clan și poliție.
+- **Patru munci noi:** taxi, mecanic, macaragiu și pescuit. Regulile, plata și locurile de pe hartă trec testele; în joc nu au fost încă încercate.
 - **Orașul:** în jocul comun nu e încă nimic din el. Când importăm harta v37, funcțiile se așază singure; restul e în [MAP-HANDOFF.md](MAP-HANDOFF.md).
 - **Setări:** fără volum, fiindcă jocul nu are încă sunete, și fără schimbarea tastelor.
 - **Primii pași:** lipsește casa deschisă cu Green Key, care așteaptă decizia despre încuietori.

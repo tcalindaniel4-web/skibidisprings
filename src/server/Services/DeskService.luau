@@ -4,7 +4,8 @@
 --   CargoReceiver (attribute Site)   buys one crate at a time out of the hands, only at night
 --   BankDesk, Atm                    the account; it is opened at the desk during the Day Shift
 --   JobBoard                         the jobs of the Day Shift
---   the From and To tags of Rules.Jobs.List (attribute Title): where parcels wait and where they go
+--   the From and To tags of Rules.Jobs.List (attribute Title): where parcels wait and where they go, taxi signs,
+--   cars to repair, fishing spots and the desk of the crane
 -- A model with the tag NightVendor is only in the city at night.
 
 local CollectionService = game:GetService("CollectionService")
@@ -32,7 +33,7 @@ local DeskService = {}
 
 local REACH = 11
 local open: { [Player]: { Kind: string, Part: BasePart } } = {}
-local running: { [Player]: any } = {} -- Contract, Parcel, From, Speed, Bumped
+local running: { [Player]: any } = {} -- Contract, Parcel, From, Speed, Bumped, Still, Fishing
 local random = Random.new()
 
 local function say(player: Player, text: string, kind: string?)
@@ -102,12 +103,36 @@ local function jobsState(player: Player, data: any): any
 	for index, job in Rules.Jobs.List do
 		list[index] = { Id = job.Id, Ready = #CollectionService:GetTagged(job.From) > 0 and #CollectionService:GetTagged(job.To) > 0, Done = record.Done[job.Id] or 0 }
 	end
-	return { Kind = "Jobs", Level = Jobs.Level(data), XP = record.XP, List = list, Active = running[player] ~= nil and running[player].Contract.Job or nil }
+	return { Kind = "Jobs", Fish = Jobs.Species(data), Level = Jobs.Level(data), XP = record.XP, List = list, Active = running[player] ~= nil and running[player].Contract.Job or nil }
+end
+
+local function roll(): number
+	return random:NextNumber()
+end
+
+local function keyOf(run: any, part: BasePart): string?
+	for name, place in run.Places do
+		if place == part then
+			return name
+		end
+	end
+	return nil
 end
 
 local function show(player: Player)
 	local desk, data = open[player], DataService.Get(player)
 	if not desk or not data then
+		return
+	end
+	if desk.Kind == "Repair" then
+		local run = running[player]
+		local car = if run then Jobs.Inspect(run.Contract, keyOf(run, desk.Part), roll) else nil
+		if car and car.Ok then
+			Remotes.OpenDesk:FireClient(player, { Kind = "Repair", Name = (desk.Part:GetAttribute("Title") :: string?) or "Repair", Text = car.Text, Parts = car.Parts, Tried = car.Tried, Pay = math.floor(run.Contract.Stops[run.Contract.At].Pay * (1 - run.Contract.Damage)) })
+		else
+			open[player] = nil
+			Remotes.OpenDesk:FireClient(player, nil)
+		end
 		return
 	end
 	if desk.Kind == "Sell" then
@@ -145,9 +170,9 @@ local function tell(player: Player)
 	end
 	local contract = run.Contract
 	local stop = contract.Stops[contract.At]
-	local target: BasePart = if contract.Loaded then run.Places[stop.Key] else run.From
+	local target: BasePart = if contract.Loaded or contract.Way == "Fix" or contract.Way == "Timing" then run.Places[stop.Key] elseif stop.Pick then run.Places[stop.Pick] else run.From
 	Remotes.CityState:FireClient(player, "job", {
-		Name = contract.Name, At = contract.At, Total = #contract.Stops, Loaded = contract.Loaded, Pay = math.floor(stop.Pay * (1 - contract.Damage)), Damage = contract.Damage,
+		Name = contract.Name, At = contract.At, Total = #contract.Stops, Loaded = contract.Loaded, Way = contract.Way, Pay = math.floor(stop.Pay * (1 - contract.Damage)), Damage = contract.Damage,
 		Target = target.Position, Title = (target:GetAttribute("Title") :: string?) or (if contract.Loaded then "Delivery" else "Pick-up"), Paid = contract.Paid,
 	})
 end
@@ -158,6 +183,9 @@ local function finish(player: Player)
 	if run and run.Parcel then
 		WorldItemService.Remove(run.Parcel)
 	end
+	if run and run.Fishing and player.Parent == Players then
+		Remotes.CityState:FireClient(player, "pulse", { Close = true })
+	end
 	if run and player.Parent == Players then
 		tell(player)
 	end
@@ -165,6 +193,9 @@ end
 
 local function parcel(player: Player)
 	local run = running[player]
+	if run.Contract.Way then
+		return -- these jobs carry nothing
+	end
 	local part = run.From :: BasePart
 	local slot = CFrame.new(((player.UserId % 5) - 2) * 1.8, part.Size.Y / 2 + 0.9, 0)
 	local thing = WorldItemService.PlaceCargo(run.Contract.Cargo, part.CFrame * slot, {
@@ -209,9 +240,7 @@ function DeskService.TakeJob(player: Player, id: any, from: BasePart): boolean
 			table.insert(points, { Key = key, Position = part.Position })
 		end
 	end
-	local result = Jobs.Take(data, id, ShiftService.Mode(), start.Position, points, workspace:GetServerTimeNow(), function()
-		return random:NextNumber()
-	end)
+	local result = Jobs.Take(data, id, ShiftService.Mode(), start.Position, points, workspace:GetServerTimeNow(), roll)
 	if not result.Ok then
 		say(player, result.Reason)
 		return false
@@ -220,6 +249,26 @@ function DeskService.TakeJob(player: Player, id: any, from: BasePart): boolean
 	parcel(player)
 	tell(player)
 	return true
+end
+
+-- One stop is done: pay, tell, and go on with the next one.
+local function paid(player: Player, data: any, result: any, words: string)
+	local run = running[player]
+	DataService.Refresh(player)
+	ShiftService.Note(player, "Earned", result.Pay)
+	say(player, words .. "  ·  + " .. Format.Money(result.Pay), "money")
+	if result.LevelUp then
+		say(player, "Job level " .. result.Level .. " reached.", "success")
+	end
+	if result.Done then
+		ShiftService.Note(player, "Jobs", 1)
+		say(player, run.Contract.Name .. " finished: " .. Format.Money(result.Total), "success")
+		DataService.Save(player)
+		finish(player)
+	else
+		parcel(player)
+		tell(player)
+	end
 end
 
 function DeskService.Deliver(player: Player, part: BasePart)
@@ -233,33 +282,153 @@ function DeskService.Deliver(player: Player, part: BasePart)
 		say(player, "Bring your parcel here.", "info")
 		return
 	end
-	local key: string? = nil
-	for name, place in run.Places do
-		if place == part then
-			key = name
-		end
-	end
-	local result = Jobs.Deliver(data, run.Contract, key, workspace:GetServerTimeNow())
+	local result = Jobs.Deliver(data, run.Contract, keyOf(run, part), workspace:GetServerTimeNow())
 	if not result.Ok then
 		say(player, result.Reason, "info")
 		return
 	end
 	WorldItemService.HandIn(player)
 	run.Parcel = nil
-	DataService.Refresh(player)
-	ShiftService.Note(player, "Earned", result.Pay)
-	say(player, "Delivered  ·  + " .. Format.Money(result.Pay), "money")
-	if result.LevelUp then
-		say(player, "Job level " .. result.Level .. " reached.", "success")
+	paid(player, data, result, "Delivered")
+end
+
+-- ------------------------------------------------------------------ taxi, repairs, fishing and the crane
+
+-- A new pulse at the spot of the contract, a moment after the last one.
+local function cast(player: Player)
+	local run = running[player]
+	local job = Jobs.ById[run.Contract.Job]
+	local answer = Jobs.Cast(run.Contract, workspace:GetServerTimeNow(), roll)
+	if answer.Ok then
+		run.Fishing = true
+		Remotes.CityState:FireClient(player, "pulse", {
+			Zones = { answer.Zone }, Period = answer.Period, Window = answer.Window, From = answer.From,
+			Name = job.Name .. "  ·  " .. run.Contract.At .. " / " .. #run.Contract.Stops, Words = job.Words, Button = job.Button, Idle = job.Idle,
+		})
 	end
-	if result.Done then
-		ShiftService.Note(player, "Jobs", 1)
-		say(player, run.Contract.Name .. " finished: " .. Format.Money(result.Total), "success")
-		DataService.Save(player)
-		finish(player)
-	else
-		parcel(player)
+end
+
+-- E at a place of such a job.
+function DeskService.Work(player: Player, part: BasePart, id: string)
+	local job = Jobs.ById[id]
+	if not near(player, part, REACH) or not DataService.Get(player) then
+		return
+	elseif not ShiftService.Allows("Jobs") then
+		say(player, "Day jobs start again with the next Day Shift.", "info")
+		return
+	end
+	local run = running[player]
+	if not run and job.Way == "Timing" and DeskService.TakeJob(player, id, part) then
+		run = running[player] -- the place itself hands out the contract
+	elseif not run then
+		if job.Way ~= "Timing" then
+			say(player, "Take the job " .. job.Name .. " at a Job Board first.", "info")
+		end
+		return
+	end
+	local stop = run.Contract.Stops[run.Contract.At]
+	if run.Contract.Job ~= id then
+		say(player, "Finish or cancel your contract first.")
+	elseif job.Way == "Timing" then
+		if run.Places[stop.Key] ~= part then
+			-- another pier is as good as this one, as long as nothing is on the hook
+			local key = keyOf(run, part)
+			if run.Fishing or not key then
+				return
+			end
+			for index = run.Contract.At, #run.Contract.Stops do
+				run.Contract.Stops[index].Key = key
+			end
+			tell(player)
+		end
+		if not run.Fishing then
+			cast(player)
+		end
+	elseif job.Way == "Fix" then
+		local car = Jobs.Inspect(run.Contract, keyOf(run, part), roll)
+		if car.Ok then
+			open[player] = { Kind = "Repair", Part = part }
+			show(player)
+		else
+			say(player, car.Reason, "info")
+		end
+	end
+end
+
+-- The button of the pulse. False: the player has no such job, so the press belongs to a fuse box.
+function DeskService.Pull(player: Player, at: any): boolean
+	local run, data = running[player], DataService.Get(player)
+	if not run or not data or not run.Fishing then
+		return false
+	end
+	local spot = run.Places[run.Contract.Stops[run.Contract.At].Key]
+	if not near(player, spot, REACH + 2) then
+		DeskService.Rest(player)
+		return true
+	end
+	local result = Jobs.Pull(data, run.Contract, at, workspace:GetServerTimeNow(), roll)
+	if result.Ok then
+		Remotes.CityState:FireClient(player, "pulse", { Round = 2, Hit = true })
+		if result.New then
+			say(player, "New in your fishing log: " .. result.Fish .. "  ·  " .. Jobs.Species(data) .. " / " .. #Rules.Jobs.Fish, "success")
+		end
+		paid(player, data, result, if result.Fish then result.Fish else "Container set down")
+	elseif result.Why == "Miss" then
+		Remotes.CityState:FireClient(player, "pulse", { Round = 1, Hit = false })
+		say(player, if Jobs.ById[run.Contract.Job].Miss then "The container got a dent. That costs a bit of the pay." else "It got away. Try again.", "info")
 		tell(player)
+	else
+		return true
+	end
+	if running[player] == run then
+		task.delay(0.5, function()
+			if running[player] == run and run.Fishing then
+				cast(player)
+			end
+		end)
+	end
+	return true
+end
+
+-- The player steps back from the rod or the crane; the contract stays.
+function DeskService.Rest(player: Player): boolean
+	local run = running[player]
+	if not run or not run.Fishing then
+		return false
+	end
+	run.Fishing, run.Contract.Pulse = nil, nil
+	Remotes.CityState:FireClient(player, "pulse", { Close = true })
+	return true
+end
+
+-- A taxi that stands still at the right sign for a second.
+local function watchRide(player: Player, run: any, humanoid: Humanoid?)
+	local contract = run.Contract
+	local stop = contract.Stops[contract.At]
+	local sign = run.Places[if contract.Loaded then stop.Key else stop.Pick] :: BasePart?
+	local seat = humanoid and humanoid.SeatPart
+	if not sign or not seat or not seat:IsA("VehicleSeat") or player:GetAttribute("Location") ~= "City" or ((seat.Position - sign.Position) * Vector3.new(1, 0, 1)).Magnitude > 26
+		or math.abs(seat.Position.Y - sign.Position.Y) > 12 or seat.AssemblyLinearVelocity.Magnitude > 3 then
+		run.Still = nil
+		return
+	end
+	run.Still = run.Still or os.clock()
+	if os.clock() - run.Still < 1 then
+		return
+	end
+	run.Still = nil
+	local now = workspace:GetServerTimeNow()
+	if not contract.Loaded then
+		if Jobs.Board(contract, stop.Pick, now).Ok then
+			say(player, "Ticket checked. Drive to " .. tostring((run.Places[stop.Key] :: BasePart):GetAttribute("Title") or "the next sign") .. ".", "success")
+			tell(player)
+		end
+	else
+		local data = DataService.Get(player)
+		local result = if data then Jobs.Deliver(data, contract, stop.Key, now) else nil
+		if result and result.Ok then
+			paid(player, data, result, "Fare paid")
+		end
 	end
 end
 
@@ -276,8 +445,18 @@ end
 
 -- Hard bumps with a fragile parcel, and parcels that got lost.
 local function watchParcels()
-	for player, run in running do
+	for player, run in table.clone(running) do
 		local character = player.Character
+		if run.Contract.Way == "Ride" then
+			watchRide(player, run, character and character:FindFirstChildOfClass("Humanoid"))
+			continue
+		elseif run.Fishing then
+			local spot = run.Places[run.Contract.Stops[run.Contract.At].Key]
+			if not near(player, spot, REACH + 3) then
+				DeskService.Rest(player)
+			end
+			continue
+		end
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root and run.Contract.Loaded and Jobs.ById[run.Contract.Job].Fragile then
 			local speed = root.AssemblyLinearVelocity.Magnitude
@@ -390,6 +569,19 @@ function DeskService.Act(player: Player, action: any, a: any, b: any)
 			InventoryService.Push(player)
 			DataService.Save(player)
 		end
+	elseif desk.Kind == "Repair" then
+		local run = running[player]
+		if action ~= "part" or not run then
+			return
+		end
+		result = Jobs.Repair(data, run.Contract, keyOf(run, desk.Part), a, workspace:GetServerTimeNow())
+		if result.Ok then
+			open[player] = nil
+			Remotes.OpenDesk:FireClient(player, nil)
+			paid(player, data, result, "It runs again")
+			return
+		end
+		tell(player)
 	elseif desk.Kind == "Jobs" then
 		if action == "job" then
 			if DeskService.TakeJob(player, a, desk.Part) then
@@ -476,13 +668,17 @@ function DeskService.Start()
 	end
 	local stops: { [string]: boolean } = {}
 	for _, job in Rules.Jobs.List do
-		if not stops[job.To] then
+		if not stops[job.To] and job.Way ~= "Ride" then
 			stops[job.To] = true
 			local function add(part: Instance)
 				if part:IsA("BasePart") and not done[part] then
 					done[part] = true
-					addPrompt(part, "DeliverPrompt", "Deliver", (part:GetAttribute("Title") :: string?) or "Delivery", function(player)
-						DeskService.Deliver(player, part)
+					addPrompt(part, if job.Way then "WorkPrompt" else "DeliverPrompt", job.Prompt or "Deliver", (part:GetAttribute("Title") :: string?) or "Delivery", function(player)
+						if job.Way then
+							DeskService.Work(player, part, job.Id)
+						else
+							DeskService.Deliver(player, part)
+						end
 					end)
 				end
 			end
@@ -520,9 +716,13 @@ function DeskService.Start()
 		end
 		calls[player] = os.clock()
 		if action == "press" then
-			AlarmService.Press(player, value)
+			if not DeskService.Pull(player, value) then
+				AlarmService.Press(player, value)
+			end
 		elseif action == "leave" then
-			AlarmService.Stop(player)
+			if not DeskService.Rest(player) then
+				AlarmService.Stop(player)
+			end
 		elseif action == "ticket" and typeof(value) == "boolean" then
 			DeathService.Answer(player, value)
 		elseif action == "autoprotect" and typeof(value) == "boolean" then

@@ -7,7 +7,7 @@
 | Baseline | `7ca1f76` (`test/unire-masini-adrian`): the newest local systems; its merge base with `origin/main` is `cb5caf4`, which is `origin/main` itself |
 | Test places | built with Rojo into the scratch folder, PlaceId 0, no data store, temporary profiles |
 | Shared place | not opened, not changed. Nothing pushed, merged, published, uploaded or bought |
-| Next runnable task | the remaining day jobs (mechanic and towing, taxi or bus, crane, fishing), then the phone with a small map |
+| Next runnable task | run the Studio tests of the four new day jobs: parts `jobs`, then all, two players and the city copy. Then the phone with a small map |
 
 States: VERIFIED_IN_LOCAL_STUDIO (real Play session), VERIFIED_OFFLINE (rule tests), IMPLEMENTED_UNTESTED, BLOCKED, NOT_STARTED, WAITING_FOR_TEAMMATE_MAP.
 "Look not seen": the screen was locked all night, so windows, poses and models were checked by numbers, never by eye. No key was pressed by a hand: the tests call what the key calls.
@@ -40,7 +40,8 @@ States: VERIFIED_IN_LOCAL_STUDIO (real Play session), VERIFIED_OFFLINE (rule tes
 | Alarms and wanted level | VERIFIED_IN_LOCAL_STUDIO, also on map v37 | `AlarmService` | siren sound |
 | First three deaths, tickets, Safe Patch | VERIFIED_IN_LOCAL_STUDIO | `Core/Deaths`, `DeathService` | – |
 | Night buyers, cash on the counter, bank | VERIFIED_IN_LOCAL_STUDIO | `Core/Fence`, `Wallet`, `DeskService` | – |
-| Day jobs: courier, recycling, restaurant, fragile, warehouse, freight | VERIFIED_IN_LOCAL_STUDIO (courier), the others VERIFIED_OFFLINE | `Core/Jobs` | mechanic, towing, crane, fishing, bus, taxi NOT_STARTED |
+| Day jobs: fishing, taxi, road service, crane | VERIFIED_OFFLINE (rules, pay per hour, places on map v37); the services and windows are IMPLEMENTED_UNTESTED | `Core/Jobs`, `DeskService`, `tests/play/Jobs.luau` | first Studio run stopped on a syntax error in `DeskService`, fixed since, not run again. Towing and bus NOT_STARTED |
+| Day jobs: courier, recycling, restaurant, fragile, warehouse, freight | VERIFIED_IN_LOCAL_STUDIO (courier), the others VERIFIED_OFFLINE | `Core/Jobs` | |
 | Rebirth, token tree | VERIFIED_IN_LOCAL_STUDIO, closed on public servers | `Core/Rebirth` | owner review |
 | Police, wanted, arrest | VERIFIED_IN_LOCAL_STUDIO, two clients | `Core/Police`, `PoliceService` | patrol car, taser, badges, road equipment, abuse reports |
 | Squads, revive, joint travel | VERIFIED_IN_LOCAL_STUDIO, two clients | `Core/Squads`, `Downs` | three and four players |

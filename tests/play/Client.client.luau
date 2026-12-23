@@ -411,6 +411,21 @@ end
 function commands.travel(...)
 	RS.Remotes.Travel:FireServer(...)
 end
+-- One press of a job pulse: in the green zone, or half a turn beside it.
+function commands.pull(good)
+	local state = city.pulse
+	local goal = ((state.Zones[1] + (if good then 0 else 0.5)) % 1) * state.Period
+	local stop = os.clock() + 14
+	while os.clock() < stop do
+		local now = workspace:GetServerTimeNow()
+		if now >= state.From and math.abs((now - state.From) % state.Period - goal) < 0.05 then
+			RS.Remotes.CityAction:FireServer("press", now)
+			return true
+		end
+		task.wait()
+	end
+	return false
+end
 function commands.fire(remote, ...)
 	RS.Remotes[remote]:FireServer(...)
 	task.wait(0.25)

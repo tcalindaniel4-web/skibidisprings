@@ -137,6 +137,11 @@ sign(block("Depot", CITY, Vector3.new(6, 0.4, 5), Vector3.new(-40, 0.2, 18), "34
 for index = 1, 6 do
 	sign(block("Door" .. index, CITY, Vector3.new(4, 7, 0.4), Vector3.new(100 + index * 24, 3.5, 20 + (index % 2) * 20), "8A5CC8", "DeliveryPoint", { Title = "Door " .. index }), "DOOR " .. index, "Courier stop")
 end
+sign(block("Pier", CITY, Vector3.new(3, 3, 1), Vector3.new(-60, 1.5, 30), "38BDF8", "FishingSpot", { Title = "Demo Pier" }), "FISHING", "Day Shift: press E, then pull when the pulse is green")
+sign(block("Crane", CITY, Vector3.new(3, 3, 1), Vector3.new(-80, 1.5, 30), "F0963C", "CraneDesk", { Title = "Demo Crane" }), "CRANE", "Day Shift, job level 5")
+for index = 1, 3 do
+	sign(block("Car" .. index, CITY, Vector3.new(8, 4, 5), Vector3.new(70 + index * 40, 2, if index == 2 then 60 else -60), "F43F5E", "BrokenCar", { Title = "Demo Car " .. index }), "BROKEN CAR " .. index, "Day Shift, job level 4: road service")
+end
 local zone = block("HomeZone", CITY, Vector3.new(18, 12, 18), Vector3.new(10, 6, -40), "FFFFFF", "AlarmZone", { Building = "Test Home" })
 zone.CanCollide, zone.CanQuery, zone.Transparency = false, false, 0.9
 local fuse = block("FuseBox", CITY, Vector3.new(1.2, 1.6, 0.4), Vector3.new(-2, 4, -40), "FF8A3D", "AlarmBox", { Building = "Test Home", Kind = "home", Title = "Test Home" })
