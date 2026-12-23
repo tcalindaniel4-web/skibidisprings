@@ -1,0 +1,169 @@
+--!strict
+-- Rules: the numbers of the base, production, night, police, clan and season systems.
+-- One place to tune them. Shared, so windows can explain a rule with the same number the server uses.
+
+local Rules = {}
+
+-- Settlement plots ----------------------------------------------------------------
+Rules.Plot = {
+	Cell = 4, -- studs per grid cell; a 120 stud plot is 30 x 30 cells
+	Cells = 30,
+	GateWidth = 6, -- cells kept free for the way in, in the middle of the front edge
+	-- usable width and depth in cells, measured from the front edge; larger areas contain the smaller ones
+	Area = { { 14, 13 }, { 20, 16 }, { 20, 16 }, { 26, 21 }, { 26, 21 }, { 26, 21 }, { 30, 26 }, { 30, 26 }, { 30, 26 }, { 30, 30 } },
+	Buildings = { 3, 6, 6, 12, 12, 12, 20, 20, 20, 30 },
+	Stations = { 8, 12, 14, 20, 24, 28, 34, 38, 42, 60 }, -- machines and storage up to six cells
+	Creatures = { 2, 4, 6, 8, 10, 12, 14, 16, 18, 22 },
+	Fences = { 40, 80, 80, 140, 140, 140, 200, 200, 200, 260 }, -- separate from buildings
+	Props = { 8, 16, 20, 30, 36, 42, 60, 70, 80, 110 },
+}
+
+-- Counting stations. Index 1 = the motel service, 2..11 = Settlement level 1..10.
+Rules.Counting = {
+	Cap = { 25e3, 75e3, 150e3, 300e3, 600e3, 1.5e6, 3e6, 6e6, 12e6, 25e6, 50e6 },
+	Minutes = { 15, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180 }, -- for a full batch
+	Fee = { 0.35, 0.25, 0.23, 0.2, 0.18, 0.15, 0.13, 0.11, 0.09, 0.07, 0.06 },
+	MinMinutes = 2,
+	Speed = 0.15, -- Counting Speed Module
+	Capacity = 0.5, -- Counting Capacity Module
+	Efficiency = 0.01, -- Counting Efficiency Module
+}
+
+-- Fences (night). Fractions of the base value; the bonuses add up before they multiply.
+Rules.Sales = {
+	Valuable = 0.4,
+	Tool = 0.1,
+	Criminal = { [0] = 0, 0.1, 0.2, 0.3, 0.45, 0.6 },
+	Sites = {
+		Sunset = { Name = "Sunset Exchange", Bonus = 0 },
+		Underground = { Name = "Underground Dealer", Bonus = 0.05 },
+		Midnight = { Name = "Midnight Exchange", Bonus = 0.1 },
+	},
+	Rebirth = 0.05,
+	QuoteSeconds = 60,
+	CounterSeconds = 180, -- cash left on the counter this long goes to the ground for anybody
+}
+
+-- Farm upgrade tracks: ten steps each. Full = the effect of step 10, From/To = the Settlement level of the
+-- first and the last step.
+Rules.Tracks = {
+	lamp = { Name = "UV Lamp", Item = "SS551", Full = 0.5, From = 2, To = 6, Base = 2000, Text = "%d%% shorter growth" },
+	pot = { Name = "Large Pot", Item = "SS550", Full = 5, From = 2, To = 5, Base = 2200, Text = "%d more jars" },
+	fertilizer = { Name = "Brainrot Fertilizer", Item = "SS552", Full = 1, From = 3, To = 7, Base = 2400, Text = "%d%% more essence" },
+	antenna = { Name = "Cosmic Antenna", Item = "SS553", Full = 0.15, From = 4, To = 8, Base = 6500, Text = "%d%% mutation chance" },
+	rack = { Name = "Extended Rack", Item = "SS554", Full = 4, From = 2, To = 4, Base = 2100, Text = "%d more stored harvests" },
+}
+Rules.TrackSteps = 10
+Rules.TrackCurve = 1.62 -- price of a step = Base * Curve ^ (step - 1)
+Rules.Build = {
+	UpgradeFee = 0.7, -- part of the kit price when a placed object becomes its next stage
+	StarterKits = { SS456 = 1, SS615 = 1, SS565 = 2 }, -- shelter, stash and two planters, free with the first plot of a cycle
+	-- material pack of an upgrade by the stage it reaches; amounts are material units
+	Packs = {
+		{ timber = 4, fastener = 4 },
+		{ timber = 6, fastener = 6 },
+		{ steel = 6, fastener = 8 },
+		{ steel = 10, fastener = 12, circuit = 2 },
+		{ steel = 16, fastener = 16, circuit = 4 },
+		{ steel = 24, fastener = 24, circuit = 6 },
+	},
+	RecentRaidMinutes = 45, -- a base that was just raided cannot be raided again
+	NewBaseMinutes = 60, -- a base that just reached level 2 is left alone this long
+}
+Rules.TrackPacks = { [1] = true, [4] = true, [8] = true } -- these steps also use one part pack
+
+Rules.Farm = {
+	Mutation = 0.02, -- without an antenna
+	Irrigation = 0.1,
+	Tiers = { 1, 2, 3, 4, 5 }, -- rarest sprout a station stage can grow
+	Boost = 600, -- seconds a Nutrient Mix saves, once per growth
+	ColdBase = 24, -- jars the base holds without a Cold Locker
+	Jar = { "SS538", "SS539", "SS540", "SS541", "SS542" }, -- jar by sprout rarity
+	Mutant = { "SS546", "SS546", "SS547", "SS547", "SS548" },
+}
+
+-- Recipes of the machines: what goes in, what comes out, minutes at speed 1.
+Rules.Production = {
+	RunOffline = false, -- production and counting stand still while the owner is away
+	RunInDay = false, -- and while the owner is in a Day Shift server
+	Tray = 3, -- finished jobs a machine holds before it stops
+}
+-- What a Cargo Bench finds in stolen cargo: items of these categories up to the processed value.
+Rules.CargoLoot = {
+	SS520 = { "Gadgets" }, SS521 = { "Cash", "Valuables" }, SS522 = { "Valuables", "Cash" },
+	SS524 = { "Valuables", "Collectibles" }, SS525 = { "Collectibles" },
+}
+Rules.Recipes = {
+	-- Aura Factory: one battery, orbs by its charge
+	{ Id = "orbs1", Station = "aura", In = { SS532 = 1 }, Out = { SS543 = 1 }, Minutes = 4, Level = 4 },
+	{ Id = "orbs2", Station = "aura", In = { SS533 = 1 }, Out = { SS543 = 3 }, Minutes = 8, Level = 4 },
+	{ Id = "orbs3", Station = "aura", In = { SS534 = 1 }, Out = { SS543 = 7 }, Minutes = 14, Level = 4 },
+	{ Id = "orbs4", Station = "aura", In = { SS535 = 1 }, Out = { SS543 = 16 }, Minutes = 24, Level = 7 },
+	{ Id = "orbs5", Station = "aura", In = { SS536 = 1 }, Out = { SS543 = 40 }, Minutes = 45, Level = 7 },
+	{ Id = "orbs6", Station = "aura", In = { SS537 = 1 }, Out = { SS543 = 34, SS546 = 1 }, Minutes = 40, Level = 7 },
+	{ Id = "core", Station = "assembler", In = { SS543 = 10 }, Out = { SS544 = 1 }, Minutes = 6, Level = 4 },
+	{ Id = "auracrate", Station = "cargobench", In = { SS544 = 3, SS560 = 1 }, Out = { SS545 = 1 }, Minutes = 5, Level = 4 },
+	-- Fusion Machine
+	{ Id = "bruh", Station = "fusion", In = { SS539 = 4, SS544 = 1 }, Out = { SS546 = 1 }, Minutes = 10, Level = 6 },
+	{ Id = "glow", Station = "fusion", In = { SS540 = 6, SS544 = 2 }, Out = { SS547 = 1 }, Minutes = 20, Level = 6, Stage = 2 },
+	{ Id = "prophet", Station = "fusion", In = { SS542 = 3, SS544 = 5 }, Out = { SS548 = 1 }, Minutes = 45, Level = 10, Stage = 3 },
+	-- Workbench: salvage finds come from the item's own Salvage list
+}
+
+-- The first deaths of an account in the city at night cost nothing.
+Rules.Deaths = {
+	Protected = 3,
+	Covers = { Bag = true, Gear = true, Cargo = false, Department = false, DirtyCash = false },
+	PatchCells = 6,
+	PatchFree = 2,
+	DecideSeconds = 20,
+}
+
+Rules.Alarm = { Countdown = 10, Siren = 45, Pulse = { Rounds = 3, Window = 0.35, Period = 1.4 } }
+
+-- What each city mode allows. A server keeps one mode for its whole life.
+Rules.Modes = {
+	Day = { Name = "Day Shift", PvP = false, StolenSales = false, Raids = false, Robbery = false, Jobs = true, Bank = true, Police = false },
+	Night = { Name = "Night Shift", PvP = true, StolenSales = true, Raids = true, Robbery = true, Jobs = false, Bank = false, Police = true },
+}
+
+Rules.Rebirth = {
+	Ceiling = { [0] = 4, 5, 6, 7, 7, 8, 8, 9, 9, 9, 10 }, -- highest Settlement level by Rebirth count
+	Max = 10,
+	Income = 0.25,
+	Speed = 0.1,
+	Sale = 0.05,
+	Creature = 1,
+	Keys = 0.05,
+	Token = 1,
+}
+
+Rules.Police = {
+	Max = 6,
+	Slots = { { 20, 6 }, { 16, 5 }, { 12, 4 }, { 8, 3 }, { 4, 2 }, { 1, 1 } }, -- players online, officers
+	Ranks = {
+		{ "Cadet", 0 }, { "Patrol Officer", 500 }, { "Senior Officer", 1500 }, { "Corporal", 3500 }, { "Sergeant", 7500 },
+		{ "Staff Sergeant", 15000 }, { "Detective", 30000 }, { "Lieutenant", 60000 }, { "Captain", 120000 }, { "Commissioner", 250000 },
+	},
+	Arrest = 120,
+	Eliminate = 40, -- arrest pays more on purpose
+	Response = 30,
+	Recovery = 0.25, -- of the sealed value of heavy cargo
+	RecoveryCap = 60000, -- per officer and visit
+	SamePairMinutes = 15, -- arresting the same player again within this time pays nothing
+}
+
+Rules.Wanted = { home = 1, store = 2, cargo = 3, heist = 4, repeated = 5 }
+
+Rules.Clan = {
+	Cost = 250000,
+	Level = 3,
+	Members = { 5, 6, 8, 10, 12, 14, 16, 18, 20, 25 },
+	XP = { 0, 2000, 6000, 15000, 35000, 75000, 150000, 300000, 600000, 1200000 },
+	Upgrade = { 0, 100e3, 300e3, 750e3, 2e6, 5e6, 12e6, 25e6, 60e6, 150e6 }, -- paid from the treasury
+	Ranks = { "Recruit", "Member", "Veteran", "Officer", "Co-Leader", "Founder" },
+}
+
+Rules.Season = { Id = "S1", Levels = 50, XP = 1000, Free = 1, Premium = 2 }
+
+return Rules

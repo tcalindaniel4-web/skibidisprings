@@ -3,8 +3,8 @@ SS496,SS496,,Long Rounds • Goose Feather,Arsenal,Ammo,ammo,Epic,1x1,10,1500,Ba
 SS497,SS497,,Carrot.exe • Receiver Kit,Workshop,Materials,material,Uncommon,2x1,5,2500,Bag,mat:receiver1; buy:0/2500@2,0,2500,2,Machined game part. Every Mk II upgrade needs one.,receiver;kit,live,not drawn,new
 SS498,SS498,,NPC Lemon • Control Module,Workshop,Materials,material,Epic,1x1,10,7500,Bag,mat:control1; buy:60000/7500@3,60000,7500,3,Recoil control chip. Mk III upgrades and powered gates need it.,chipmod;control,live,not drawn,new
 SS499,SS499,,Broccoli Boss • Calibration Chip,Workshop,Materials,material,Legendary,1x1,10,26000,Bag,mat:calib1; buy:400000/26000@6,400000,26000,6,Fine-tunes legendary gear. Salvaged from gyroscopes and pro electronics.,chipmod;calib,live,not drawn,new
-SS500,SS500,,Fabric Roll • Fluffy Sigma,Workshop,Materials,material,Uncommon,2x1,5,500,Bag,mat:fabric1; buy:0/500@1,0,500,1,"Tough woven fabric for bags, nets and vests.",fabric;roll,data,not drawn,new
-SS501,SS501,,Turbo Snail • Power Cell,Workshop,Materials,material,Uncommon,1x1,10,1200,Bag,mat:powercell1; buy:0/1200@1,0,1200,1,"Rechargeable cell for gates, lamps and machines.",cell;small,data,not drawn,new
+SS500,SS500,,Fabric Roll • Fluffy Sigma,Workshop,Materials,material,Uncommon,2x1,5,500,Bag,mat:fabric1; buy:0/500@1,0,500,1,"Tough woven fabric for bags, nets and vests.",fabric;roll,live,not drawn,new
+SS501,SS501,,Turbo Snail • Power Cell,Workshop,Materials,material,Uncommon,1x1,10,1200,Bag,mat:powercell1; buy:0/1200@1,0,1200,1,"Rechargeable cell for gates, lamps and machines.",cell;small,live,not drawn,new
 SS502,SS502,,Pingu Mafia • Green Vest,Equipment,Armor,gear,Uncommon,2x2,1,5000,Bag,armor:35; buy:6000/5000@1,6000,5000,1,Street vest with 35 armor. First real protection you can buy.,vest;t1,live,not drawn,new
 SS503,SS503,,VIP Capybara • Purple Vest,Equipment,Armor,gear,Epic,2x2,1,30000,Bag,armor:65; buy:40000/30000@3,40000,30000,3,Carrier vest with 65 armor and calm vibes.,vest;t2,live,not drawn,new
 SS504,SS504,,Legendary Vest • King Donut,Equipment,Armor,gear,Legendary,2x2,1,115000,Bag,armor:100; buy:180000/115000@5,180000,115000,5,Full 100 armor with gold plates and a donut seal.,vest;t3,live,not drawn,new
@@ -23,62 +23,62 @@ SS516,SS516,,Tactical Taco • Sealed Parcel,Cargo,Cargo,cargo,Common,cargo,1,0,
 SS517,SS517,,Goose.exe • Fragile Parcel,Cargo,Cargo,cargo,Uncommon,cargo,1,0,World,legal; job:courier,,,,Handle with care. Pays more when it arrives unbumped.,parcel;fragile,data,not drawn,new
 SS518,SS518,,Croco Loco • Freight Pallet,Cargo,Cargo,cargo,Uncommon,cargo,1,0,World,legal; job:freight,,,,Strapped pallet for the harbor freight contract.,pallet;boxes,data,not drawn,new
 SS519,SS519,,Mister Ping • Route Manifest,Cargo,Records,record,Common,1x1,1,0,Bag,legal; job:any,,,,Lists the stops of your current contract. Leaves your bag when the job ends.,paper;route,data,not drawn,new
-SS520,SS520,,Laser Milk • Electronics Crate,Cargo,Cargo,cargo,Epic,cargo,1,25000,World,stolen; sealed:25000; process:75000/30,,,,Humming crate. Sell sealed at night or open it at a Cargo Bench.,crate;tech,data,not drawn,new
-SS521,SS521,,Royal Rizz • Bank Bag,Cargo,Cargo,cargo,Epic,cargo,1,60000,World,stolen; sealed:60000; process:180000/30,,,,Heavy sealed bag from the bank vault.,bankbag;tied,data,not drawn,new
-SS522,SS522,,Bonbon Bison • Portable Safe,Cargo,Cargo,cargo,Legendary,cargo,1,100000,World,stolen; sealed:100000; process:300000/60,,,,A safe with handles. Your knees will notice.,cargosafe;handles,data,not drawn,new
+SS520,SS520,,Laser Milk • Electronics Crate,Cargo,Cargo,cargo,Epic,cargo,1,25000,World,stolen; sealed:25000; process:75000/30,,,,Humming crate. Sell sealed at night or open it at a Cargo Bench.,crate;tech,live,not drawn,new
+SS521,SS521,,Royal Rizz • Bank Bag,Cargo,Cargo,cargo,Epic,cargo,1,60000,World,stolen; sealed:60000; process:180000/30,,,,Heavy sealed bag from the bank vault.,bankbag;tied,live,not drawn,new
+SS522,SS522,,Bonbon Bison • Portable Safe,Cargo,Cargo,cargo,Legendary,cargo,1,100000,World,stolen; sealed:100000; process:300000/60,,,,A safe with handles. Your knees will notice.,cargosafe;handles,live,not drawn,new
 SS523,SS523,,Golden Duck Statue,Cargo,Cargo,cargo,Exotic,cargo,1,250000,World,stolen; sealed:250000,,,,"The museum's most famous duck. Sell only, never processed.",goldduck;base,live,not drawn,new
-SS524,SS524,,Luxury Safe • Penguin Crown,Cargo,Cargo,cargo,Exotic,cargo,1,200000,World,stolen; sealed:200000; process:600000/60,,,,Gold-trimmed safe from a hotel penthouse.,cargosafe;lux,data,not drawn,new
-SS525,SS525,,Museum Crate • Last Brain Cell,Cargo,Cargo,cargo,Legendary,cargo,1,140000,World,stolen; sealed:140000; process:360000/45,,,,Flat crate with a framed original inside.,crate;art,data,not drawn,new
-SS526,SS526,,Banana Sprout,Cargo,Production,cargo,Common,cargo,1,600,World,farm:3/10/Common; buy:0/600@1,0,600,1,"Friendly starter sprout. Three harvests, ten minutes each.",sprout;banana,data,not drawn,new
-SS527,SS527,,Cactus Cappuccino,Cargo,Production,cargo,Common,cargo,1,900,World,farm:3/15/Common; buy:0/900@1,0,900,1,"Hugs like a cactus, smells like coffee. Three harvests.",sprout;cactus,data,not drawn,new
-SS528,SS528,,Tralali Bloom,Cargo,Production,cargo,Uncommon,cargo,1,2600,World,farm:4/20/Uncommon,,,,Singing flower from the beach parks. Four harvests.,sprout;bloom,data,not drawn,new
-SS529,SS529,,Cosmic Broccoli,Cargo,Production,cargo,Epic,cargo,1,9500,World,farm:4/30/Epic,,,,Floats a little when nobody is watching. Four harvests.,sprout;broccoli,data,not drawn,new
-SS530,SS530,,Golden Mango,Cargo,Production,cargo,Legendary,cargo,1,34000,World,farm:5/45/Legendary,,,,Rooftop mango that glows at dusk. Five harvests.,sprout;mango,data,not drawn,new
-SS531,SS531,,Forbidden Melon,Cargo,Production,cargo,Exotic,cargo,1,120000,World,farm:5/60/Exotic,,,,Whispers dance moves at midnight. Five harvests.,sprout;melon,data,not drawn,new
-SS532,SS532,,Small Aura Battery,Cargo,Production,cargo,Common,cargo,1,1500,World,aura:1; buy:0/1500@4,0,1500,4,Entry battery for an Aura Factory. One orb.,battery;t1,data,not drawn,new
-SS533,SS533,,Charged Aura Battery,Cargo,Production,cargo,Uncommon,cargo,1,5200,World,aura:3,,,,Buzzing battery from parking levels and workshops. Three orbs.,battery;t2,data,not drawn,new
-SS534,SS534,,Hyper Battery,Cargo,Production,cargo,Epic,cargo,1,14000,World,aura:7,,,,Spins its own fan. Seven orbs.,battery;t3,data,not drawn,new
-SS535,SS535,,Sigma Battery,Cargo,Production,cargo,Legendary,cargo,1,39000,World,aura:16,,,,Sixteen orbs of quiet confidence.,battery;t4,data,not drawn,new
-SS536,SS536,,Golden Reactor,Cargo,Production,cargo,Exotic,cargo,1,110000,World,aura:40,,,,"Forty orbs. Glows through walls, hides from nobody.",battery;t5,data,not drawn,new
+SS524,SS524,,Luxury Safe • Penguin Crown,Cargo,Cargo,cargo,Exotic,cargo,1,200000,World,stolen; sealed:200000; process:600000/60,,,,Gold-trimmed safe from a hotel penthouse.,cargosafe;lux,live,not drawn,new
+SS525,SS525,,Museum Crate • Last Brain Cell,Cargo,Cargo,cargo,Legendary,cargo,1,140000,World,stolen; sealed:140000; process:360000/45,,,,Flat crate with a framed original inside.,crate;art,live,not drawn,new
+SS526,SS526,,Banana Sprout,Cargo,Production,cargo,Common,cargo,1,600,World,farm:3/10/Common; buy:0/600@1,0,600,1,"Friendly starter sprout. Three harvests, ten minutes each.",sprout;banana,live,not drawn,new
+SS527,SS527,,Cactus Cappuccino,Cargo,Production,cargo,Common,cargo,1,900,World,farm:3/15/Common; buy:0/900@1,0,900,1,"Hugs like a cactus, smells like coffee. Three harvests.",sprout;cactus,live,not drawn,new
+SS528,SS528,,Tralali Bloom,Cargo,Production,cargo,Uncommon,cargo,1,2600,World,farm:4/20/Uncommon,,,,Singing flower from the beach parks. Four harvests.,sprout;bloom,live,not drawn,new
+SS529,SS529,,Cosmic Broccoli,Cargo,Production,cargo,Epic,cargo,1,9500,World,farm:4/30/Epic,,,,Floats a little when nobody is watching. Four harvests.,sprout;broccoli,live,not drawn,new
+SS530,SS530,,Golden Mango,Cargo,Production,cargo,Legendary,cargo,1,34000,World,farm:5/45/Legendary,,,,Rooftop mango that glows at dusk. Five harvests.,sprout;mango,live,not drawn,new
+SS531,SS531,,Forbidden Melon,Cargo,Production,cargo,Exotic,cargo,1,120000,World,farm:5/60/Exotic,,,,Whispers dance moves at midnight. Five harvests.,sprout;melon,live,not drawn,new
+SS532,SS532,,Small Aura Battery,Cargo,Production,cargo,Common,cargo,1,1500,World,aura:1; buy:0/1500@4,0,1500,4,Entry battery for an Aura Factory. One orb.,battery;t1,live,not drawn,new
+SS533,SS533,,Charged Aura Battery,Cargo,Production,cargo,Uncommon,cargo,1,5200,World,aura:3,,,,Buzzing battery from parking levels and workshops. Three orbs.,battery;t2,live,not drawn,new
+SS534,SS534,,Hyper Battery,Cargo,Production,cargo,Epic,cargo,1,14000,World,aura:7,,,,Spins its own fan. Seven orbs.,battery;t3,live,not drawn,new
+SS535,SS535,,Sigma Battery,Cargo,Production,cargo,Legendary,cargo,1,39000,World,aura:16,,,,Sixteen orbs of quiet confidence.,battery;t4,live,not drawn,new
+SS536,SS536,,Golden Reactor,Cargo,Production,cargo,Exotic,cargo,1,110000,World,aura:40,,,,"Forty orbs. Glows through walls, hides from nobody.",battery;t5,live,not drawn,new
 SS537,SS537,,Glitched Reactor,Cargo,Production,cargo,Exotic,cargo,1,135000,World,aura:34; mut:10,,,,Thirty-four orbs and ten extra points of mutation luck.,battery;t6,data,not drawn,new
-SS538,SS538,,Essence Jar,Production,Production,output,Common,1x1,20,480,Bag,essence:1,,,,Glowing jar of Brainrot Essence from common sprouts.,jar;t1,data,not drawn,new
-SS539,SS539,,Bright Essence Jar,Production,Production,output,Uncommon,1x1,20,1500,Bag,essence:3,,,,Essence from uncommon sprouts. Slightly giggly.,jar;t2,data,not drawn,new
-SS540,SS540,,Cosmic Essence Jar,Production,Production,output,Epic,1x1,20,4300,Bag,essence:8,,,,Purple swirl from epic sprouts.,jar;t3,data,not drawn,new
-SS541,SS541,,Golden Essence Jar,Production,Production,output,Legendary,1x1,20,11500,Bag,essence:20,,,,Golden syrup from legendary sprouts.,jar;t4,data,not drawn,new
-SS542,SS542,,Forbidden Essence Jar,Production,Production,output,Exotic,1x1,20,34000,Bag,essence:55,,,,The jar looks back at you.,jar;t5,data,not drawn,new
-SS543,SS543,,Aura Orb,Production,Production,output,Epic,1x1,20,1900,Bag,orb:1,,,,Warm floating orb from an Aura Factory.,orb;plain,data,not drawn,new
-SS544,SS544,,Aura Core,Production,Production,output,Legendary,2x2,1,16500,Bag,core:1,,,,Eight orbs pressed into one steady heart.,core;aura,data,not drawn,new
+SS538,SS538,,Essence Jar,Production,Production,output,Common,1x1,20,480,Bag,essence:1,,,,Glowing jar of Brainrot Essence from common sprouts.,jar;t1,live,not drawn,new
+SS539,SS539,,Bright Essence Jar,Production,Production,output,Uncommon,1x1,20,1500,Bag,essence:3,,,,Essence from uncommon sprouts. Slightly giggly.,jar;t2,live,not drawn,new
+SS540,SS540,,Cosmic Essence Jar,Production,Production,output,Epic,1x1,20,4300,Bag,essence:8,,,,Purple swirl from epic sprouts.,jar;t3,live,not drawn,new
+SS541,SS541,,Golden Essence Jar,Production,Production,output,Legendary,1x1,20,11500,Bag,essence:20,,,,Golden syrup from legendary sprouts.,jar;t4,live,not drawn,new
+SS542,SS542,,Forbidden Essence Jar,Production,Production,output,Exotic,1x1,20,34000,Bag,essence:55,,,,The jar looks back at you.,jar;t5,live,not drawn,new
+SS543,SS543,,Aura Orb,Production,Production,output,Epic,1x1,20,1900,Bag,orb:1,,,,Warm floating orb from an Aura Factory.,orb;plain,live,not drawn,new
+SS544,SS544,,Aura Core,Production,Production,output,Legendary,2x2,1,16500,Bag,core:1,,,,Eight orbs pressed into one steady heart.,core;aura,live,not drawn,new
 SS545,SS545,,Aura Shipping Crate,Production,Cargo,cargo,Legendary,cargo,1,52000,World,stolen; sealed:52000,,,,Three Aura Cores packed for the night receivers.,crate;aura,live,not drawn,new
 SS546,SS546,,Spotted Mutation • Banana Bruh,Production,Production,output,Epic,1x2,1,24000,Bag,mutation:1,,,,Fusion collectible with dancing spots.,mutant;spotted,data,not drawn,new
 SS547,SS547,,Neon Mutation • Tralali Glow,Production,Production,output,Legendary,1x2,1,62000,Bag,mutation:2,,,,Fusion collectible that lights a whole gallery.,mutant;neon,data,not drawn,new
 SS548,SS548,,Prism Mutation • Melon Prophet,Production,Production,output,Exotic,2x2,1,190000,Bag,mutation:3,,,,The rarest Fusion result. Speaks only in riddles.,mutant;prism,data,not drawn,new
 SS549,SS549,,Starter Pot,Production,Modules,module,Common,1x1,5,800,Bag,farm:pot1; buy:0/800@1,0,800,1,Clay pot for the free starter pads.,pot;clay,data,not drawn,new
-SS550,SS550,,Large Pot,Production,Modules,module,Uncommon,2x2,1,2200,Bag,track:pot; buy:4000/2200@2,4000,2200,2,Upgrade step for a grow station. Room for more jars per harvest.,pot;large,data,not drawn,new
-SS551,SS551,,UV Bulb,Production,Modules,module,Uncommon,1x2,5,2000,Bag,track:lamp; buy:4000/2000@2,4000,2000,2,Upgrade step for a grow station. Shorter growth time.,uvlamp;bulb,data,not drawn,new
-SS552,SS552,,Brainrot Fertilizer,Production,Modules,module,Uncommon,1x1,10,2400,Bag,track:fertilizer; buy:6000/2400@3,6000,2400,3,Upgrade step for a grow station. Richer essence.,fertilizer;bag,data,not drawn,new
-SS553,SS553,,Cosmic Antenna,Production,Modules,module,Epic,1x2,5,6500,Bag,track:antenna; buy:30000/6500@4,30000,6500,4,Upgrade step for a grow station. More mutations.,antenna;dish,data,not drawn,new
-SS554,SS554,,Rack Extension,Production,Modules,module,Uncommon,2x1,5,2100,Bag,track:rack; buy:5000/2100@2,5000,2100,2,Upgrade step for a grow station. Stores more harvests.,rack;extension,data,not drawn,new
-SS555,SS555,,Nutrient Mix • Cappuccino,Production,Materials,material,Uncommon,1x1,10,700,Bag,farm:boost10; buy:0/700@1,0,700,1,Ten percent faster growth for one harvest.,fertilizer;bottle,data,not drawn,new
-SS556,SS556,,Harvester Bot,Production,Production,module,Epic,2x2,1,190000,Plot,kit:harvester; buy:700000/190000@5,700000,190000,5,Interactive machine that collects finished jars into the rack.,bot;harvester,data,not drawn,new
-SS557,SS557,,Conveyor Section,Production,Production,module,Legendary,2x1,4,360000,Plot,kit:conveyor; buy:1800000/360000@7,1800000,360000,7,Links farm output to an Aura Factory or a shelf.,conveyor;belt,data,not drawn,new
-SS558,SS558,,Fusion Machine,Production,Production,kit,Epic,kit,1,420000,Plot,kit:fusion1; buy:1500000/420000@6,1500000,420000,6,"Combines essence, stardust and Aura Cores into mutations.",machine;fusion,data,not drawn,new
-SS559,SS559,,Fusion Prism Core,Production,Production,module,Legendary,2x2,1,5000000,Plot,kit:fusion3; buy:14000000/5000000@10,14000000,5000000,10,Final Fusion module. Two guaranteed mutation choices.,core;prism,data,not drawn,new
-SS560,SS560,,Shipping Box,Production,Materials,material,Uncommon,2x1,10,300,Bag,pack:box; buy:0/300@2,0,300,2,Flat-packed box. Three Aura Cores go in one.,parcel;flat,data,not drawn,new
+SS550,SS550,,Large Pot,Production,Modules,module,Uncommon,2x2,1,2200,Bag,track:pot; buy:4000/2200@2,4000,2200,2,Upgrade step for a grow station. Room for more jars per harvest.,pot;large,live,not drawn,new
+SS551,SS551,,UV Bulb,Production,Modules,module,Uncommon,1x2,5,2000,Bag,track:lamp; buy:4000/2000@2,4000,2000,2,Upgrade step for a grow station. Shorter growth time.,uvlamp;bulb,live,not drawn,new
+SS552,SS552,,Brainrot Fertilizer,Production,Modules,module,Uncommon,1x1,10,2400,Bag,track:fertilizer; buy:6000/2400@3,6000,2400,3,Upgrade step for a grow station. Richer essence.,fertilizer;bag,live,not drawn,new
+SS553,SS553,,Cosmic Antenna,Production,Modules,module,Epic,1x2,5,6500,Bag,track:antenna; buy:30000/6500@4,30000,6500,4,Upgrade step for a grow station. More mutations.,antenna;dish,live,not drawn,new
+SS554,SS554,,Rack Extension,Production,Modules,module,Uncommon,2x1,5,2100,Bag,track:rack; buy:5000/2100@2,5000,2100,2,Upgrade step for a grow station. Stores more harvests.,rack;extension,live,not drawn,new
+SS555,SS555,,Nutrient Mix • Cappuccino,Production,Materials,material,Uncommon,1x1,10,700,Bag,farm:boost10; buy:0/700@1,0,700,1,"Saves ten minutes of growth, once per harvest.",fertilizer;bottle,live,not drawn,new
+SS556,SS556,,Harvester Bot,Production,Production,module,Epic,2x2,1,190000,Plot,kit:harvester; buy:700000/190000@5,700000,190000,5,Interactive machine that collects finished jars into the rack.,bot;harvester,live,not drawn,new
+SS557,SS557,,Conveyor Section,Production,Production,module,Legendary,2x1,4,360000,Plot,kit:conveyor; buy:1800000/360000@7,1800000,360000,7,Links farm output to an Aura Factory or a shelf.,conveyor;belt,live,not drawn,new
+SS558,SS558,,Fusion Machine,Production,Production,kit,Epic,kit,1,420000,Plot,kit:fusion1; buy:1500000/420000@6,1500000,420000,6,"Combines essence, stardust and Aura Cores into mutations.",machine;fusion,live,not drawn,new
+SS559,SS559,,Fusion Prism Core,Production,Production,module,Legendary,2x2,1,5000000,Plot,kit:fusion3; buy:14000000/5000000@10,14000000,5000000,10,Final Fusion module. Two guaranteed mutation choices.,core;prism,live,not drawn,new
+SS560,SS560,,Shipping Box,Production,Materials,material,Uncommon,2x1,10,300,Bag,pack:box; buy:0/300@2,0,300,2,Flat-packed box. Three Aura Cores go in one.,parcel;flat,live,not drawn,new
 SS561,SS561,,Sorting Tray,Production,Modules,module,Epic,2x1,1,36000,Bag,bench:sort; buy:120000/36000@4,120000,36000,4,Cargo Bench module. Shows the content group before processing.,tray;sorter,data,not drawn,new
 SS562,SS562,,Bench Motor,Production,Modules,module,Epic,2x1,1,110000,Bag,bench:motor; buy:400000/110000@6,400000,110000,6,Cargo Bench module. One quarter faster processing.,motor;bench,data,not drawn,new
-SS563,GrowEpic,,Epic Grow Station,Production,Production,kit,Epic,kit,1,1500000,Plot,kit:farm4; buy:6000000/1500000@8,6000000,1500000,8,Fourth station stage. Supports sprouts up to Epic.,farm;dome,data,not drawn,new
-SS564,GrowLegendary,,Legendary Grow Station,Production,Production,kit,Legendary,kit,1,10000000,Plot,kit:farm5; buy:30000000/10000000@10,30000000,10000000,10,"Final station stage. Supports every sprout, even forbidden ones.",farm;palace,data,not drawn,new
-SS565,SS565,,Starter Planter,Production,Production,kit,Common,kit,1,1200,Plot,kit:farm1; buy:0/1200@1,0,1200,1,Wooden bed for common sprouts. Two are free with your first plot.,farm;planter,data,not drawn,new
-SS566,SS566,,Coco Cash • Loose Cash,Finance,Cash,cash,Common,1x1,10,250,Bag,dirty:250,,,,Dirty notes from a drawer. Money Launder turns them into real money.,cash;loose,data,not drawn,new
-SS567,SS567,,Coco Cash • Cash Bundle,Finance,Cash,cash,Uncommon,1x1,10,2500,Bag,dirty:2500,,,,"Banded dirty bills. Lost on death, safe once counted.",cash;band,data,not drawn,new
-SS568,SS568,,Coco Cash • Vault Cash Block,Finance,Cash,cash,Legendary,2x1,4,25000,Bag,dirty:25000,,,,Shrink-wrapped block straight from the bank vault.,cash;block,data,not drawn,new
-SS569,SS569,,Counting Desk II,Finance,Production,kit,Uncommon,kit,1,25000,Plot,kit:counting2; buy:60000/25000@3,60000,25000,3,"Counts 200,000 per hour at a 22 percent fee.",counter;desk2,data,not drawn,new
-SS570,SS570,,Counting Room IV,Finance,Production,kit,Legendary,kit,1,350000,Plot,kit:counting4; buy:1000000/350000@7,1000000,350000,7,Counts one million per hour at an 18 percent fee.,counter;t4,data,not drawn,new
-SS571,SS571,,Counting Room V,Finance,Production,kit,Legendary,kit,1,1200000,Plot,kit:counting5; buy:3500000/1200000@9,3500000,1200000,9,Counts 2.5 million per hour at a 16 percent fee.,counter;t5,data,not drawn,new
-SS572,SS572,,Counting Speed Module,Finance,Modules,module,Uncommon,1x1,1,30000,Bag,counting:speed; buy:90000/30000@4,90000,30000,4,Counting Desk module. Fifteen percent faster batches.,chipmod;speed,data,not drawn,new
-SS573,SS573,,Counting Capacity Module,Finance,Modules,module,Epic,1x1,1,70000,Bag,counting:capacity; buy:240000/70000@5,240000,70000,5,Counting Desk module. Half again as much cash per batch.,chipmod;capacity,data,not drawn,new
-SS574,SS574,,Counting Efficiency Module,Finance,Modules,module,Legendary,1x1,1,450000,Bag,counting:efficiency; buy:1600000/450000@8,1600000,450000,8,Counting Desk module. Lowers the fee by one point.,chipmod;efficiency,data,not drawn,new
-SS575,SS575,,Counting Storage Module,Finance,Modules,module,Uncommon,1x1,1,24000,Bag,counting:storage; buy:75000/24000@4,75000,24000,4,Counting Desk module. A second batch waits in line.,chipmod;storage,data,not drawn,new
+SS563,GrowEpic,,Epic Grow Station,Production,Production,kit,Epic,kit,1,1500000,Plot,kit:farm4; buy:6000000/1500000@8,6000000,1500000,8,Fourth station stage. Supports sprouts up to Legendary.,farm;dome,live,not drawn,new
+SS564,GrowLegendary,,Legendary Grow Station,Production,Production,kit,Legendary,kit,1,10000000,Plot,kit:farm5; buy:30000000/10000000@10,30000000,10000000,10,"Final station stage. Supports every sprout, even forbidden ones.",farm;palace,live,not drawn,new
+SS565,SS565,,Starter Planter,Production,Production,kit,Common,kit,1,1200,Plot,kit:farm1; buy:0/1200@1,0,1200,1,Wooden bed for common sprouts. Two are free with your first plot.,farm;planter,live,not drawn,new
+SS566,SS566,,Coco Cash • Loose Cash,Finance,Cash,cash,Common,1x1,10,250,Bag,dirty:250,,,,Dirty notes from a drawer. Money Launder turns them into real money.,cash;loose,live,not drawn,new
+SS567,SS567,,Coco Cash • Cash Bundle,Finance,Cash,cash,Uncommon,1x1,10,2500,Bag,dirty:2500,,,,"Banded dirty bills. Lost on death, safe once counted.",cash;band,live,not drawn,new
+SS568,SS568,,Coco Cash • Vault Cash Block,Finance,Cash,cash,Legendary,2x1,4,25000,Bag,dirty:25000,,,,Shrink-wrapped block straight from the bank vault.,cash;block,live,not drawn,new
+SS569,SS569,,Counting Desk II,Finance,Production,kit,Uncommon,kit,1,25000,Plot,kit:counting2; buy:60000/25000@3,60000,25000,3,"Counts 200,000 per hour at a 22 percent fee.",counter;desk2,live,not drawn,new
+SS570,SS570,,Counting Room IV,Finance,Production,kit,Legendary,kit,1,350000,Plot,kit:counting4; buy:1000000/350000@7,1000000,350000,7,Counts one million per hour at an 18 percent fee.,counter;t4,live,not drawn,new
+SS571,SS571,,Counting Room V,Finance,Production,kit,Legendary,kit,1,1200000,Plot,kit:counting5; buy:3500000/1200000@9,3500000,1200000,9,Counts 2.5 million per hour at a 16 percent fee.,counter;t5,live,not drawn,new
+SS572,SS572,,Counting Speed Module,Finance,Modules,module,Uncommon,1x1,1,30000,Bag,counting:speed; buy:90000/30000@4,90000,30000,4,Counting Desk module. Fifteen percent faster batches.,chipmod;speed,live,not drawn,new
+SS573,SS573,,Counting Capacity Module,Finance,Modules,module,Epic,1x1,1,70000,Bag,counting:capacity; buy:240000/70000@5,240000,70000,5,Counting Desk module. Half again as much cash per batch.,chipmod;capacity,live,not drawn,new
+SS574,SS574,,Counting Efficiency Module,Finance,Modules,module,Legendary,1x1,1,450000,Bag,counting:efficiency; buy:1600000/450000@8,1600000,450000,8,Counting Desk module. Lowers the fee by one point.,chipmod;efficiency,live,not drawn,new
+SS575,SS575,,Counting Storage Module,Finance,Modules,module,Uncommon,1x1,1,24000,Bag,counting:storage; buy:75000/24000@4,75000,24000,4,Counting Desk module. A second batch waits in line.,chipmod;storage,live,not drawn,new
 SS576,SS576,,Silent Motor,Finance,Modules,module,Epic,2x1,1,90000,Bag,counting:silent; buy:320000/90000@5,320000,90000,5,Counting Desk module. Nobody hears the bills fly.,motor;silent,data,not drawn,new
 SS577,SS577,,Backup Power,Finance,Modules,module,Epic,2x2,1,120000,Bag,counting:power; buy:420000/120000@6,420000,120000,6,Keeps every station running during a blackout.,battery;backup,data,not drawn,new
 SS578,SS578,,Station Shield,Finance,Modules,module,Epic,2x1,1,140000,Bag,counting:security; buy:520000/140000@6,520000,140000,6,Raiders need twice as long at the protected station.,shieldmod;plate,data,not drawn,new
@@ -87,10 +87,10 @@ SS580,SS580,,Display Shelf,Collection,Decorations,kit,Uncommon,kit,1,14000,Plot,
 SS581,SS581,,Moonlit Display Case,Collection,Decorations,kit,Epic,kit,1,350000,Plot,kit:collection3; buy:1300000/350000@7,1300000,350000,7,Silver-lit case for the rarest finds of the season.,table;moon,data,not drawn,new
 SS582,SS582,,Vault Gallery,Collection,Decorations,kit,Legendary,kit,1,2500000,Plot,kit:collection4; buy:8000000/2500000@9,8000000,2500000,9,Walk-in gallery with ten lit pedestals.,table;gallery,data,not drawn,new
 SS583,SS583,,Mannequin Stand,Collection,Decorations,kit,Epic,kit,1,18000,Plot,kit:mannequin; buy:45000/18000@3,45000,18000,3,"Shows a full outfit, vest, mask and bag.",mannequin;stand,data,not drawn,new
-SS584,SS584,,Trophy Plinth,Collection,Decorations,kit,Epic,kit,1,30000,Plot,kit:trophy; buy:90000/30000@4,90000,30000,4,Marble plinth for a statue or an award.,plinth;marble,data,not drawn,new
-SS585,SS585,,Wall Frame Set,Collection,Decorations,kit,Uncommon,kit,1,6000,Plot,kit:frames; buy:16000/6000@2,16000,6000,2,"Three frames for prints, paintings and permits.",painting;frames,data,not drawn,new
-SS586,SS586,,Modern House Kit,Housing,Building,kit,Epic,kit,1,120000,Plot,kit:house3; buy:380000/120000@5,380000,120000,5,"Third house stage. Big windows, open kitchen, two bedrooms.",house;modern,data,not drawn,new
-SS587,SS587,,Suncrest Castle Charter,Housing,Building,kit,Exotic,kit,1,15000000,Plot,kit:house5; buy:40000000/15000000@10,40000000,15000000,10,Final house stage. The royal charter of Castillo del Sol.,house;castle,data,not drawn,new
+SS584,SS584,,Trophy Plinth,Collection,Decorations,kit,Epic,kit,1,30000,Plot,kit:trophy; buy:90000/30000@4,90000,30000,4,Marble plinth for a statue or an award.,plinth;marble,live,not drawn,new
+SS585,SS585,,Wall Frame Set,Collection,Decorations,kit,Uncommon,kit,1,6000,Plot,kit:frames; buy:16000/6000@2,16000,6000,2,"Three frames for prints, paintings and permits.",painting;frames,live,not drawn,new
+SS586,SS586,,Modern House Kit,Housing,Building,kit,Epic,kit,1,120000,Plot,kit:house3; buy:380000/120000@5,380000,120000,5,"Third house stage. Big windows, open kitchen, two bedrooms.",house;modern,live,not drawn,new
+SS587,SS587,,Suncrest Castle Charter,Housing,Building,kit,Exotic,kit,1,15000000,Plot,kit:house5; buy:40000000/15000000@10,40000000,15000000,10,Final house stage. The royal charter of Castillo del Sol.,house;castle,live,not drawn,new
 SS588,SS588,,Courtyard Core,Housing,Building,module,Exotic,kit,1,2500000,Plot,castle:court; buy:0/2500000@10,0,2500000,10,Castle module. Arcaded courtyard with a stone well.,castlepart;court,data,not drawn,new
 SS589,SS589,,Arcade Wing,Housing,Building,module,Exotic,kit,1,1800000,Plot,castle:arcade; buy:0/1800000@10,0,1800000,10,Castle module. Long shaded wing with twelve arches.,castlepart;arcade,data,not drawn,new
 SS590,SS590,,Sun Tower,Housing,Building,module,Exotic,kit,1,2200000,Plot,castle:tower; buy:0/2200000@10,0,2200000,10,Castle module. Round tower with a golden sun roof.,castlepart;tower,data,not drawn,new
@@ -98,27 +98,27 @@ SS591,SS591,,Castle Iron Gate,Housing,Building,module,Exotic,kit,1,950000,Plot,c
 SS592,SS592,,Castle Fountain,Housing,Building,module,Legendary,kit,1,600000,Plot,castle:fountain; buy:0/600000@10,0,600000,10,Castle module. Three stone bowls and a proud duck.,castlepart;fountain,data,not drawn,new
 SS593,SS593,,Talavera Tile Set,Housing,Building,module,Legendary,kit,1,420000,Plot,castle:tiles; buy:0/420000@10,0,420000,10,Hand-painted blue and yellow tiles for floors and stairs.,castlepart;tiles,data,not drawn,new
 SS594,SS594,,Castle Gallery Kit,Housing,Building,module,Legendary,kit,1,800000,Plot,castle:gallery; buy:0/800000@10,0,800000,10,"Chandeliers, frames and pedestals for the great hall.",castlepart;gallery,data,not drawn,new
-SS595,SS595,,Camp Shelter,Housing,Building,kit,Common,kit,1,900,Plot,kit:house0; buy:0/900@0,0,900,0,Tent and lantern for the very first night.,house;tent,data,not drawn,new
-SS596,SS596,,Lounge Pack,Housing,Decorations,kit,Uncommon,kit,1,4500,Plot,kit:furniture2; buy:9000/4500@2,9000,4500,2,"Sofa, rug and a low table for your living room.",sofa;lounge,data,not drawn,new
-SS597,SS597,,Designer Pack,Housing,Decorations,kit,Epic,kit,1,60000,Plot,kit:furniture3; buy:160000/60000@5,160000,60000,5,Matching designer pieces with soft evening light.,sofa;designer,data,not drawn,new
-SS598,SS598,,Garden Lights,Housing,Decorations,kit,Uncommon,kit,1,3800,Plot,kit:lights; buy:12000/3800@2,12000,3800,2,Ten path lights with a warm glow.,lamp;garden,data,not drawn,new
-SS599,SS599,,Neon Settlement Sign,Housing,Decorations,kit,Epic,kit,1,26000,Plot,kit:sign; buy:80000/26000@4,80000,26000,4,Your Settlement name in bright tubes.,sign;neon,data,not drawn,new
-SS600,SS600,,Timber Gate,Perimeter,Building,kit,Uncommon,kit,1,4000,Plot,kit:gate1; buy:9000/4000@2,9000,4000,2,Hand-pushed double gate for the timber perimeter.,gate;timber,data,not drawn,new
-SS601,SS601,,Sliding Steel Gate,Perimeter,Building,kit,Epic,kit,1,75000,Plot,kit:gate2; buy:240000/75000@4,240000,75000,4,Motorised gate that recognises you and your squad.,gate;steel,data,not drawn,new
-SS602,SS602,,Armored Gate,Perimeter,Building,kit,Legendary,kit,1,800000,Plot,kit:gate3; buy:2800000/800000@8,2800000,800000,8,Two-layer gate with a small guard window.,gate;armored,data,not drawn,new
-SS603,SS603,,Panel Wall,Perimeter,Building,kit,Legendary,kit,4,360000,Plot,kit:fence4b; buy:1500000/360000@7,1500000,360000,7,Fourth perimeter kit in smooth reinforced panels.,fence;panel,data,not drawn,new
-SS604,SS604,,Citadel Wall,Perimeter,Building,kit,Exotic,kit,4,4000000,Plot,kit:fence5; buy:15000000/4000000@10,15000000,4000000,10,Final perimeter kit with walkway and lights.,fence;citadel,data,not drawn,new
+SS595,SS595,,Camp Shelter,Housing,Building,kit,Common,kit,1,900,Plot,kit:house0; buy:0/900@0,0,900,0,Tent and lantern for the very first night.,house;tent,live,not drawn,new
+SS596,SS596,,Lounge Pack,Housing,Decorations,kit,Uncommon,kit,1,4500,Plot,kit:furniture2; buy:9000/4500@2,9000,4500,2,"Sofa, rug and a low table for your living room.",sofa;lounge,live,not drawn,new
+SS597,SS597,,Designer Pack,Housing,Decorations,kit,Epic,kit,1,60000,Plot,kit:furniture3; buy:160000/60000@5,160000,60000,5,Matching designer pieces with soft evening light.,sofa;designer,live,not drawn,new
+SS598,SS598,,Garden Lights,Housing,Decorations,kit,Uncommon,kit,1,3800,Plot,kit:lights; buy:12000/3800@2,12000,3800,2,Ten path lights with a warm glow.,lamp;garden,live,not drawn,new
+SS599,SS599,,Neon Settlement Sign,Housing,Decorations,kit,Epic,kit,1,26000,Plot,kit:sign; buy:80000/26000@4,80000,26000,4,Your Settlement name in bright tubes.,sign;neon,live,not drawn,new
+SS600,SS600,,Timber Gate,Perimeter,Building,kit,Uncommon,kit,1,4000,Plot,kit:gate1; buy:9000/4000@2,9000,4000,2,Hand-pushed double gate for the timber perimeter.,gate;timber,live,not drawn,new
+SS601,SS601,,Sliding Steel Gate,Perimeter,Building,kit,Epic,kit,1,75000,Plot,kit:gate2; buy:240000/75000@4,240000,75000,4,Motorised gate that recognises you and your squad.,gate;steel,live,not drawn,new
+SS602,SS602,,Armored Gate,Perimeter,Building,kit,Legendary,kit,1,800000,Plot,kit:gate3; buy:2800000/800000@8,2800000,800000,8,Two-layer gate with a small guard window.,gate;armored,live,not drawn,new
+SS603,SS603,,Panel Wall,Perimeter,Building,kit,Legendary,kit,4,360000,Plot,kit:fence4b; buy:1500000/360000@7,1500000,360000,7,Fourth perimeter kit in smooth reinforced panels.,fence;panel,live,not drawn,new
+SS604,SS604,,Citadel Wall,Perimeter,Building,kit,Exotic,kit,4,4000000,Plot,kit:fence5; buy:15000000/4000000@10,15000000,4000000,10,Final perimeter kit with walkway and lights.,fence;citadel,live,not drawn,new
 SS605,SS605,,Basic Alarm Box,Security,Security,kit,Uncommon,kit,1,3500,Plot,kit:alarm1; buy:9000/3500@2,9000,3500,2,Rings when somebody opens your front door.,alarmbox;one,data,not drawn,new
 SS606,SS606,,Camera Pair,Security,Security,kit,Epic,kit,1,80000,Plot,kit:cameras; buy:260000/80000@5,260000,80000,5,Two cameras that mark raiders for your squad.,cctv;pair,data,not drawn,new
 SS607,SS607,,Security Desk,Security,Security,kit,Legendary,kit,1,650000,Plot,kit:secdesk; buy:2200000/650000@8,2200000,650000,8,"Shows doors, cameras and alarms in one place.",desk;security,data,not drawn,new
 SS608,SS608,,Reinforced Door,Security,Security,kit,Uncommon,kit,1,18000,Plot,kit:door2; buy:48000/18000@3,48000,18000,3,Steel-core door. Raiders need three times as long.,door;steel,data,not drawn,new
 SS609,SS609,,Vault Door,Security,Security,kit,Legendary,kit,1,900000,Plot,kit:door3; buy:3200000/900000@8,3200000,900000,8,Round vault door for your own secure room.,door;vault,data,not drawn,new
-SS610,SS610,,Open Carport,Garage,Building,kit,Common,kit,1,9000,Plot,kit:garage0; buy:0/9000@2,0,9000,2,A roof for your first car.,house;carport,data,not drawn,new
+SS610,SS610,,Open Carport,Garage,Building,kit,Common,kit,1,9000,Plot,kit:garage0; buy:0/9000@2,0,9000,2,A roof for your first car.,house;carport,live,not drawn,new
 SS611,SS611,,Tool Wall,Garage,Building,kit,Uncommon,kit,1,15000,Plot,kit:toolwall; buy:40000/15000@3,40000,15000,3,Holds bench tools and speeds up repairs.,toolwall;peg,data,not drawn,new
 SS612,SS612,,Paint Corner,Garage,Building,kit,Epic,kit,1,90000,Plot,kit:paint; buy:300000/90000@5,300000,90000,5,Change vehicle colours at home.,spray;booth,data,not drawn,new
 SS613,SS613,,Fuel and Charge Point,Garage,Building,kit,Epic,kit,1,65000,Plot,kit:fuel; buy:220000/65000@5,220000,65000,5,Keeps every stored vehicle ready to roll.,pump;charge,data,not drawn,new
 SS614,SS614,,Turntable,Garage,Building,kit,Legendary,kit,1,700000,Plot,kit:turntable; buy:2600000/700000@8,2600000,700000,8,Rotating floor that shows off your best car.,turntable;floor,data,not drawn,new
-SS615,SS615,,Starter Stash,Storage,Building,kit,Common,kit,1,0,Plot,kit:storage0; buy:0/0@1,0,0,1,Free wooden stash that comes with your first plot.,rack;crate,data,not drawn,new
+SS615,SS615,,Starter Stash,Storage,Building,kit,Common,kit,1,0,Plot,kit:storage0; buy:0/0@1,0,0,1,Free wooden stash that comes with your first plot.,rack;crate,live,not drawn,new
 SS616,SS616,,Secure Warehouse,Storage,Building,kit,Legendary,kit,1,1300000,Plot,kit:warehouse; buy:4500000/1300000@8,4500000,1300000,8,Large hall with a protected inner cage.,house;warehouse,data,not drawn,new
 SS617,SS617,,Material Bins,Storage,Building,kit,Uncommon,kit,1,8000,Plot,kit:bins; buy:22000/8000@2,22000,8000,2,Colour-coded bins for crafting materials.,bins;three,data,not drawn,new
 SS618,SS618,,Power Generator,Utility,Building,kit,Common,kit,1,2400,Plot,kit:power1; buy:0/2400@1,0,2400,1,Small generator for the first machines.,generator;small,data,not drawn,new

@@ -1,8 +1,8 @@
 # token|section|what uses the item|screen|state (live = playable in this branch, data = rule and test exist but no world action yet, planned)
 set|10|Collection Table packs a full set, every piece also sells alone|Collection|data
 salv|19|Salvage turns it into the listed materials|Workbench|data
-mat|06|Recipes, weapon upgrades and building stages consume it|Workbench|data
-dust|12|Fusion recipes and Aura upgrades consume it|Fusion Machine|data
+mat|06|Recipes, weapon upgrades and building stages consume it|Workbench|live
+dust|12|Fusion recipes and Aura upgrades consume it|Fusion Machine|live
 buy|06|Bought at the Black Market or the laptop|Black Market|live
 up|06|Upgrades one owned copy in place|Black Market|live
 wpn:AK-47|06|Weapon slots 1 and 2, fires with its own model|Inventory, hotbar|live
@@ -16,7 +16,7 @@ revive|05|Shortens a squad revive|Hotbar|planned
 armorfix|23|Repairs the worn vest|Hotbar|live
 stam|19|Eaten from the bag, restores stamina|Hotbar|data
 repair|23|Restores weapon condition|Workbench|planned
-key:green|05|Opens one small home safe|World prompt|live
+key:green|05|Opens one small home safe|World prompt|data
 key:purple|05|Opens one security room|World prompt|live
 key:legendary|05|Opens one private vault|World prompt|live
 key:exotic|05|Opens one metal cage in a vault|World prompt|data
@@ -29,7 +29,7 @@ key:yacht|11|Opens a captain's locker at the marina|Marina|planned
 key:bankvault|11|Bank heist objective|Bank heist|planned
 key:bankpower|11|Bank heist objective|Bank heist|planned
 key:museum|11|Museum heist objective|Art Museum|planned
-drill|05|Opens exactly one large safe|World prompt|live
+drill|05|Opens exactly one large safe|World prompt|data
 decoder|05|Lowers the defense of one building|Raid|data
 fuse|05|Raises the defense of one socket|Settlement|data
 alarm|05|Sends base alerts|Settlement|data
@@ -48,35 +48,59 @@ police|08|Duty equipment of the current shift|Police locker|planned
 cosmetic|20|Look only|Wardrobe|planned
 car:trunk|23|Adds trunk slots|Garage|planned
 car|23|Installed in a vehicle or redeemed for its class|Garage|planned
-kit:house|09|Building stage of the house|Building|data
-kit:furniture|09|Furniture pack|Building|data
-kit:counting|10|Turns Dirty Cash into money|Money Launder|data
-kit:fence|09|Perimeter stage|Building|data
-kit:gate|09|Perimeter gate|Building|data
+kit:house|09|Building stage of the house|Building|live
+kit:furniture|09|Furniture pack|Building|live
+kit:counting|10|Turns Dirty Cash into money|Money Launder|live
+kit:fence|09|Perimeter stage|Building|live
+kit:gate|09|Perimeter gate|Building|live
+kit:fence2b|09|Perimeter stage that slows climbers|Building|data
+kit:storage|09|Shelves of the plot storage|Building|live
+kit:cold|12|Jars and snacks of the plot|Building|live
+kit:safe|09|Protected cells of the plot storage|Building|live
+kit:cabinet|09|Protected cells of the plot storage|Building|live
+kit:garage|09|Covered parking bay on the plot|Building|live
+kit:cargobench|10|Opens cargo crates for processed loot|Cargo Bench|live
+kit:assembler|12|Presses Aura Orbs into cores|Assembler|live
+kit:harvester|12|Moves ripe jars to the Cold Lockers|Farm|live
+kit:conveyor|12|Lends rack jars to the machines|Farm|live
+kit:irrigation|12|Faster growth of one station|Farm|live
+kit:lights|09|Decor of the plot|Building|live
+kit:sign|09|Decor with the owner's name|Building|live
+kit:trophy|09|Decor of the plot|Building|live
+kit:frames|09|Decor of the plot|Building|live
+kit:turntable|09|Decor of the plot|Building|data
 kit:door|09|Base door|Building|data
-kit:farm|12|Grow station stage|Farm|data
-kit:aura|12|Aura Factory|Aura Factory|data
-kit:fusion|12|Fusion Machine|Fusion Machine|data
+kit:farm|12|Grow station stage|Farm|live
+kit:aura|12|Aura Factory|Aura Factory|live
+kit:fusion|12|Fusion Machine|Fusion Machine|live
 kit|09|Placed on the plot|Building|data
 castle|09|Castle module|Building|data
-track|12|Upgrade step of a grow station|Farm|data
+track|12|Upgrade step of a grow station|Farm|live
+counting:speed|10|Module socket of a Counting Desk|Money Launder|live
+counting:capacity|10|Module socket of a Counting Desk|Money Launder|live
+counting:efficiency|10|Module socket of a Counting Desk|Money Launder|live
+counting:storage|10|Module socket of a Counting Desk|Money Launder|live
 counting|10|Module socket of a Counting Desk|Money Launder|data
 bench|12|Socket of a workbench or Cargo Bench|Workbench|data
+farm:3|12|Planted in a grow station|Farm|live
+farm:4|12|Planted in a grow station|Farm|live
+farm:5|12|Planted in a grow station|Farm|live
+farm:boost|12|Shortens one growth|Farm|live
 farm|12|Planted or installed in a grow station|Farm|data
-aura|12|Loaded into an Aura Factory|Aura Factory|data
+aura|12|Loaded into an Aura Factory|Aura Factory|live
 mut|12|Adds mutation luck|Aura Factory|data
-essence|12|Fusion and delivery input|Fusion Machine|data
-orb|12|Pressed into Aura Cores|Assembler|data
-core|12|Packed into shipping crates or used for Fusion|Shipping|data
+essence|12|Fusion and delivery input|Fusion Machine|live
+orb|12|Pressed into Aura Cores|Assembler|live
+core|12|Packed into shipping crates or used for Fusion|Shipping|live
 mutation|12|Fusion result, sold or displayed|Collection|data
-pack|12|Packing material|Shipping|data
+pack|12|Packing material|Shipping|live
 lab|12|Fusion catalyst or instrument|Fusion Machine|data
 stolen|05|Night receivers only|Sale window|live
 sealed|10|Sold sealed at night|Sale window|live
-process|10|Opened at a Cargo Bench for a higher value|Cargo Bench|data
+process|10|Opened at a Cargo Bench for a higher value|Cargo Bench|live
 legal|04|Belongs to a Day contract|Contracts|data
 job|04|Belongs to a Day or Night contract|Contracts|data
-dirty|10|Becomes money at a Counting Desk or a bank fee|Money Launder|data
+dirty|10|Becomes money at a Counting Desk or a bank fee|Money Launder|live
 return|04|Returned by Day for a reward|Contracts|planned
 evid|08|Logged at the police station|Police station|planned
 office|09|Handed in at the Title Office|Title Office|data

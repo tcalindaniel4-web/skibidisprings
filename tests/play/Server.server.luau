@@ -10,6 +10,13 @@ end
 local tool = Instance.new("RemoteFunction")
 tool.Name = "PlayTool"
 tool.Parent = RS
+local opener = Instance.new("RemoteEvent") -- stands in for pressing E at a station
+opener.Name = "PlayOpen"
+opener.Parent = RS
+opener.OnServerEvent:Connect(function(player, key)
+	local Plots = require(game.ServerScriptService.Server.Services.PlotService)
+	Plots.Open(player, Plots.Of(player), key)
+end)
 local report = Instance.new("StringValue")
 report.Name = "PlayReport"
 report.Value = "running"
@@ -416,10 +423,194 @@ local function main(player)
 	ok("no Romanian letters on screen", gui == "", gui)
 end
 
+-- Your own plot: free kits, Build Mode, growing, counting, storage.
+local function settlement(player)
+	local Services = game.ServerScriptService.Server.Services
+	local Data = require(Services.DataService)
+	local Plots = require(Services.PlotService)
+	local Travel = require(Services.TravelService)
+	local Items = require(Services.WorldItemService)
+	local PlotGrid = require(RS.Shared.Plot)
+	local Kits = require(RS.Shared.Kits)
+	local function client(...)
+		return tool:InvokeClient(player, ...)
+	end
+	local data = Data.Get(player)
+	eq("no plot before the first title", Plots.Of(player), nil)
+	data.SettlementLevel = 0
+	Data.Set(player, "SettlementLevel", 1)
+	ok("the first title gives a plot", until_(3, function() return Plots.Of(player) ~= nil end))
+	local yard = Plots.Of(player)
+	if not yard then
+		return
+	end
+	eq("the plot knows its owner", yard.Part:GetAttribute("OwnerUserId"), player.UserId)
+	eq("a free shelter", data.Stash.SS456, 1)
+	eq("two free planters", data.Stash.SS565, 2)
+	local first, last, depth = PlotGrid.Area(1)
+	note("land at level 1: " .. (last - first + 1) .. " x " .. depth .. " cells")
+
+	client("build", "place", "farm1", first, 5, 0, "far")
+	task.wait(0.4)
+	eq("no building from far away", next(data.Base.Placed), nil)
+	Travel.Send(player, "Settlement")
+	local root = player.Character.HumanoidRootPart
+	ok("arrives on the own plot", until_(4, function()
+		local at = yard.Frame:PointToObjectSpace(root.Position)
+		return math.abs(at.X) < 12 and math.abs(at.Z + 56) < 10
+	end), tostring(yard.Frame:PointToObjectSpace(root.Position)))
+	local look = yard.Frame:VectorToObjectSpace(root.CFrame.LookVector)
+	ok("and looks at it", look.Z > 0.9, tostring(look))
+
+	client("build", "place", "farm1", first, 5, 0, "p1")
+	ok("a planter is placed", until_(3, function() return next(data.Base.Placed) ~= nil end))
+	client("build", "place", "farm1", first, 5, 0, "p1")
+	task.wait(0.3)
+	eq("the same request places once", data.Stash.SS565, 1)
+	client("build", "place", "farm1", first, 5, 0, "p2")
+	task.wait(0.3)
+	eq("not on top of another", data.Stash.SS565, 1)
+	client("build", "place", "house5", first, 5, 0, "p3")
+	client("build", "place", 5, "x", nil, {}, "p4")
+	client("build", "store", { 1 })
+	client("build", "nonsense")
+	task.wait(0.3)
+	local count = 0
+	local key
+	for name in data.Base.Placed do
+		key = name
+		count += 1
+	end
+	eq("bad requests change nothing", count, 1)
+	local shown = yard.Shown[key]
+	ok("the model stands on the plot", shown and shown.Model.Parent == yard.Folder)
+	local want = yard.Frame * PlotGrid.Offset(Kits.ByKey.farm1, first, 5, 0)
+	ok("in the right place", shown and (shown.Model.PrimaryPart.Position * Vector3.new(1, 0, 1) - want.Position * Vector3.new(1, 0, 1)).Magnitude < 1.5)
+	client("build", "move", key, first, 7, 1)
+	ok("moves and turns", until_(2, function() return data.Base.Placed[key] and data.Base.Placed[key].Y == 7 and data.Base.Placed[key].R == 1 end))
+
+	-- growing: a sprout from the storage, then one carried by hand
+	data.Base.Placed[key].T = 0
+	data.Stash.SS526 = 1
+	root.CFrame = yard.Frame * PlotGrid.Offset(Kits.ByKey.farm1, first, 7, 1) * CFrame.new(0, 4, -7)
+	task.wait(0.3)
+	client("station", "plant", key, "SS526")
+	ok("planted from the storage", until_(2, function() return data.Base.Placed[key].P ~= nil end))
+	eq("the sprout is used", data.Stash.SS526, nil)
+	ok("the plant is visible", until_(6, function() return yard.Shown[key].Plant ~= nil end))
+	data.Base.Clock += 11 * 60
+	ok("ripe after its time", until_(6, function() return data.Base.Placed[key].P.V[1] ~= nil end))
+	client("station", "collect", key)
+	ok("a jar in the bag", until_(2, function() return (data.Inventory.SS538 or 0) >= 1 end), data.Inventory.SS538)
+	client("station", "clear", key)
+	ok("cleared", until_(2, function() return data.Base.Placed[key].P == nil end))
+	local sprout = Items.PlaceCargo("SS527", CFrame.new(root.Position + Vector3.new(0, 0, 3)), { Location = "Settlement" })
+	Items.Use(player, sprout.Id)
+	ok("a sprout in both hands", until_(4, function() local held = Items.Held(player) return held and held.Item == "SS527" end))
+	client("station", "plant", key, "SS527")
+	ok("planted from the hands", until_(2, function() return data.Base.Placed[key].P and data.Base.Placed[key].P.S == "SS527" end))
+	eq("hands are free again", Items.Held(player), nil)
+
+	-- from far away nothing happens at a station
+	root.CFrame = yard.Frame * CFrame.new(0, 4, 50)
+	task.wait(0.3)
+	data.Base.Clock += 60 * 60
+	task.wait(4.5)
+	local jars = data.Inventory.SS538 or 0
+	client("station", "collect", key)
+	task.wait(0.4)
+	eq("too far to collect", data.Inventory.SS538 or 0, jars)
+
+	-- counting
+	data.Stash.SS034 = 1
+	client("build", "place", "counting1", first + 5, 5, 0, "c1")
+	local desk
+	until_(2, function()
+		for name, entry in data.Base.Placed do
+			if entry.K == "counting1" then
+				desk = name
+			end
+		end
+		return desk ~= nil
+	end)
+	ok("a Counting Desk", desk ~= nil)
+	if desk then
+		data.Base.Placed[desk].T = 0
+		data.Dirty = 10000
+		root.CFrame = yard.Frame * PlotGrid.Offset(Kits.ByKey.counting1, first + 5, 5, 0) * CFrame.new(0, 4, -7)
+		task.wait(0.4)
+		local money = data.Money
+		client("station", "count", desk, 10000, "n1")
+		client("station", "count", desk, 10000, "n1")
+		ok("a batch is counted", until_(2, function() return data.Base.Placed[desk].B ~= nil end))
+		eq("the Dirty Cash is in the machine", data.Dirty, 0)
+		client("station", "cash", desk, "n2")
+		task.wait(0.3)
+		eq("nothing before its time", data.Money, money)
+		data.Base.Placed[desk].B[1].L = 1
+		task.wait(2.5)
+		client("station", "cash", desk, "n3")
+		client("station", "cash", desk, "n3")
+		ok("clean cash once", until_(2, function() return data.Money > money end))
+		task.wait(0.3)
+		note("10,000 Dirty Cash gives " .. data.Money - money)
+		local paid = data.Money - money
+		ok("the fee is taken", paid > 6000 and paid < 8000, paid)
+	end
+
+	-- storage and an upgrade
+	data.Stash.SS615 = 1
+	client("build", "place", "storage0", first, 1, 0, "s1")
+	local chest
+	until_(2, function()
+		for name, entry in data.Base.Placed do
+			if entry.K == "storage0" then
+				chest = name
+			end
+		end
+		return chest ~= nil
+	end)
+	ok("the starter stash", chest ~= nil)
+	if chest then
+		root.CFrame = yard.Frame * PlotGrid.Offset(Kits.ByKey.storage0, first, 1, 0) * CFrame.new(0, 4, 7)
+		task.wait(0.4)
+		data.Inventory.Bandage = 3
+		client("station", "deposit", chest, "Bandage", 2)
+		ok("bandages stored", until_(2, function() return data.Stash.Bandage == 2 end), data.Stash.Bandage)
+		client("station", "withdraw", chest, "Bandage", 1)
+		ok("one taken back", until_(2, function() return data.Inventory.Bandage == 2 end), data.Inventory.Bandage)
+	end
+	local farm = client("open", key)
+	ok("the farm window opens", farm and farm.Open, farm and farm.Error)
+	note("farm window: " .. tostring(farm and farm.Texts))
+	for name, station in { counting = desk, storage = chest } do
+		if station then
+			local seen = client("open", station)
+			ok("the " .. name .. " window opens", seen and seen.Open, seen and seen.Error)
+			note(name .. " window: " .. tostring(seen and seen.Texts))
+		end
+	end
+	root.CFrame = yard.Frame * CFrame.new(0, 4, 0)
+	task.wait(0.5)
+	local mode = client("buildmode", "farm1", first + 8, 8)
+	ok("Build Mode opens", mode and mode.Open, mode and mode.Error)
+	ok("the camera goes up", mode and mode.Height and mode.Height > 25, mode and mode.Height)
+	ok("the preview is green", mode and mode.Fits, mode and mode.Reason)
+	ok("the preview is red outside the land", mode and mode.Outside == false, mode and mode.Outside)
+	ok("Build Mode closes", mode and mode.Closed)
+	ok("the player walks again", mode and mode.Subject)
+	note("Build Mode: " .. tostring(mode and mode.Texts))
+	client("build", "store", desk)
+	ok("the desk goes back into the storage", until_(2, function() return data.Stash.SS034 == 1 end), data.Stash.SS034)
+	ok("its model is gone", until_(2, function() return yard.Shown[desk] == nil end))
+end
+
 local function run(player)
-	local good, err = xpcall(main, debug.traceback, player)
-	if not good then
-		ok("the test itself", false, err)
+	for _, part in { main, settlement } do
+		local good, err = xpcall(part, debug.traceback, player)
+		if not good then
+			ok("the test itself", false, err)
+		end
 	end
 	finish()
 end

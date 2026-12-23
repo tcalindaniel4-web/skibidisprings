@@ -12,6 +12,9 @@ local WorldBuilder = require(script.Parent.WorldBuilder)
 
 local TravelService = {}
 
+-- A service can send its players to a better place than the map's spawn: Arrivals[map](player) -> CFrame?
+TravelService.Arrivals = {} :: { [string]: (Player) -> CFrame? }
+
 local mapOpenedAt: { [Player]: number } = {}
 
 local SQUAD_MODES = { Solo = true, Duo = true, Trio = true }
@@ -28,7 +31,8 @@ end
 local function moveCharacter(player: Player, destination: string)
 	local character = player.Character
 	if character then
-		character:PivotTo(WorldBuilder.GetSpawnCFrame(destination))
+		local arrival = TravelService.Arrivals[destination]
+		character:PivotTo((arrival and arrival(player)) or WorldBuilder.GetSpawnCFrame(destination))
 	end
 end
 
@@ -47,6 +51,9 @@ local function setLocation(player: Player, destination: string, mode: string?)
 	end
 	moveCharacter(player, destination)
 end
+
+-- For other services: moves a player to a map at once (a respawn, the end of a shift).
+TravelService.Send = setLocation
 
 local function onTravel(player: Player, destination: unknown, mode: unknown)
 	-- Only accept travel shortly after the server itself opened the map for this player.

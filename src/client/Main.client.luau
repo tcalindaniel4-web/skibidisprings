@@ -12,6 +12,8 @@
 --   WorldMap        the exit-gate travel window
 --   TitleOffice     buying Settlement titles
 --   BlackMarket     researching and buying items
+--   BuildMode       placing and upgrading things on your own plot (key N)
+--   Station         the windows of Grow Stations, machines, Counting Stations and storage
 -- The "Car" bar (V) spawns your Supercar (CarService); driving is in Cars.client.luau.
 
 local Players = game:GetService("Players")
@@ -29,6 +31,8 @@ local Toasts = require(UI:WaitForChild("Toasts"))
 local WorldMap = require(UI:WaitForChild("WorldMap"))
 local TitleOffice = require(UI:WaitForChild("TitleOffice"))
 local BlackMarket = require(UI:WaitForChild("BlackMarket"))
+local BuildMode = require(UI:WaitForChild("BuildMode"))
+local Station = require(UI:WaitForChild("Station"))
 local Inventory = require(UI:WaitForChild("Inventory"))
 local InventoryState = require(UI:WaitForChild("InventoryState"))
 
@@ -50,6 +54,8 @@ WorldMap.Mount()
 TitleOffice.Mount()
 BlackMarket.Mount()
 Inventory.Mount()
+BuildMode.Mount()
+Station.Mount()
 Hotbar.OpenInventory = Inventory.Open
 InventoryState.Start()
 

@@ -15,7 +15,7 @@ SS551|Production|Uncommon|UV Bulb|module|track:lamp;buy:4000/2000@2|1x2|5|2000|U
 SS552|Production|Uncommon|Brainrot Fertilizer|module|track:fertilizer;buy:6000/2400@3|1x1|10|2400|Upgrade step for a grow station. Richer essence.|fertilizer;bag
 SS553|Production|Epic|Cosmic Antenna|module|track:antenna;buy:30000/6500@4|1x2|5|6500|Upgrade step for a grow station. More mutations.|antenna;dish
 SS554|Production|Uncommon|Rack Extension|module|track:rack;buy:5000/2100@2|2x1|5|2100|Upgrade step for a grow station. Stores more harvests.|rack;extension
-SS555|Production|Uncommon|Nutrient Mix • Cappuccino|material|farm:boost10;buy:0/700@1|1x1|10|700|Ten percent faster growth for one harvest.|fertilizer;bottle
+SS555|Production|Uncommon|Nutrient Mix • Cappuccino|material|farm:boost10;buy:0/700@1|1x1|10|700|Saves ten minutes of growth, once per harvest.|fertilizer;bottle
 SS556|Production|Epic|Harvester Bot|module|kit:harvester;buy:700000/190000@5|2x2||190000|Interactive machine that collects finished jars into the rack.|bot;harvester
 SS557|Production|Legendary|Conveyor Section|module|kit:conveyor;buy:1800000/360000@7|2x1|4|360000|Links farm output to an Aura Factory or a shelf.|conveyor;belt
 SS558|Production|Epic|Fusion Machine|kit|kit:fusion1;buy:1500000/420000@6|kit||420000|Combines essence, stardust and Aura Cores into mutations.|machine;fusion
@@ -23,6 +23,6 @@ SS559|Production|Legendary|Fusion Prism Core|module|kit:fusion3;buy:14000000/500
 SS560|Production|Uncommon|Shipping Box|material|pack:box;buy:0/300@2|2x1|10|300|Flat-packed box. Three Aura Cores go in one.|parcel;flat
 SS561|Production|Epic|Sorting Tray|module|bench:sort;buy:120000/36000@4|2x1||36000|Cargo Bench module. Shows the content group before processing.|tray;sorter
 SS562|Production|Epic|Bench Motor|module|bench:motor;buy:400000/110000@6|2x1||110000|Cargo Bench module. One quarter faster processing.|motor;bench
-SS563|Production|Epic|Epic Grow Station|kit|kit:farm4;buy:6000000/1500000@8|kit||1500000|Fourth station stage. Supports sprouts up to Epic.|farm;dome
+SS563|Production|Epic|Epic Grow Station|kit|kit:farm4;buy:6000000/1500000@8|kit||1500000|Fourth station stage. Supports sprouts up to Legendary.|farm;dome
 SS564|Production|Legendary|Legendary Grow Station|kit|kit:farm5;buy:30000000/10000000@10|kit||10000000|Final station stage. Supports every sprout, even forbidden ones.|farm;palace
 SS565|Production|Common|Starter Planter|kit|kit:farm1;buy:0/1200@1|kit||1200|Wooden bed for common sprouts. Two are free with your first plot.|farm;planter

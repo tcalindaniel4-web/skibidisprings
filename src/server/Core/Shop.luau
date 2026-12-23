@@ -32,7 +32,7 @@ function Shop.Delivery(item: any): string
 	if item.Place == "Garage" then
 		return "Garage"
 	end
-	if item.Place == "Plot" or item.Role == "kit" or item.Role == "module" or item.Category == "Security" then
+	if item.Place == "Plot" or item.Place == "World" or item.Role == "kit" or item.Role == "module" or item.Category == "Security" then
 		return "Stash"
 	end
 	return if item.Place == "Account" then "Account" else "Bag"

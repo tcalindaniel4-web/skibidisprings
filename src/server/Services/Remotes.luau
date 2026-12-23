@@ -29,6 +29,11 @@ local Remotes = {
 	InventoryAction = makeEvent("InventoryAction"), -- client -> server: (action, a, b) equip/unequip/pocket/unpocket/quick/unquick/sync
 	PickedUp = makeEvent("PickedUp"), -- server -> client: (item id, count, left) picked up by hand
 	HandsAction = makeEvent("HandsAction"), -- client -> server: ("putdown") what the hands should do
+	BuildState = makeEvent("BuildState"), -- server -> client: (state) your plot: land, what stands on it, kits in storage
+	BuildAction = makeEvent("BuildAction"), -- client -> server: (action, ...) place/move/store/color/upgrade/quote/sync
+	OpenStation = makeEvent("OpenStation"), -- server -> client: (state) open the window of a station on your plot
+	StationState = makeEvent("StationState"), -- server -> client: (state) the open station changed
+	StationAction = makeEvent("StationAction"), -- client -> server: (action, key, ...) what to do at a station
 	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my car next to me (CarService; optional car Id, default Supercar)
 }
 

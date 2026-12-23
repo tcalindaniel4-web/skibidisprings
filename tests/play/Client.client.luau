@@ -187,6 +187,59 @@ function commands.words()
 	return table.concat(found, " | ")
 end
 
+function commands.build(...)
+	RS.Remotes.BuildAction:FireServer(...)
+end
+function commands.station(...)
+	RS.Remotes.StationAction:FireServer(...)
+end
+local function wordsOf(root, most)
+	local words = {}
+	for _, item in root:GetDescendants() do
+		if (item:IsA("TextLabel") or item:IsA("TextButton")) and item.Text ~= "" and #words < most then
+			table.insert(words, item.Text)
+		end
+	end
+	return table.concat(words, " | ")
+end
+-- Opens a station the way its prompt does and reads the window.
+function commands.open(key)
+	local good, result = pcall(function()
+		local BuildMode = require(UI.BuildMode)
+		local model = BuildMode.Find(key)
+		local use = model:FindFirstChild("Use", true)
+		player.Character:PivotTo(use.CFrame * CFrame.new(0, 1, -3))
+		task.wait(0.4)
+		RS.PlayOpen:FireServer(key)
+		task.wait(0.8)
+		local windows = gui.SkibidiWindows
+		local panel = windows.Station
+		local seen = { Open = panel:GetAttribute("Open") == true, Texts = wordsOf(panel, 40) }
+		RS.Remotes.StationAction:FireServer("close")
+		return seen
+	end)
+	return if good then result else { Open = false, Error = result }
+end
+function commands.buildmode(kit, x, y)
+	local good, result = pcall(function()
+		local BuildMode = require(UI.BuildMode)
+		BuildMode.Toggle()
+		for _ = 1, 4 do
+			BuildMode.Step(0.016)
+		end
+		local out = { Open = gui:GetAttribute("BuildMode") == true }
+		out.Height = workspace.CurrentCamera.CFrame.Position.Y - BuildMode.State().Plot.Position.Y
+		out.Texts = wordsOf(gui.SkibidiBuild, 40)
+		out.Fits, out.Reason = BuildMode.Try(kit, x, y)
+		out.Outside = BuildMode.Try(kit, 1, 29)
+		BuildMode.Leave()
+		out.Closed = gui:GetAttribute("BuildMode") == false and workspace:FindFirstChild("BuildGrid") == nil
+		out.Subject = workspace.CurrentCamera.CameraSubject == player.Character.Humanoid
+		return out
+	end)
+	return if good then result else { Open = false, Error = result }
+end
+
 tool.OnClientInvoke = function(name, ...)
 	return commands[name](...)
 end

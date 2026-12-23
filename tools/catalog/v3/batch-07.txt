@@ -22,4 +22,4 @@
 172|~ Jaguar Reserve|snack|stam:50;set:Royal Reserve|||12500|Golden bottle kept in the penguin mafia's coolest cellar.|bottle;jaguar
 173|~ Retro Toaster|material|salv:alloy1+motor1|||1700|Still toasts potatoes. Contains a motor and good metal.|toaster;retro
 174|~ Party Rocket Shell|collectible|set:Spark Club|||9900|Empty firework shell from the harbour show. Display only.|rocketshell;big
-175|~ Grow Tent|kit|kit:farm3;buy:600000/200000@5|||200000|Rare Grow Station. Supports sprouts up to Rare.|farm;tent
+175|~ Grow Tent|kit|kit:farm3;buy:600000/200000@5|||200000|Rare Grow Station. Supports sprouts up to Epic.|farm;tent
