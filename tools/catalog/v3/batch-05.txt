@@ -15,7 +15,7 @@
 115|~ Trading Card|collectible|set:Street Legends|||1500|Crunchy Coco, common print. Slightly chewed corner.|tcard;coco
 116|~ Dash Cam|gadget|salv:circuit2+glass1|||3500|Wide-angle car camera with crocodile vision.|dashcam;wide
 117|~ Epic Decoder|tool|decoder:5;buy:3000000/400000@8|||400000|Removes 5 defense from one building. Used up when the scan finishes.|decoder;t3
-118|~ Rare Decoder|tool|decoder:3;buy:300000/40000@5|||40000|Removes 3 defense from one building. Single use.|decoder;t2
+118|~ Rare Decoder|tool|decoder:3;buy:300000/40000@5|||40000|Starts the bank heist, or removes 3 defense from one building. Single use.|decoder;t2
 119|~ Green Decoder|tool|decoder:1;buy:10000/3000@1||3|3000|Removes 1 defense from one building. Single use.|decoder;t1
 120|~ Temple Statue|collectible|set:Old Idols|||5600|Ancient guardian of lunch. One of the Old Idols.|statue;taco
 121|~ Inspection Loupes|tool|appraise:1|||9600|Shows the exact night price of anything in your bag.|loupes;head

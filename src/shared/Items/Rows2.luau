@@ -36,7 +36,7 @@ return {
 	{"SS115","SS115","Crunchy Coco • Trading Card","Collections","Collectibles","collectible",2,1,1,1,1500,"Crunchy Coco, common print. Slightly chewed corner.","tcard;coco",114,{Set="Street Legends"}},
 	{"SS116","SS116","Croco Loco • Dash Cam","Garage","Gadgets","gadget",3,1,1,1,3500,"Wide-angle car camera with crocodile vision.","dashcam;wide",115,{Salvage={circuit=2,glass=1}}},
 	{"SS117","DecoderEpic","Backstreet Rizz • Epic Decoder","Tools","Tools","tool",4,2,1,1,400000,"Removes 5 defense from one building. Used up when the scan finishes.","decoder;t3",116,{State="data",Research=3000000,Price=400000,Level=8,Decoder=5}},
-	{"SS118","DecoderRare","Backstreet Rizz • Rare Decoder","Tools","Tools","tool",3,2,1,1,40000,"Removes 3 defense from one building. Single use.","decoder;t2",117,{State="data",Research=300000,Price=40000,Level=5,Decoder=3}},
+	{"SS118","DecoderRare","Backstreet Rizz • Rare Decoder","Tools","Tools","tool",3,2,1,1,40000,"Starts the bank heist, or removes 3 defense from one building. Single use.","decoder;t2",117,{Research=300000,Price=40000,Level=5,Decoder=3}},
 	{"SS119","DecoderGreen","Backstreet Rizz • Green Decoder","Tools","Tools","tool",2,2,1,3,3000,"Removes 1 defense from one building. Single use.","decoder;t1",118,{State="data",Research=10000,Price=3000,Level=1,Decoder=1}},
 	{"SS120","SS120","Tactical Taco • Temple Statue","Collections","Collectibles","collectible",3,1,2,1,5600,"Ancient guardian of lunch. One of the Old Idols.","statue;taco",119,{Set="Old Idols"}},
 	{"SS121","SS121","Toxic Puff • Inspection Loupes","Tools","Tools","tool",4,2,1,1,9600,"Shows the exact night price of anything in your bag.","loupes;head",120,{State="data",Use="appraise:1"}},

@@ -169,9 +169,12 @@ Rules.Police = {
 	},
 }
 
+-- The city map of Blender. Homes: the nine homes with keyed safes; they open once their lock rules are decided.
+Rules.City = { Homes = false }
+
 Rules.Heists = {
 	bank = {
-		Name = "Bank of Skibidi Springs", Needs = "DecoderEpic", -- one decoder, taken only when the start is accepted
+		Name = "Bank of Skibidi Springs", Needs = "DecoderRare", -- one decoder, taken only when the start is accepted
 		Symbols = 4, Choices = 9, Solo = 7, Crew = 5, -- rounds, tiles per round, length of the colour pattern
 		Wheel = 8, Time = 900, Open = 240, Cooldown = 900, Left = 60, -- seconds
 	},
@@ -186,17 +189,18 @@ Rules.WantedCool = 60 -- seconds out of sight of the police per star
 Rules.Squad = { Max = 4, Invite = 30, Downed = 45, Alone = 15, Revive = 5, ReviveKit = 3, Health = 0.4 }
 
 -- Day Shift jobs. Pay per stop = Stop + Stud x the straight distance, plus Level per job level above the first.
+-- Least: seconds nobody can beat between the pick-up and the delivery; it only stops cheating, the pay fits an honest walk.
 Rules.Jobs = {
 	XP = { 0, 100, 300, 700, 1400, 2500, 4200, 6800, 10500, 16000 },
 	LevelBonus = 0.03,
 	MaxSpeed = 170, -- studs per second; nobody delivers faster than a car can drive
 	List = {
 		{ Id = "courier", Name = "Tactical Taco Courier", Text = "Bring three parcels from the depot to three marked doors.", Level = 1, Cargo = "SS516", Stops = 3, Stop = 480, Stud = 0.5, XP = 14, From = "CourierDepot", To = "DeliveryPoint", MinDistance = 120 },
-		{ Id = "recycle", Name = "Laser Milk Recycling", Text = "Carry scrap from the pile to the bin with the same sign.", Level = 1, Cargo = "SS518", Stops = 6, Stop = 190, Stud = 0.4, XP = 5, From = "RecyclePile", To = "RecycleBin", MinDistance = 0 },
-		{ Id = "restaurant", Name = "Rizzeria Table Service", Text = "Bring six orders from the counter to the right tables.", Level = 2, Cargo = "SS516", Stops = 6, Stop = 230, Stud = 0.4, XP = 6, From = "KitchenCounter", To = "CustomerTable", MinDistance = 0 },
-		{ Id = "fragile", Name = "Goose.exe Fragile Express", Text = "Two fragile parcels. Every hard bump costs ten percent.", Level = 3, Cargo = "SS517", Stops = 2, Stop = 900, Stud = 0.75, XP = 26, From = "CourierDepot", To = "DeliveryPoint", MinDistance = 250, Fragile = 0.1 },
-		{ Id = "warehouse", Name = "Harbor Freight Sorting", Text = "Move eight pallets to the bay with the same number.", Level = 4, Cargo = "SS518", Stops = 8, Stop = 260, Stud = 0.5, XP = 8, From = "PalletRow", To = "FreightBay", MinDistance = 0 },
-		{ Id = "freight", Name = "Croco Loco Freight Run", Text = "Four pallets across the city. You need a van.", Level = 6, Cargo = "SS518", Stops = 4, Stop = 1100, Stud = 0.9, XP = 34, From = "FreightBay", To = "FreightDrop", MinDistance = 400 },
+		{ Id = "recycle", Name = "Laser Milk Recycling", Text = "Carry scrap from the pile to the bin with the same sign.", Level = 1, Cargo = "SS518", Stops = 6, Stop = 140, Stud = 0.4, XP = 5, From = "RecyclePile", To = "RecycleBin", MinDistance = 0, Least = 1.5 },
+		{ Id = "restaurant", Name = "Rizzeria Table Service", Text = "Bring six orders from the counter to the right tables.", Level = 2, Cargo = "SS516", Stops = 6, Stop = 85, Stud = 0.4, XP = 4, From = "KitchenCounter", To = "CustomerTable", MinDistance = 0, Least = 1.5 },
+		{ Id = "fragile", Name = "Goose.exe Fragile Express", Text = "Two fragile parcels. Every hard bump costs ten percent.", Level = 3, Cargo = "SS517", Stops = 2, Stop = 700, Stud = 0.75, XP = 26, From = "CourierDepot", To = "DeliveryPoint", MinDistance = 250, Fragile = 0.1 },
+		{ Id = "warehouse", Name = "Harbor Freight Sorting", Text = "Move eight pallets to the bay with the same number.", Level = 4, Cargo = "SS518", Stops = 8, Stop = 135, Stud = 0.5, XP = 6, From = "PalletRow", To = "FreightBay", MinDistance = 0, Least = 2 },
+		{ Id = "freight", Name = "Croco Loco Freight Run", Text = "Four pallets across the city. You need a van.", Level = 6, Cargo = "SS518", Stops = 4, Stop = 700, Stud = 0.6, XP = 34, From = "FreightBay", To = "FreightDrop", MinDistance = 400 },
 	},
 }
 

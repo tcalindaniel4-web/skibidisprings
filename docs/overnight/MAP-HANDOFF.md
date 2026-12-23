@@ -2,6 +2,8 @@
 
 Status for the motel: **WAITING_FOR_TEAMMATE_MAP**. No motel file, scene or copy was opened for editing. Nothing below exists in the shared place yet.
 
+**The city wires itself.** Once a model named `SkibidiSpringsV37` (made by `blender/overhaul37/roblox/Place_Map.luau`) is in Workspace, `CityService` puts all city anchors of the table below in place, at any position, turn or scale. Nothing has to be tagged by hand. The places are in `src/server/Core/CityAnchors.luau`, made by `blender/overhaul37/city/build.js`. Without that model the service does nothing. The table still tells what each tag means, for other maps and for the motel.
+
 How to use it: give an anchored part the tag, set the attributes, done. The prompt, the window and the rules appear by themselves, also when the part is added while the game runs. Without a tag the feature is simply not there and nothing breaks. All parts must be `BasePart`. Tags are read by `CollectionService`.
 
 ## Triple T Motel
@@ -40,9 +42,19 @@ Check alone: open a local copy, put one part with the tag `MotelCounter` near th
 | `HeistBox` | `Heist`, `Title`, `Theme` | vault container |
 | `HeistCash` | `Heist`, `Id` (unique), `Amount` | cash pile |
 
-When the bank carries its heist tags, also add the line `decoder:5|10|Starts the bank heist|Terminal|live` to `tools/catalog/v3/mechanics.txt` and run `node tools/catalog/build.cjs`: the heist needs one Epic Decoder, and it is off sale until there is a bank to use it on.
-Map v37 already names its loot points, alarm boxes and doors; the names are in `blender/overhaul37`. They are not tags yet.
+The bank heist needs one Rare Decoder. It is on sale only while the place has a `HeistConsole` (attribute `BankHeist` on ReplicatedStorage), so nobody buys a ticket for a bank that is not there.
+CityService also uses what map v37 brings itself:
+
+| In the map | What it becomes |
+|---|---|
+| 249 doors | an E prompt; public doors always, staff doors only for officers, forced at night by holding E for 2.5 to 8 seconds; the seven places with a major heist keep their inner doors shut until that heist runs |
+| 409 shop and street containers | searched at night, their drawers, lids and safe doors move; 88 vault things of the major places are left to their heists |
+| 16 fuse boxes and 99 alarm zones of the shops | the alarm of that shop |
+| 16 checkpoint points | arrival in the city; officers arrive in the lobby of the police station |
+| lamps | on at night, off by day |
+
+`Rules.City.Homes = false` keeps the nine homes closed (no doors, no alarm, no loot) until their lock rules are decided.
 
 ## Merge checklist
 
-1. Save a backup of the shared place. 2. Import the motel of the teammate. 3. Add the motel anchors above and check them in a local copy (PlaceId 0). 4. Import city map v37 from `blender/overhaul37/roblox`, with the box colliders. 5. Add the city tags. 6. Run `tests` and the play test. 7. Only then sync with `tools/team-sync.ps1` after a review.
+1. Save a backup of the shared place. 2. Import the motel of the teammate. 3. Add the motel anchors above and check them in a local copy (PlaceId 0). 4. Import city map v37 from `blender/overhaul37/roblox`, with the box colliders. 5. The city tags come by themselves; the server prints `[CityService] 249 doors, 409 containers, 16 alarms, 39 job places`. 6. Run `tests` and the play test; in a copy with the map the part `city` of the play test walks to every place. 7. Only then sync with `tools/team-sync.ps1` after a review.

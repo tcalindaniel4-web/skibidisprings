@@ -166,9 +166,16 @@ function Registry.Shelf(item: Item): string
 	return SHELVES[item.Category] or item.Category
 end
 
+-- Some items only make sense where the city has the place for them. The service of that place sets the attribute on
+-- ReplicatedStorage; until then the item is not sold.
+Registry.Gates = { DecoderRare = "BankHeist" } :: { [string]: string }
+function Registry.Open(id: string): boolean
+	return Registry.Gates[id] == nil or script.Parent.Parent.Parent:GetAttribute(Registry.Gates[id]) == true
+end
+
 -- Can this item be bought today? Items whose use is not finished stay out of the shop.
 function Registry.ForSale(item: Item): boolean
-	return item.Price ~= nil and item.State == "live" and not item.Legacy
+	return item.Price ~= nil and item.State == "live" and not item.Legacy and Registry.Open(item.Id)
 end
 
 function Registry.Lootable(item: Item): boolean

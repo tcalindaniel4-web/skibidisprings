@@ -104,10 +104,11 @@ function Jobs.Deliver(data: any, contract: any, key: any, now: number): any
 		return no("Empty", "Bring the parcel first.")
 	elseif stop.Key ~= key then
 		return no("Stop", "This parcel is for another address.")
-	elseif now - contract.Since < stop.Distance / Rules.Jobs.MaxSpeed then
-		return no("Fast", "Nobody drives that fast.")
 	end
 	local job = byId[contract.Job]
+	if now - contract.Since < math.max(stop.Distance / Rules.Jobs.MaxSpeed, job.Least or 0) then
+		return no("Fast", "Nobody is that fast.")
+	end
 	local record = Jobs.Record(data)
 	local pay = math.floor(stop.Pay * (1 - contract.Damage))
 	contract.Loaded = false

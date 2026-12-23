@@ -31,6 +31,7 @@ key:bankpower|11|Bank heist objective|Bank heist|planned
 key:museum|11|Museum heist objective|Art Museum|planned
 drill|05|Opens exactly one large safe|World prompt|data
 decoder|05|Lowers the defense of one building|Raid|data
+decoder:3|21|Starts the bank heist|Terminal|live
 fuse|05|Raises the defense of one socket|Settlement|data
 alarm|05|Sends base alerts|Settlement|data
 pick|05|Opens a trunk that may be robbed|World prompt|planned

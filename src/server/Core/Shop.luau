@@ -46,7 +46,7 @@ function Shop.Quote(data: any, action: any, id: any, slot: any?): Quote
 	if not item.Price or item.Legacy then
 		return no(action, id, 0, "WorldOnly", "This item is only found in the city.")
 	end
-	if item.State ~= "live" then
+	if item.State ~= "live" or not Registry.Open(item.Id) then
 		return no(action, id, 0, "NotReady", "This item is not available yet.")
 	end
 	if data.SettlementLevel < item.Level then

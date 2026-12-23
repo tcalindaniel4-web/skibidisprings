@@ -132,6 +132,9 @@
 			},
 			"PlayTestCrew": {
 				"$path": "tests/play/Crew.luau"
+			},
+			"PlayTestCity": {
+				"$path": "tests/play/City.luau"
 			}
 		},
 		"StarterPlayer": {

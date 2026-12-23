@@ -1167,10 +1167,11 @@ local function run(player)
 	local wanted = workspace:GetAttribute("PlayParts")
 	enter(player)
 	local crew = require(game:GetService("ServerScriptService").PlayTestCrew)({ ok = ok, eq = eq, note = note, until_ = until_, tool = tool, BASE = BASE })
+	local city = require(game:GetService("ServerScriptService").PlayTestCity)({ ok = ok, eq = eq, note = note, until_ = until_, tool = tool, BASE = BASE })
 	if player ~= Players:GetPlayers()[1] then
 		return -- the second client of a two-player run only follows
 	end
-	for _, entry in { { "main", main }, { "settlement", settlement }, { "day", night }, { "night", night2 }, { "cycle", cycle }, { "counter", crew.counter }, { "crew", crew.crew }, { "duo", crew.duo } } do
+	for _, entry in { { "main", main }, { "settlement", settlement }, { "day", night }, { "night", night2 }, { "cycle", cycle }, { "counter", crew.counter }, { "crew", crew.crew }, { "duo", crew.duo }, { "city", city } } do
 		local part = entry[2]
 		if typeof(wanted) == "string" and not table.find(string.split(wanted, " "), entry[1]) then
 			continue

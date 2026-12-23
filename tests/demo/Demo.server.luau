@@ -116,7 +116,7 @@ prompt(gift, "Take", "Test Box").Triggered:Connect(function(player)
 	if not data then
 		return
 	end
-	for id, count in { AssaultRifle = 1, AmmoMedium = 3, Bandage = 3, SS001 = 2, SS008 = 1, DecoderEpic = 1 } do
+	for id, count in { AssaultRifle = 1, AmmoMedium = 3, Bandage = 3, SS001 = 2, SS008 = 1, DecoderRare = 1 } do
 		if (data.Inventory[id] or 0) < count then
 			Inventory.Give(player, id, count - (data.Inventory[id] or 0))
 		end

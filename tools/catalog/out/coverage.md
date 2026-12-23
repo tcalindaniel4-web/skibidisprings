@@ -35,7 +35,8 @@ Every link an item can have, what consumes it and where the player sees it. `liv
 | key:bankpower | §11 | Bank heist objective | Bank heist | planned | 1: SS633 |
 | key:museum | §11 | Museum heist objective | Art Museum | planned | 1: SS634 |
 | drill | §05 | Opens exactly one large safe | World prompt | data | 1: SS290 |
-| decoder | §05 | Lowers the defense of one building | Raid | data | 4: SS117, SS118, SS119, SS511 |
+| decoder | §05 | Lowers the defense of one building | Raid | data | 3: SS117, SS119, SS511 |
+| decoder:3 | §21 | Starts the bank heist | Terminal | live | 1: SS118 |
 | fuse | §05 | Raises the defense of one socket | Settlement | data | 4: SS141, SS142, SS143, SS144 |
 | alarm | §05 | Sends base alerts | Settlement | data | 4: SS015, SS016, SS017, SS446 |
 | pick | §05 | Opens a trunk that may be robbed | World prompt | planned | 2: SS259, SS260 |

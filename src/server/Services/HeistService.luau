@@ -2,7 +2,8 @@
 -- HeistService: runs Core.Heist in the city. A place is found by its tags; without them nothing starts.
 --   HeistConsole [Heist]                the terminal with the symbols; also the place where a heist starts
 --   HeistPanel [Heist, Panel = A or B]  the colour panels
---   HeistVault [Heist, Angle?]          the vault door; it turns around its pivot
+--   HeistVault [Heist, Angle?]          the vault door, a part or a model; it turns around its pivot. A door of the
+--                                       Blender map has the attribute swing instead: radians around its own Z axis
 --   HeistBox [Heist, Title, Theme]      a compartment with loot; every box is filled once per heist
 --   HeistCash [Heist, Id, Amount]       a stack of Dirty Cash; the first hand gets it
 
@@ -40,9 +41,11 @@ end
 
 local heists: { [string]: any } = {}
 local looking: { [Player]: { Kind: string, Part: BasePart, Panel: string? } } = {}
-local shut: { [string]: { [BasePart]: CFrame } } = {}
+local shut: { [string]: { [PVInstance]: CFrame } } = {}
 local boxes: { [string]: { any } } = {}
-local moving: { [BasePart]: Tween } = {}
+local moving: { [PVInstance]: Tween } = {}
+local closing: { [string]: number } = {} -- the vault waits for the last people inside
+HeistService.Changed = {} :: { (string) -> () } -- a heist began a new state
 for kind in Rules.Heists do
 	heists[kind] = Heist.New(kind)
 	shut[kind], boxes[kind] = {}, {}
@@ -140,11 +143,23 @@ end
 -- The vault -------------------------------------------------------------------------------------------
 
 local function door(kind: string, open: boolean)
-	for _, part in tagged("HeistVault", kind) do
+	for _, part in CollectionService:GetTagged("HeistVault") do
+		if not part:IsA("PVInstance") or part:GetAttribute("Heist") ~= kind or not part:IsDescendantOf(workspace) then
+			continue
+		end
 		local home = shut[kind][part] or part:GetPivot()
 		shut[kind][part] = home
-		local goal = if open then home * CFrame.Angles(0, math.rad((part:GetAttribute("Angle") :: number?) or 105), 0) else home
-		part.CanCollide = not open
+		local swing = part:GetAttribute("swing") :: number?
+		local turn = if swing then CFrame.Angles(0, 0, swing) else CFrame.Angles(0, math.rad((part:GetAttribute("Angle") :: number?) or 105), 0)
+		local goal = if open then home * turn else home
+		for _, each in if part:IsA("BasePart") then { part } else part:GetDescendants() do
+			if each:IsA("BasePart") then
+				if each:GetAttribute("Solid") == nil then
+					each:SetAttribute("Solid", each.CanCollide)
+				end
+				each.CanCollide = not open and each:GetAttribute("Solid") == true
+			end
+		end
 		-- PivotTo cannot be tweened, so a value drives it
 		local drive = Instance.new("CFrameValue")
 		drive.Value = part:GetPivot()
@@ -165,6 +180,31 @@ local function door(kind: string, open: boolean)
 		end)
 		tween:Play()
 	end
+end
+
+-- Nobody is ever locked in: the door waits for the people in the vault, and after a while the guard shows them out.
+local PATIENCE = 45
+local function clear(kind: string, force: boolean): boolean
+	local consoles = tagged("HeistConsole", kind)
+	local spots = tagged("HeistCash", kind)
+	table.move(tagged("HeistBox", kind), 1, 99, #spots + 1, spots)
+	for _, player in Players:GetPlayers() do
+		local root = alive(player)
+		if not root or player:GetAttribute("Location") ~= "City" then
+			continue
+		end
+		for _, part in spots do
+			if (root.Position - part.Position).Magnitude < 11 then
+				if not force or not consoles[1] then
+					return false
+				end
+				(player.Character :: Model):PivotTo(consoles[1].CFrame * CFrame.new(0, 1, -3))
+				Remotes.Notify:FireClient(player, "The guard showed you out before the vault closed.", "info")
+				break
+			end
+		end
+	end
+	return true
 end
 
 local function fill(kind: string)
@@ -199,6 +239,9 @@ local function enabled(kind: string)
 		if prompt then
 			prompt.Enabled = state == "Colours"
 		end
+	end
+	for _, listener in HeistService.Changed do
+		task.spawn(listener, kind)
 	end
 end
 
@@ -347,6 +390,10 @@ local function step()
 		elseif new == "Cooldown" then
 			crewSay(kind, if heist.Why == "Done" then "The bank is locking the vault again." else "The heist took too long. The terminal is locked.", "warning")
 			empty(kind)
+			closing[kind] = now() + PATIENCE
+		end
+		if closing[kind] and clear(kind, now() > closing[kind]) then
+			closing[kind] = nil
 			door(kind, false)
 		end
 		if new or before ~= heist.State then
@@ -393,6 +440,9 @@ function HeistService.Start()
 			prompt.Triggered:Connect(function(player: Player)
 				run(player, part)
 			end)
+			if tag == "HeistConsole" then
+				ReplicatedStorage:SetAttribute(kind:sub(1, 1):upper() .. kind:sub(2) .. "Heist", true) -- the shop sells its ticket
+			end
 			enabled(kind)
 		end
 		CollectionService:GetInstanceAddedSignal(tag):Connect(function(part)

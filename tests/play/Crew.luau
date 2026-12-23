@@ -86,7 +86,7 @@ return function(kit)
 	end
 	local function clean(data)
 		data.Dirty = 0
-		for _, id in { "SS001", "SS642", "AssaultRifle", "AmmoMedium", "SS502", "Bandage", "DecoderEpic" } do
+		for _, id in { "SS001", "SS642", "AssaultRifle", "AmmoMedium", "SS502", "Bandage", "DecoderRare" } do
 			data.Inventory[id] = nil
 		end
 	end
@@ -263,11 +263,11 @@ return function(kit)
 		note("terminal: " .. tostring(screen.Texts))
 		client("heist", "start")
 		eq("no start without a decoder", bank.State, "Available")
-		data.Inventory.DecoderEpic = 2
+		data.Inventory.DecoderRare = 2
 		client("heist", "start")
 		eq("started", bank.State, "Symbols")
 		client("heist", "start")
-		eq("one decoder used", data.Inventory.DecoderEpic, 1)
+		eq("one decoder used", data.Inventory.DecoderRare, 1)
 		screen = client("terminal")
 		ok("nine symbols", screen.State.Tiles and #screen.State.Tiles == 9)
 		client("heist", "pick", bank.Round, (table.find(bank.Tiles, bank.Target) :: number) % 9 + 1)
@@ -304,6 +304,9 @@ return function(kit)
 		ok("a second start is refused", not require(game.ServerScriptService.Server.Core.Heist).CanStart(bank, workspace:GetServerTimeNow()).Ok)
 		bank.Until = workspace:GetServerTimeNow()
 		ok("the bank locks again", until_(2, function() return bank.State == "Cooldown" end), bank.State)
+		task.wait(1)
+		ok("the door waits for the one inside", (folder.Vault:GetPivot().LookVector - shutAt.LookVector).Magnitude > 1)
+		stand(player, 0, 20)
 		ok("the door closes", until_(3, function() return (folder.Vault:GetPivot().LookVector - shutAt.LookVector).Magnitude < 0.05 end))
 		bank.Until = workspace:GetServerTimeNow()
 		ok("and is ready for the next crew", until_(2, function() return bank.State == "Available" end), bank.State)
@@ -403,7 +406,7 @@ return function(kit)
 		stand(two, 4, 20)
 		eq("no friendly fire", Shift.CanHurt(one, two), false)
 		-- a pair at the bank: the second player comes from the squad
-		a.Inventory.DecoderEpic = 1
+		a.Inventory.DecoderRare = 1
 		stand(one, 0, -6)
 		stand(two, 3, -6)
 		Heist.Use(one, folder.Console)
