@@ -16,6 +16,7 @@ local Theme = require(script.Parent.Theme)
 local Toasts = require(script.Parent.Toasts)
 
 local Hud = {}
+Hud.OpenRebirth = function() end -- set by Main
 
 local player = Players.LocalPlayer
 
@@ -285,7 +286,7 @@ local function buildMoney(row: Frame, pills: Frame)
 	player:GetAttributeChangedSignal("Money"):Connect(refresh)
 	refresh()
 
-	-- Crowns = Rebirths, with a "+" that opens Rebirth (not built yet).
+	-- Crowns = Rebirths, with a "+" that opens the Rebirth page.
 	local rebirth = roundPill(pills, "Rebirths")
 	rebirth.LayoutOrder = 2
 	local crown = coin(rebirth, Theme.Colors.Purple, nil)
@@ -317,7 +318,7 @@ local function buildMoney(row: Frame, pills: Frame)
 	Kit.stroke(plus, Theme.Colors.Edge, 1, 0.5)
 	Kit.bounce(plus)
 	plus.Activated:Connect(function()
-		Toasts.Show("Rebirth opens in a later update.", "warning")
+		Hud.OpenRebirth()
 	end)
 	local function refreshRebirths()
 		local count = (player:GetAttribute("Rebirths") :: number?) or 0

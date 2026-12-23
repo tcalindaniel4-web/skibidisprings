@@ -306,6 +306,42 @@ function commands.worldmap()
 	end)
 	return if good then result else { Open = false, Error = result }
 end
+-- The list of saved plans in Build Mode, through the same remote the buttons use.
+function commands.layouts(action, ...)
+	local args = table.pack(...)
+	local good, result = pcall(function()
+		local BuildMode, Panel = require(UI.BuildMode), require(UI.LayoutPanel)
+		if action == "open" then
+			if gui:GetAttribute("BuildMode") ~= true then
+				BuildMode.Toggle()
+			end
+			BuildMode.ShowLayouts(true)
+		elseif action == "close" then
+			BuildMode.Leave()
+		else
+			RS.Remotes.LayoutAction:FireServer(action, table.unpack(args, 1, args.n))
+		end
+		task.wait(0.5)
+		local ghosts = workspace:FindFirstChild("LayoutGhosts")
+		return { Open = Panel.IsOpen(), State = Panel.State, Texts = wordsOf(gui.SkibidiBuild.Layouts, 60), Ghosts = if ghosts then #ghosts:GetChildren() else 0 }
+	end)
+	return if good then result else { Open = false, Error = result, State = {} }
+end
+function commands.rebirth(action, ...)
+	local args = table.pack(...)
+	local good, result = pcall(function()
+		local Page = require(UI.RebirthPage)
+		local panel = gui.SkibidiWindows.Rebirth
+		if action == "send" then
+			RS.Remotes.RebirthAction:FireServer(table.unpack(args, 1, args.n))
+		elseif (action == "open") ~= (panel:GetAttribute("Open") == true) then
+			Page.Toggle()
+		end
+		task.wait(0.5)
+		return { Open = panel:GetAttribute("Open") == true, State = Page.State, Texts = wordsOf(panel, 80) }
+	end)
+	return if good then result else { Open = false, Error = result, State = {} }
+end
 function commands.travel(...)
 	RS.Remotes.Travel:FireServer(...)
 end

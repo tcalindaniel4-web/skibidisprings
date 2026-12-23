@@ -48,6 +48,9 @@ local function clean(player: Player, name: any): string?
 	local ok, text = pcall(function()
 		return TextService:FilterStringAsync(Layouts.Name(name, ""), player.UserId):GetNonChatStringForUserAsync(player.UserId)
 	end)
+	if not ok then
+		Remotes.Notify:FireClient(player, "The name could not be checked. Try again in a moment.", "error")
+	end
 	return if ok then text else nil
 end
 

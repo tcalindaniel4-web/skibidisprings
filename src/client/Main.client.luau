@@ -13,6 +13,10 @@
 --   TitleOffice     buying Settlement titles
 --   BlackMarket     researching and buying items
 --   BuildMode       placing and upgrading things on your own plot (key N)
+--   LayoutPanel     saved plans of the plot, inside Build Mode
+--   RebirthPage     what a Rebirth takes and gives, and the token tree
+--   City            alarms, fuse box, deaths, contracts and the summary of a visit
+--   Desk            buyers, the bank and the job board
 --   Station         the windows of Grow Stations, machines, Counting Stations and storage
 -- The "Car" bar (V) spawns your Supercar (CarService); driving is in Cars.client.luau.
 
@@ -35,6 +39,7 @@ local BuildMode = require(UI:WaitForChild("BuildMode"))
 local Station = require(UI:WaitForChild("Station"))
 local Desk = require(UI:WaitForChild("Desk"))
 local City = require(UI:WaitForChild("City"))
+local RebirthPage = require(UI:WaitForChild("RebirthPage"))
 local Inventory = require(UI:WaitForChild("Inventory"))
 local InventoryState = require(UI:WaitForChild("InventoryState"))
 
@@ -60,6 +65,8 @@ BuildMode.Mount()
 Station.Mount()
 Desk.Mount()
 City.Mount(hudGui)
+RebirthPage.Mount()
+Hud.OpenRebirth = RebirthPage.Toggle
 Hotbar.OpenInventory = Inventory.Open
 InventoryState.Start()
 
@@ -86,5 +93,5 @@ SideMenu.Mount(hudGui, {
 	{ Name = "Battle Pass", Icon = Icons.UI.Rebirth, Color = Theme.Colors.Purple, OnClick = function()
 		player.PlayerGui:SetAttribute("SeasonOpen",true)
 	end },
-	{ Name = "Rebirth", Icon = Icons.UI.Rebirth, Color = Theme.Colors.Purple },
+	{ Name = "Rebirth", Icon = Icons.UI.Rebirth, Color = Theme.Colors.Purple, OnClick = RebirthPage.Toggle },
 })

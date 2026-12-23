@@ -986,11 +986,164 @@ local function night2(player)
 	note("world map: " .. tostring(map.Texts))
 end
 
+-- Saved plans and a Rebirth, on the temporary profile of this test only.
+local function cycle(player)
+	local Services = game.ServerScriptService.Server.Services
+	local Data = require(Services.DataService)
+	local Plots = require(Services.PlotService)
+	local Travel = require(Services.TravelService)
+	local Items = require(Services.WorldItemService)
+	local Death = require(Services.DeathService)
+	local PlotGrid = require(RS.Shared.Plot)
+	local Kits = require(RS.Shared.Kits)
+	local function client(...)
+		return tool:InvokeClient(player, ...)
+	end
+	local data = Data.Get(player)
+	Data.Set(player, "SettlementLevel", 4)
+	data.Money = 10000000
+	Data.Refresh(player)
+	Travel.Send(player, "Settlement")
+	ok("there is a plot", until_(3, function() return Plots.Of(player) ~= nil end))
+	local yard = Plots.Of(player)
+	ok("the land of level 4", until_(12, function() return yard.Land == 4 end), yard.Land)
+	client("build", "sync")
+	task.wait(0.4)
+	-- a small base: a planter, four walls, a lamp
+	data.Base.Placed, data.Stash = {}, {}
+	local first = PlotGrid.Area(4)
+	local fence
+	for _, kit in Kits.List do
+		if kit.Kind == "fence" and not fence and (kit.Tier or 1) == 1 then
+			fence = kit
+		end
+	end
+	data.Stash.SS565 = 3
+	data.Stash[fence.Item] = 6
+	client("build", "place", "farm1", first + 1, 4, 0, "c1")
+	task.wait(0.3)
+	for index = 1, 4 do
+		client("build", "place", fence.Key, first + 6 + index * fence.W, 10, 0, "cw" .. index)
+		task.wait(0.3)
+	end
+	local count = 0
+	for _ in data.Base.Placed do
+		count += 1
+	end
+	eq("five things stand", count, 5)
+	local root = player.Character.HumanoidRootPart
+	root.CFrame = yard.Frame * CFrame.new(0, 4, 0)
+	task.wait(0.4)
+	local seen = client("layouts", "open")
+	ok("the list of plans opens", seen.Open, seen.Error)
+	seen = client("layouts", "save", "1", "Neon Yard")
+	ok("a plan is saved", data.Layouts["1"] ~= nil and #data.Layouts["1"].Items == 5, seen.Error)
+	note("plans: " .. tostring(seen.Texts))
+	seen = client("layouts", "save", "1", "Other")
+	eq("a full slot asks first", seen.State.Result.Why, "Confirm")
+	seen = client("layouts", "show", "1", "All")
+	eq("everything already stands", seen.State.Show and #seen.State.Show.Pieces, 0)
+	-- the walls come down, the plan shows what is missing
+	for key, entry in data.Base.Placed do
+		if entry.K == fence.Key then
+			client("build", "store", key)
+			task.wait(0.25)
+		end
+	end
+	data.Stash = {}
+	seen = client("layouts", "show", "1", "All")
+	local show = seen.State.Show
+	eq("four pieces are missing", show and #show.Pieces, 4)
+	eq("four ghosts on the land", seen.Ghosts, 4)
+	note("plan view: " .. tostring(seen.Texts))
+	local before = data.Money
+	seen = client("layouts", "build", "1", "All", nil, show.Cost + 1, 4, "cb0")
+	eq("a wrong price builds nothing", data.Money, before)
+	client("layouts", "build", "1", "All", nil, show.Cost, 4, "cb1")
+	ok("the plan is built", until_(2, function()
+		local now = 0
+		for _ in data.Base.Placed do
+			now += 1
+		end
+		return now == 5
+	end))
+	eq("for the price shown", before - data.Money, show.Cost)
+	client("layouts", "build", "1", "All", nil, show.Cost, 4, "cb1")
+	eq("and only once", before - data.Money, show.Cost)
+	ok("the models stand on the plot", until_(3, function()
+		local now = 0
+		for _ in yard.Shown do
+			now += 1
+		end
+		return now == 5
+	end))
+	seen = client("layouts", "code", "1")
+	local code = seen.State.Code
+	ok("a code to share", typeof(code) == "string" and code:find("^SKIBI1%-") ~= nil, code)
+	seen = client("layouts", "import", "2", code)
+	ok("the code makes the same plan", data.Layouts["2"] ~= nil and #data.Layouts["2"].Items == 5)
+	seen = client("layouts", "close")
+	eq("the ghosts are gone", seen.Ghosts, 0)
+
+	-- a Rebirth
+	data.Dirty, data.Bank = 700, 9000
+	data.Inventory = { Bandage = 2, SS645 = 1 }
+	data.Loadout = { Quick = {}, Pocket = {} }
+	require(Services.InventoryService).Push(player)
+	local page = client("rebirth", "open")
+	ok("the Rebirth page opens", page.Open, page.Error)
+	ok("level 4 may do it", page.State.Ok, page.State.Reason)
+	note("Rebirth page: " .. tostring(page.Texts))
+	Data.Set(player, "SettlementLevel", 3)
+	page = client("rebirth", "send", "commit", 0, "r-low")
+	eq("not one level below", data.Rebirths, 0)
+	Data.Set(player, "SettlementLevel", 4)
+	-- things of the old cycle lying around
+	local pile = Death.Cash(500, yard.Frame * CFrame.new(6, 1, 6), 60, "Settlement")
+	pile:SetAttribute("By", player.UserId)
+	local bags = Death.Drop({ { Id = "Bandage", Count = 1 } }, (yard.Frame * CFrame.new(-6, 1, 6)).Position, "Settlement", "Test Bag", player)
+	ok("a bag lies there", #bags == 1)
+	local cargo = Items.PlaceCargo("SS520", root.CFrame * CFrame.new(0, -1.6, -3.4), { Source = "test", Location = "Settlement" })
+	task.wait(0.2)
+	client("look", cargo and (root.CFrame * CFrame.new(0, -1.6, -3.4)).Position)
+	Items.Use(player, cargo.Id)
+	ok("carries cargo", until_(4, function() return Items.Held(player) ~= nil end))
+	client("look", nil)
+	local tickets = 1
+	client("rebirth", "send", "commit", 0, "r-one")
+	ok("the cycle ended", until_(3, function() return data.Rebirths == 1 end), data.Rebirths)
+	client("rebirth", "send", "commit", 0, "r-one")
+	client("rebirth", "send", "commit", 0, "r-two")
+	eq("a repeated press does nothing", data.Rebirths, 1)
+	eq("no money left", data.Money + (data.Bank or 0) + (data.Dirty or 0), 0)
+	eq("no title left", data.SettlementLevel, 0)
+	eq("the plot is free again", Plots.Of(player), nil)
+	eq("the ticket stays", data.Inventory.SS645, tickets)
+	eq("the bandages do not", data.Inventory.Bandage, nil)
+	eq("the hands are empty", Items.Held(player), nil)
+	eq("the cargo is gone", Items.Where(cargo.Id), "Gone")
+	ok("the cash and the bag are gone", until_(1, function() return pile.Parent == nil and #workspace.LostBags:GetChildren() == 0 end), #workspace.LostBags:GetChildren())
+	eq("the plan of the old base is kept", data.Layouts.auto and #data.Layouts.auto.Items, 5)
+	eq("in the motel", player:GetAttribute("Location"), "Motel")
+	page = client("rebirth", "open")
+	eq("one token", page.State.Tokens, 1)
+	client("rebirth", "send", "spend", "Economy", 1, "t1")
+	client("rebirth", "send", "spend", "Luck", 1, "t2")
+	eq("spent once", (data.Tree.Economy or 0) + (data.Tree.Luck or 0), 1)
+	eq("cash on the scoreboard", player:GetAttribute("Money"), 0)
+	client("rebirth", "close")
+	-- the next cycle starts normally
+	Data.Set(player, "SettlementLevel", 1)
+	ok("a new plot for the new cycle", until_(3, function() return Plots.Of(player) ~= nil end))
+	eq("and it is empty", next(data.Base.Placed), nil)
+	eq("with the free shelter again", data.Stash.SS456, 1)
+end
+
 local function run(player)
 	-- workspace attribute PlayParts, set in Edit: only these parts ("day night"); nothing means everything
 	local wanted = workspace:GetAttribute("PlayParts")
 	enter(player)
-	for _, entry in { { "main", main }, { "settlement", settlement }, { "day", night }, { "night", night2 } } do
+	for _, entry in { { "main", main }, { "settlement", settlement }, { "day", night }, { "night", night2 }, { "cycle", cycle } } do
 		local part = entry[2]
 		if typeof(wanted) == "string" and not table.find(string.split(wanted, " "), entry[1]) then
 			continue

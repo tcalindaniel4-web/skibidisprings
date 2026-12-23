@@ -136,7 +136,7 @@ function SideMenu.Mount(gui: ScreenGui, items: { MenuItem })
 	Kit.list(column, GAP)
 	Kit.autoScale(column, 0.56, 0.78)
 	column.Visible = false
-	local caption = if UserInputService.KeyboardEnabled then "MENIU   ALT" else "MENIU"
+	local caption = if UserInputService.KeyboardEnabled then "MENU   ALT" else "MENU"
 	local toggle = Kit.make("TextButton", {
 		Name="MenuToggle", Text=caption, FontFace=Theme.Fonts.Black, TextSize=14,
 		TextColor3=Theme.Colors.Text, BackgroundColor3=Theme.Colors.Panel, BackgroundTransparency=.18,

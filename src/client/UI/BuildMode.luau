@@ -21,6 +21,7 @@ local Plot = require(Shared.Plot)
 local Registry = require(Shared.Items.Registry)
 local Rules = require(Shared.Rules)
 local Kit = require(script.Parent.Kit)
+local LayoutPanel = require(script.Parent.LayoutPanel)
 local Theme = require(script.Parent.Theme)
 local Toasts = require(script.Parent.Toasts)
 
@@ -440,6 +441,7 @@ leave = function()
 		scenery = nil
 	end
 	ui.Gui.Enabled = false
+	BuildMode.ShowLayouts(false)
 	walking(true)
 	UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 	playerGui:SetAttribute("CursorFree", false)
@@ -575,6 +577,19 @@ end
 
 -- ------------------------------------------------------------------ panels
 
+-- The list of saved plans takes the place of the kit list.
+function BuildMode.ShowLayouts(on: boolean)
+	ui.Side.Visible = not on
+	if on then
+		drop()
+		chosen, quote = nil, nil
+		refresh()
+		LayoutPanel.Open()
+	else
+		LayoutPanel.Close()
+	end
+end
+
 local function clear(parent: Instance)
 	for _, child in parent:GetChildren() do
 		if child:IsA("GuiObject") then
@@ -699,11 +714,17 @@ local function build()
 	local top = Kit.panel({ Name = "Top", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.fromOffset(900, 52), Active = true }, gui)
 	Kit.autoScale(top)
 	Kit.title({ Text = "Build Mode", TextSize = 22, Position = UDim2.fromOffset(18, 0), Size = UDim2.new(0, 170, 1, 0) }, top)
-	ui.Budgets = Kit.make("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(190, 14), Size = UDim2.new(1, -420, 0, 24) }, top)
+	ui.Budgets = Kit.make("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(190, 14), Size = UDim2.new(1, -530, 0, 24) }, top)
 	Kit.list(ui.Budgets, 14, true)
 	ui.Undo = Kit.button({ Text = "Undo", Style = "dark", Size = UDim2.fromOffset(100, 38), TextSize = 15 }, top)
 	ui.Undo.AnchorPoint, ui.Undo.Position = Vector2.new(1, 0.5), UDim2.new(1, -116, 0.5, 0)
 	ui.Undo.Activated:Connect(takeBack)
+	ui.Layouts = Kit.button({ Text = "Layouts", Style = "dark", Size = UDim2.fromOffset(104, 38), TextSize = 15 }, top)
+	ui.Layouts.Name = "Layouts"
+	ui.Layouts.AnchorPoint, ui.Layouts.Position = Vector2.new(1, 0.5), UDim2.new(1, -224, 0.5, 0)
+	ui.Layouts.Activated:Connect(function()
+		BuildMode.ShowLayouts(not LayoutPanel.IsOpen())
+	end)
 	local done = Kit.button({ Text = "Done", Style = "primary", Size = UDim2.fromOffset(100, 38), TextSize = 15 }, top)
 	done.AnchorPoint, done.Position = Vector2.new(1, 0.5), UDim2.new(1, -8, 0.5, 0)
 	done.Activated:Connect(leave)
@@ -711,6 +732,10 @@ local function build()
 	-- Left: kits in the plot storage
 	local side = Kit.panel({ Name = "Kits", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 20), Size = UDim2.fromOffset(290, 520), Active = true }, gui)
 	Kit.autoScale(side)
+	ui.Side = side
+	LayoutPanel.Mount(gui, function(): CFrame?
+		return if state then state.Frame else nil
+	end)
 	local tabs = Kit.make("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 10), Size = UDim2.new(1, -20, 0, 76) }, side)
 	Kit.make("UIGridLayout", { CellSize = UDim2.fromOffset(86, 34), CellPadding = UDim2.fromOffset(6, 6) }, tabs)
 	ui.Tabs = {}
