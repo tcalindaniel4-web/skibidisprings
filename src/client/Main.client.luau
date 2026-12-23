@@ -6,13 +6,13 @@
 --   Hud             location chip, arrival banner, money, Criminal status card
 --   Hotbar          bottom: held item, health/armor, hotbar 1-5, pocket, ammo
 --   SideMenu        the menu bars on the left
---   Inventory       the Inventar window (equipment, backpack, pocket, hotbar)
+--   Inventory       the inventory window (equipment, sports bag, pocket, hotbar)
 --   InventoryState  the client's copy of the inventory (from InventoryService)
 --   Toasts          messages from the server
 --   WorldMap        the exit-gate travel window
 --   TitleOffice     buying Settlement titles
 --   BlackMarket     researching and buying items
--- The "Mașina" bar (V) spawns your Supercar (CarService); driving is in Cars.client.luau.
+-- The "Car" bar (V) spawns your Supercar (CarService); driving is in Cars.client.luau.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -53,9 +53,9 @@ Inventory.Mount()
 Hotbar.OpenInventory = Inventory.Open
 InventoryState.Start()
 
--- Menu bars on the left. Items without OnClick show a lock and "vine într-un update viitor".
+-- Menu bars on the left. Items without OnClick show a lock and "coming in a later update".
 SideMenu.Mount(hudGui, {
-	{ Name = "Inventar", Icon = Icons.UI.Bag, Color = Theme.Colors.Red, Action = "Inventar", OnClick = Inventory.Toggle },
+	{ Name = "Inventory", Icon = Icons.UI.Bag, Color = Theme.Colors.Red, Action = "Inventar", OnClick = Inventory.Toggle },
 	{ Name = "Black Market", Icon = Icons.UI.Cart, Color = Theme.Colors.Magenta, Action = "BlackMarket", OnClick = BlackMarket.Toggle },
 	{
 		Name = "Settlement",
@@ -65,7 +65,7 @@ SideMenu.Mount(hudGui, {
 		OnClick = TitleOffice.Toggle,
 	},
 	{
-		Name = "Mașina",
+		Name = "Car",
 		Icon = "🏎️",
 		Color = Theme.Colors.Purple,
 		Action = "Masina",

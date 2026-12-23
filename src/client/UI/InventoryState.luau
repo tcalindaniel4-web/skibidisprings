@@ -1,11 +1,12 @@
 --!strict
 -- InventoryState: the client's copy of what you carry (sent by InventoryService), plus which
 -- hotbar key is selected. The HUD hotbar and the Inventory window both read it from here.
---   Hotbar keys: 1 = Armă 1, 2 = Armă 2, 3-5 = quick items (medical, thief tools).
+--   Hotbar keys: 1 = Weapon 1, 2 = Weapon 2, 3-5 = quick items (medical, thief tools).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Guns = require(ReplicatedStorage.Shared.Items.Guns)
 
 local InventoryState = {}
 local player = game:GetService("Players").LocalPlayer
@@ -14,6 +15,7 @@ export type Loadout = {
 	Weapon1: string?,
 	Weapon2: string?,
 	Armor: string?,
+	Mask: string?,
 	Backpack: string?,
 	Quick: { [string]: string },
 	Pocket: { [string]: string },
@@ -23,14 +25,20 @@ export type State = {
 	Inventory: { [string]: number },
 	Loadout: Loadout,
 	Stacks: { string },
+	Amounts: { number },
 	Capacity: number,
 	PocketSlots: number,
+	Stash: { [string]: number },
+	Recovery: { { Id: string, Count: number, Reason: string } },
 }
 
 InventoryState.Current = {
 	Inventory = {},
 	Loadout = { Quick = {}, Pocket = {} },
 	Stacks = {},
+	Amounts = {},
+	Stash = {},
+	Recovery = {},
 	Capacity = Config.Inventory.BaseSlots,
 	PocketSlots = Config.Inventory.PocketSlots,
 } :: State
@@ -64,13 +72,13 @@ function InventoryState.Count(id: string): number
 	return InventoryState.Current.Inventory[id] or 0
 end
 
--- Bullets for a weapon: its ammo items × BulletsPerAmmo.
+-- Rounds a weapon can use: its ammo boxes in rounds.
 function InventoryState.Ammo(id: string): number?
 	local info = Config.ItemSlots[id]
 	if not info or not info.Ammo then
 		return nil
 	end
-	return InventoryState.Count(info.Ammo) * Config.Inventory.BulletsPerAmmo
+	return InventoryState.Count(info.Ammo) * Guns.Box(info.Ammo)
 end
 
 function InventoryState.Select(index: number)

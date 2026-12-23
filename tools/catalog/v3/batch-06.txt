@@ -1,6 +1,6 @@
 126|~ Comic Book|collectible|set:Rizz Comics|||4300|Issue six: Uncle Buff bench-presses the internet.|comic;buff
-127|~ DP-9 Mk I|weapon|wpn:DP-9/1;legacy|||3400|Light nine-round sidearm with a milky white slide.|gun;dp9;mk1
-128|~ DP-9 Mk II|weapon|wpn:DP-9/2;legacy|||5200|Threaded barrel and a pasteurised trigger pull.|gun;dp9;mk2
+127|~ DP-9 Mk I|weapon|wpn:DP-9/1;buy:8000/2500@1|||3400|Light nine-round sidearm with a milky white slide.|gun;dp9;mk1
+128|~ DP-9 Mk II|weapon|wpn:DP-9/2;up:SS127|||5200|Threaded barrel and a pasteurised trigger pull.|gun;dp9;mk2
 129|~ Workshop Drill|part|bench:drill;salv:motor2+powercell1|||13800|Bench drill for the armory. It does not open safes.|drill;press
 130|~ Legendary Rifle Mk I|weapon|wpn:DRM-14/1;buy:600000/150000@6|||150000|Heavy marksman rifle that eats its vegetables. Hits hard, fires slowly.|gun;drm;mk1
 131|~ Legendary Rifle Mk II|weapon|wpn:DRM-14/2;up:SS130|||230000|Bipod grip and a stalk-smooth bolt.|gun;drm;mk2

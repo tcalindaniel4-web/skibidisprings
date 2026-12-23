@@ -86,7 +86,7 @@ function Kit.shade(parent: Instance): UIGradient
 	return Kit.gradient(parent, Theme.ButtonShade, 90)
 end
 
--- Uppercase that also handles Romanian letters (string.upper only knows a-z).
+-- Uppercase that also handles letters with marks (string.upper only knows a-z).
 local UPPER = { ["ă"] = "Ă", ["â"] = "Â", ["î"] = "Î", ["ș"] = "Ș", ["ț"] = "Ț", ["ş"] = "Ş", ["ţ"] = "Ţ" }
 function Kit.upper(text: string): string
 	local result = string.upper(text)

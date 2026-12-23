@@ -1,7 +1,7 @@
 276|~ MC-10 Mk II|weapon|wpn:MC-10/2;up:SS275|||11000|Strap grip and a longer magazine.|gun;mc10;mk2
 277|~ MC-10 Mk III|weapon|wpn:MC-10/3;up:SS276|||18500|Quiet can and a taped double magazine.|gun;mc10;mk3
 278|~ Vitamins|consumable|heal:15/2||5|260|Chewy planets. Restores 15 health.|pills;jar
-279|~ Soup Tonic|consumable|heal:60/4;buy:16000/1700@2||3|2500|Warm tonic that restores 60 health while it changes colour.|ampoule;tonic
+279|~ Soup Tonic|consumable|heal:60/4;buy:16000/1700@2||3|1900|Warm tonic that restores 60 health while it changes colour.|ampoule;tonic
 280|~ Medium Vest|gear|armor:35;legacy|||5200|Older loot vest with 35 armor. Smells faintly of pond.|vest;medium
 281|~ Medium Parcel|collectible|set:Lost Parcels|||4100|Soft, square and suspiciously confident.|gift;medium
 282|~ Side Cabinet|kit|kit:furniture1;buy:0/1400@1|||1400|Living-room furniture pack with a dancing drawer.|nightstand;two

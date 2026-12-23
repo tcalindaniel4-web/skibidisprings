@@ -58,7 +58,7 @@ local function onTravel(player: Player, destination: unknown, mode: unknown)
 		return
 	end
 	if destination == player:GetAttribute("Location") then
-		Remotes.Notify:FireClient(player, "Ești deja aici.", "info")
+		Remotes.Notify:FireClient(player, "You are already here.", "info")
 		return
 	end
 
@@ -68,7 +68,7 @@ local function onTravel(player: Player, destination: unknown, mode: unknown)
 	end
 
 	if destination == "Settlement" and data.SettlementLevel < 1 then
-		Remotes.Notify:FireClient(player, "Îți trebuie un titlu de Settlement. Cumpără-l de la Biroul de Titluri din Triple T Motel.", "error")
+		Remotes.Notify:FireClient(player, "You need a Settlement title. Buy one at the Title Office in Triple T Motel.", "error")
 		return
 	end
 
@@ -78,7 +78,7 @@ local function onTravel(player: Player, destination: unknown, mode: unknown)
 			return
 		end
 		if not AVAILABLE_MODES[mode] then
-			Remotes.Notify:FireClient(player, mode .. " vine în curând. Deocamdată intri Solo.", "warning")
+			Remotes.Notify:FireClient(player, mode .. " is coming soon. You enter Solo for now.", "warning")
 			return
 		end
 		squadMode = mode
@@ -102,8 +102,8 @@ local function hookExitGates()
 			local prompt = gate:FindFirstChildOfClass("ProximityPrompt")
 			if not prompt then
 				prompt = Instance.new("ProximityPrompt")
-				prompt.ActionText = "Deschide harta"
-				prompt.ObjectText = "Ieșire"
+				prompt.ActionText = "Open map"
+				prompt.ObjectText = "Exit"
 				prompt.HoldDuration = 0.3
 				prompt.MaxActivationDistance = 14
 				prompt.RequiresLineOfSight = false

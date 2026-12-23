@@ -1,177 +1,64 @@
 --!strict
--- InventoryService: what each player carries and where it sits.
---   Equipment: Weapon1, Weapon2 (also hotbar keys 1 and 2), Armor (a vest), Backpack.
---   Backpack: loose gear and collectibles occupy their full footprint; the backpack you wear sets how many.
---   Pocket: a few places of its own; stacks there don't take a backpack place.
---   Quick: hotbar keys 3-5 point at medical items and thief tools.
--- The counts stay in DataService's Inventory ([itemId] = how many); this service only keeps
--- the Loadout (where things sit) and checks every change, so the client only asks.
+-- InventoryService: what each player carries and where it sits. The rules are in Items.Bag;
+-- this service checks every request against them, so the client only asks.
+--   Equipment: Weapon1, Weapon2 (hotbar keys 1 and 2), Armor, Mask, Backpack (a sports bag).
+--   Bag: everything else you carry, in stacks. The sports bag you wear sets the size.
+--   Pocket: a few cells of their own, one stack each.
+--   Quick: hotbar keys 3-5 point at medical items and tools.
+--   Stash: kits and modules for the plot. Vehicles: owned cars. Neither takes bag space.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Registry = require(ReplicatedStorage.Shared.Items.Registry)
+local Bag = require(ReplicatedStorage.Shared.Items.Bag)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
+local Migration = require(script.Parent.Parent.Core.Migration)
 
 local InventoryService = {}
 
-local settings = Config.Inventory
-local EQUIP_SLOTS = { Weapon1 = "Weapon", Weapon2 = "Weapon", Armor = "Armor", Mask = "Mask", Backpack = "Backpack" }
-local FULL_TEXT = "Ghiozdanul e plin. Pune ceva în buzunar sau ia un rucsac mai mare."
+InventoryService.FullText = "Your bag is full. Drop something, use the pocket or wear a bigger sports bag."
 
--- Catalog order, so the backpack is always sorted the same way.
-local ORDER: { [string]: number } = {}
-for index, item in Config.BlackMarket.Items do
-	ORDER[item.Id] = index
-end
-
-type Loadout = {
-	Weapon1: string?,
-	Weapon2: string?,
-	Armor: string?,
-	Mask: string?,
-	Backpack: string?,
-	Quick: { [string]: string }, -- "1".."3" = hotbar keys 3..5 (string keys save cleanly)
-	Pocket: { [string]: string }, -- "1".."4"
-}
-
-local function slotOf(id: string): string?
-	local info = Config.ItemSlots[id]
-	return if info then info.Slot else nil
-end
-
--- Carried items can be in the backpack; base items (vehicles, defense, blueprints) can't.
-local function isCarried(id: string): boolean
-	local item = Config.BlackMarketById[id]
-	return item ~= nil and settings.Carried[item.Category] == true and slotOf(id) ~= "Upgrade"
-end
-
-local function loadoutOf(data: { [string]: any }): Loadout
-	local loadout = data.Loadout
-	if typeof(loadout) ~= "table" then
-		loadout = {}
-		data.Loadout = loadout
-	end
-	if typeof(loadout.Quick) ~= "table" then
-		loadout.Quick = {}
-	end
-	if typeof(loadout.Pocket) ~= "table" then
-		loadout.Pocket = {}
-	end
-	return loadout
-end
-
-local function copyLoadout(loadout: Loadout): Loadout
-	return {
-		Weapon1 = loadout.Weapon1,
-		Weapon2 = loadout.Weapon2,
-		Armor = loadout.Armor,
-		Mask = loadout.Mask,
-		Backpack = loadout.Backpack,
-		Quick = table.clone(loadout.Quick),
-		Pocket = table.clone(loadout.Pocket),
-	}
-end
-
-local function equippedCount(loadout: Loadout, id: string): number
-	local count = 0
-	for slot in EQUIP_SLOTS do
-		if (loadout :: any)[slot] == id then
-			count += 1
-		end
-	end
-	return count
-end
-
-local function pocketKey(loadout: Loadout, id: string): string?
-	for key, value in loadout.Pocket do
-		if value == id then
-			return key
-		end
-	end
-	return nil
-end
-
-local function capacityOf(loadout: Loadout): number
-	local bag = loadout.Backpack and Config.BlackMarketById[loadout.Backpack]
-	return if bag and bag.Slots then bag.Slots else settings.BaseSlots
-end
-
-local function pocketSlotsOf(data: { [string]: any }): number
-	local patched = (data.Inventory.PocketPatch or 0) > 0
-	return settings.PocketSlots + (if patched then settings.PocketBonus else 0)
-end
-
--- Stacks that take a backpack place, in catalog order.
-local function backpackStacks(data: { [string]: any }, loadout: Loadout): { string }
-	local list = {}
-	for id, count in data.Inventory do
-		if isCarried(id) and not pocketKey(loadout, id) and count - equippedCount(loadout, id) > 0 then
-			local copies = if Config.Area(id)>1 then count-equippedCount(loadout,id) else 1
-			for _=1,copies do table.insert(list,id) end
-		end
-	end
-	table.sort(list, function(a, b)
-		if ORDER[a]==ORDER[b] then return a<b end
-		return (ORDER[a] or 0) < (ORDER[b] or 0)
-	end)
-	return list
-end
-
--- Drops whatever points at items the player no longer has (sold, used, lost).
-local function tidy(data: { [string]: any }, loadout: Loadout)
-	local inventory = data.Inventory
-	if loadout.Weapon1 and loadout.Weapon1 == loadout.Weapon2 and (inventory[loadout.Weapon1] or 0) < 2 then
-		loadout.Weapon2 = nil
-	end
-	for slot in EQUIP_SLOTS do
-		local id = (loadout :: any)[slot]
-		if id and (inventory[id] or 0) < 1 then
-			(loadout :: any)[slot] = nil
-		end
-	end
-	for key, id in loadout.Pocket do
-		if (inventory[id] or 0) - equippedCount(loadout, id) <= 0 then
-			loadout.Pocket[key] = nil
-		end
-	end
-	for key, id in loadout.Quick do
-		if (inventory[id] or 0) < 1 then
-			loadout.Quick[key] = nil
-		end
-	end
-end
-
--- A loadout is valid when the backpack and pocket hold everything put in them.
-local function fits(data: { [string]: any }, loadout: Loadout): boolean
-	local pocketCount = 0
-	for _ in loadout.Pocket do
-		pocketCount += 1
-	end
-	local _, _, last = Config.Pack(backpackStacks(data, loadout))
-	return last <= capacityOf(loadout) and pocketCount <= pocketSlotsOf(data)
-end
-
-local function stateFor(data: { [string]: any })
-	local loadout = loadoutOf(data)
+local function stateFor(data: any)
+	local loadout = Bag.Loadout(data)
+	local stacks, amounts = Bag.Stacks(data, loadout)
 	return {
 		Inventory = data.Inventory,
 		Loadout = loadout,
-		Stacks = backpackStacks(data, loadout),
-		Capacity = capacityOf(loadout),
-		PocketSlots = pocketSlotsOf(data),
+		Stacks = stacks,
+		Amounts = amounts,
+		Capacity = Bag.Capacity(loadout),
+		PocketSlots = Bag.PocketSize(data),
+		Stash = data.Stash,
+		Recovery = data.Recovery,
 	}
 end
 
--- Inventory refreshes must preserve damage to the current vest.
-local function syncArmor(player: Player, loadout: Loadout)
-	local vest = loadout.Armor and Config.ItemSlots[loadout.Armor]
-	local max = if vest and vest.Armor then vest.Armor else 0
+-- Refreshing the bag never repairs the vest: the wear of each worn vest is kept in the save.
+local function syncArmor(player: Player, data: any, loadout: Bag.Loadout)
+	local vest = if loadout.Armor then Registry.ById[loadout.Armor] else nil
+	local max = if vest then vest.Armor or 0 else 0
 	player:SetAttribute("ArmorMax", max)
 	if player:GetAttribute("WornVest") ~= loadout.Armor or player:GetAttribute("Armor") == nil then
-		player:SetAttribute("WornVest",loadout.Armor)
-		player:SetAttribute("Armor", max)
+		data.VestWear = data.VestWear or {}
+		player:SetAttribute("WornVest", loadout.Armor)
+		player:SetAttribute("Armor", if loadout.Armor then math.clamp(data.VestWear[loadout.Armor] or max, 0, max) else 0)
 	end
+end
+
+-- Remembers how worn the vest is, so taking it off and on does not repair it.
+function InventoryService.SetArmor(player: Player, value: number)
+	local data = DataService.Get(player)
+	local vest = data and Bag.Loadout(data).Armor
+	if not data or not vest then
+		return
+	end
+	local max = Registry.ById[vest].Armor or 0
+	value = math.clamp(math.floor(value), 0, max)
+	data.VestWear = data.VestWear or {}
+	data.VestWear[vest] = if value < max then value else nil
+	player:SetAttribute("Armor", value)
 end
 
 function InventoryService.Push(player: Player)
@@ -179,118 +66,114 @@ function InventoryService.Push(player: Player)
 	if not data then
 		return
 	end
-	local loadout = loadoutOf(data)
-	tidy(data, loadout)
-	syncArmor(player, loadout)
+	local loadout = Bag.Loadout(data)
+	Bag.Tidy(data, loadout)
+	if data.VestWear then
+		for id in data.VestWear do
+			if not data.Inventory[id] then
+				data.VestWear[id] = nil
+			end
+		end
+	end
+	syncArmor(player, data, loadout)
 	Remotes.InventoryState:FireClient(player, stateFor(data))
 end
 
--- Puts a newly gained item where it is most useful: an empty weapon/vest/backpack slot, a
--- bigger backpack than the one worn, or a free hotbar key. Works on the loadout passed in.
-local function autoPlace(data: { [string]: any }, loadout: Loadout, id: string)
-	local slot = slotOf(id)
-	local count = data.Inventory[id] or 0
-	if slot == "Weapon" then
-		if not loadout.Weapon1 then
-			loadout.Weapon1 = id
-		elseif not loadout.Weapon2 and (loadout.Weapon1 ~= id or count >= 2) then
-			loadout.Weapon2 = id
-		end
-	elseif slot == "Armor" then
-		if not loadout.Armor then
-			loadout.Armor = id
-		end
-	elseif slot == "Mask" then
-		if not loadout.Mask then
-			loadout.Mask = id
-		end
-	elseif slot == "Backpack" then
-		local new = Config.BlackMarketById[id]
-		if new and new.Slots and new.Slots > capacityOf(loadout) then
-			loadout.Backpack = id
-		end
-	elseif slot == "Quick" then
-		for _, value in loadout.Quick do
-			if value == id then
-				return
-			end
-		end
-		for index = 1, settings.QuickSlots do
-			local key = tostring(index)
-			if not loadout.Quick[key] then
-				loadout.Quick[key] = id
-				return
-			end
-		end
-	end
+-- Loot of one cell may go straight to a free slot; bigger loot stays where the player sees it.
+local function placesItself(id: string, fromLoot: boolean?): boolean
+	return not fromLoot or Bag.Area(id) == 1
 end
 
--- True if one more of this item would still fit (checked before a purchase charges money).
+-- True if one more of this item would still fit.
 function InventoryService.CanAdd(player: Player, id: string, fromLoot: boolean?): boolean
 	local data = DataService.Get(player)
-	if not data then
+	return data ~= nil and Registry.ById[id] ~= nil and Bag.TryAdd(data, id, 1, placesItself(id, fromLoot)) ~= nil
+end
+
+-- Adds items if they fit. The only way loot, pickups and grants enter the bag.
+function InventoryService.Give(player: Player, id: string, count: number?, fromLoot: boolean?): boolean
+	local data = DataService.Get(player)
+	if not data or not Registry.ById[id] then
 		return false
 	end
-	if not isCarried(id) then
-		return true
+	local amount = math.max(1, math.floor(count or 1))
+	local loadout = Bag.TryAdd(data, id, amount, placesItself(id, fromLoot))
+	if not loadout then
+		return false
 	end
-	local before = data.Inventory[id]
-	data.Inventory[id] = (before or 0) + 1
-	local trial = copyLoadout(loadoutOf(data))
-	if not fromLoot or Config.Area(id)==1 then autoPlace(data, trial, id) end
-	local ok = fits(data, trial)
-	data.Inventory[id] = before
-	return ok
+	DataService.AddItem(player, id, amount)
+	data.Loadout = loadout
+	InventoryService.Push(player)
+	return true
 end
 
--- Call after DataService.AddItem: places the item and updates the client.
-function InventoryService.ItemAdded(player: Player, id: string, fromLoot: boolean?)
+-- Takes items the player holds. False (and nothing taken) when there are too few.
+function InventoryService.Take(player: Player, id: string, count: number?): boolean
 	local data = DataService.Get(player)
-	if not data then
-		return
+	local amount = math.max(1, math.floor(count or 1))
+	if not data or (data.Inventory[id] or 0) < amount then
+		return false
 	end
-	local loadout = loadoutOf(data)
-	local trial = copyLoadout(loadout)
-	if not fromLoot or Config.Area(id)==1 then autoPlace(data, trial, id) end
-	if fits(data, trial) then
-		data.Loadout = trial
-	end
-	InventoryService.Push(player)
-end
-
--- Move a single loose copy. Never export an equipped item or a pocket stack.
-function InventoryService.Deposit(player: Player,id: string): boolean
-	local data=DataService.Get(player)
-	if not data or not isCarried(id) then return false end
-	local loadout=loadoutOf(data)
-	if pocketKey(loadout,id) or (data.Inventory[id] or 0)<=equippedCount(loadout,id) then return false end
-	DataService.AddItem(player,id,-1)
+	DataService.AddItem(player, id, -amount)
 	InventoryService.Push(player)
 	return true
 end
 
-function InventoryService.WearLoot(player: Player,id: string,target: string): boolean
-	local data=DataService.Get(player)
-	if not data or (target~="Armor" and target~="Backpack") or slotOf(id)~=target then return false end
-	local trial=copyLoadout(loadoutOf(data))
-	if (trial :: any)[target]==id or pocketKey(trial,id) then return false end
-	local candidate=table.clone(data)
-	candidate.Inventory=table.clone(data.Inventory)
-	candidate.Inventory[id]=(candidate.Inventory[id] or 0)+1
-	local gear:any=trial
-	gear[target]=id
-	if not fits(candidate,trial) then return false end
-	DataService.AddItem(player,id,1)
-	data.Loadout=trial
+function InventoryService.Count(player: Player, id: string): number
+	local data = DataService.Get(player)
+	return if data then data.Inventory[id] or 0 else 0
+end
+
+-- Moves one loose copy out of the bag. Never an equipped item or the last pocket copy.
+function InventoryService.Deposit(player: Player, id: string): boolean
+	local data = DataService.Get(player)
+	if not data or not Bag.Carried(id) then
+		return false
+	end
+	local loadout = Bag.Loadout(data)
+	if Bag.PocketKey(loadout, id) or (data.Inventory[id] or 0) <= Bag.Equipped(loadout, id) then
+		return false
+	end
+	return InventoryService.Take(player, id)
+end
+
+-- Puts a found vest or sports bag on directly when it would not fit inside the bag.
+function InventoryService.WearLoot(player: Player, id: string, target: string): boolean
+	local data = DataService.Get(player)
+	if not data or (target ~= "Armor" and target ~= "Backpack") or Bag.SlotOf(id) ~= target then
+		return false
+	end
+	local trial: any = Bag.Copy(Bag.Loadout(data))
+	if trial[target] == id or Bag.PocketKey(trial, id) then
+		return false
+	end
+	local candidate = { Inventory = table.clone(data.Inventory) }
+	candidate.Inventory[id] = (candidate.Inventory[id] or 0) + 1
+	trial[target] = id
+	if not Bag.Fits(candidate, trial) then
+		return false
+	end
+	DataService.AddItem(player, id, 1)
+	data.Loadout = trial
 	InventoryService.Push(player)
 	return true
 end
 
-InventoryService.FullText = FULL_TEXT
+local lastAction: { [Player]: { Count: number, Time: number } } = {}
+local function tooFast(player: Player): boolean
+	local entry = lastAction[player]
+	local now = os.clock()
+	if not entry or now - entry.Time > 1 then
+		entry = { Count = 0, Time = now }
+		lastAction[player] = entry
+	end
+	entry.Count += 1
+	return entry.Count > 30
+end
 
 local function onAction(player: Player, action: unknown, a: unknown, b: unknown)
 	local data = DataService.Get(player)
-	if not data or typeof(action) ~= "string" then
+	if not data or typeof(action) ~= "string" or tooFast(player) then
 		return
 	end
 	if action == "sync" then
@@ -298,57 +181,69 @@ local function onAction(player: Player, action: unknown, a: unknown, b: unknown)
 		return
 	end
 
-	local loadout = loadoutOf(data)
-	tidy(data, loadout)
-	local trial = copyLoadout(loadout)
+	local loadout = Bag.Loadout(data)
+	Bag.Tidy(data, loadout)
+	local trial: any = Bag.Copy(loadout)
 	local inventory = data.Inventory
 
 	if action == "discardLarge" then
-		if typeof(a) ~= "string" or not isCarried(a) or pocketKey(loadout,a) then return end
-		if Config.Area(a)==1 and not Config.BlackMarketById[a].LootOnly then return end
-		if (inventory[a] or 0) <= equippedCount(loadout,a) then return end
-		DataService.AddItem(player,a,-1)
+		if typeof(a) ~= "string" or not Bag.Carried(a) or Bag.PocketKey(loadout, a) then
+			return
+		end
+		if (inventory[a] or 0) <= Bag.Equipped(loadout, a) then
+			return
+		end
+		InventoryService.Take(player, a)
+		return
+	elseif action == "recover" then
+		if typeof(a) ~= "number" then
+			return
+		end
+		local entry = data.Recovery[a]
+		if entry and not Migration.TakeBack(data, a) then
+			Remotes.Notify:FireClient(player, Bag.NeedText(entry.Id), "error")
+		end
 		InventoryService.Push(player)
 		return
 	elseif action == "equip" then
-		-- (slot, id): Weapon1 / Weapon2 / Armor / Mask / Backpack
-		if typeof(a) ~= "string" or typeof(b) ~= "string" or EQUIP_SLOTS[a] == nil then
+		-- (slot, id)
+		if typeof(a) ~= "string" or typeof(b) ~= "string" or Bag.EquipSlots[a] == nil then
 			return
 		end
-		if slotOf(b) ~= EQUIP_SLOTS[a] or (trial :: any)[a] == b then
+		if Bag.SlotOf(b) ~= Bag.EquipSlots[a] or trial[a] == b then
 			return
 		end
-		(trial :: any)[a] = nil
-		if (inventory[b] or 0) - equippedCount(trial, b) <= 0 then
+		trial[a] = nil
+		if (inventory[b] or 0) - Bag.Equipped(trial, b) <= 0 then
 			return -- every copy is already worn
 		end
-		(trial :: any)[a] = b
+		trial[a] = b
 	elseif action == "unequip" then
-		if typeof(a) ~= "string" or EQUIP_SLOTS[a] == nil then
+		if typeof(a) ~= "string" or Bag.EquipSlots[a] == nil then
 			return
 		end
-		(trial :: any)[a] = nil
+		trial[a] = nil
 	elseif action == "pocket" then
-		if typeof(a) ~= "string" or not isCarried(a) or Config.Area(a)>1 or pocketKey(trial, a) then
+		if typeof(a) ~= "string" or not Bag.Carried(a) or Bag.Area(a) > 1 or Bag.PocketKey(trial, a) then
 			return
 		end
-		if (inventory[a] or 0) - equippedCount(trial, a) <= 0 then
+		if (inventory[a] or 0) - Bag.Equipped(trial, a) <= 0 then
 			return
 		end
 		local free: string? = nil
-		for index = 1, pocketSlotsOf(data) do
+		for index = 1, Bag.PocketSize(data) do
 			if not trial.Pocket[tostring(index)] then
 				free = tostring(index)
 				break
 			end
 		end
 		if not free then
-			Remotes.Notify:FireClient(player, "Buzunarul e plin.", "error")
+			Remotes.Notify:FireClient(player, "Your pocket is full.", "error")
 			return
 		end
 		trial.Pocket[free] = a
 	elseif action == "unpocket" then
-		local key = if typeof(a) == "string" then pocketKey(trial, a) else nil
+		local key = if typeof(a) == "string" then Bag.PocketKey(trial, a) else nil
 		if not key then
 			return
 		end
@@ -359,7 +254,7 @@ local function onAction(player: Player, action: unknown, a: unknown, b: unknown)
 			return
 		end
 		local index = math.floor(a)
-		if index < 1 or index > settings.QuickSlots or slotOf(b) ~= "Quick" or (inventory[b] or 0) < 1 then
+		if index < 1 or index > Config.Inventory.QuickSlots or Bag.SlotOf(b) ~= "Quick" or (inventory[b] or 0) < 1 then
 			return
 		end
 		for key, value in trial.Quick do
@@ -377,8 +272,8 @@ local function onAction(player: Player, action: unknown, a: unknown, b: unknown)
 		return
 	end
 
-	if not fits(data, trial) then
-		Remotes.Notify:FireClient(player, FULL_TEXT, "error")
+	if not Bag.Fits(data, trial) then
+		Remotes.Notify:FireClient(player, InventoryService.FullText, "error")
 		InventoryService.Push(player)
 		return
 	end
@@ -388,6 +283,9 @@ end
 
 function InventoryService.Start()
 	Remotes.InventoryAction.OnServerEvent:Connect(onAction)
+	game:GetService("Players").PlayerRemoving:Connect(function(player: Player)
+		lastAction[player] = nil
+	end)
 	DataService.OnLoaded(function(player: Player)
 		InventoryService.Push(player)
 	end)
@@ -398,12 +296,8 @@ function InventoryService.Start()
 		local grant = Instance.new("BindableFunction")
 		grant.Name = "DevGrantItem"
 		grant.OnInvoke = function(player: Player, id: string, count: number?)
-			if not DataService.Get(player) or not Config.BlackMarketById[id] then
-				return false
-			end
-			DataService.AddItem(player, id, count or 1)
-			InventoryService.ItemAdded(player, id)
-			return true
+			local item = Registry.Resolve(id)
+			return item ~= nil and InventoryService.Give(player, item.Id, count)
 		end
 		grant.Parent = game:GetService("ServerStorage")
 	end

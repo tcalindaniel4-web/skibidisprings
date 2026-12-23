@@ -129,7 +129,7 @@ session.OnServerEvent:Connect(function(p,action,tier)
 			d.Claimed=nextTier
 			DataService.AddMoney(p,amount)
 			syncPass(p,d)
-			session:FireClient(p,"notice","Recompensă   +$"..amount)
+			session:FireClient(p,"notice","Reward   +$"..amount)
 		end
 	end
 end)

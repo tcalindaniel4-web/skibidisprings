@@ -122,11 +122,11 @@ local function buildMap(maps: Folder, name: string, info: any)
 			Transparency = 0.3,
 			CanCollide = false,
 		})
-		addLabel(p, "Ieșire • Harta lumii")
+		addLabel(p, "Exit • World Map")
 		return p
 	end)
 	if not gate:FindFirstChildOfClass("ProximityPrompt") then
-		addPrompt(gate, "Deschide harta", "Ieșire")
+		addPrompt(gate, "Open map", "Exit")
 	end
 
 	if name == "Motel" then
@@ -141,7 +141,7 @@ local function buildMap(maps: Folder, name: string, info: any)
 			return p
 		end)
 		if not office:FindFirstChildOfClass("ProximityPrompt") then
-			addPrompt(office, "Cumpără titlul următor", "Settlement")
+			addPrompt(office, "Open Title Office", "Settlement")
 		end
 
 		local market = ensurePart(map, "BlackMarket", function()
@@ -155,7 +155,7 @@ local function buildMap(maps: Folder, name: string, info: any)
 			return p
 		end)
 		if not market:FindFirstChildOfClass("ProximityPrompt") then
-			addPrompt(market, "Deschide Black Market", "Black Market")
+			addPrompt(market, "Open Black Market", "Black Market")
 		end
 	end
 

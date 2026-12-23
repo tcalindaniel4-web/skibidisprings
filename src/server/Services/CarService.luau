@@ -10,7 +10,7 @@
 --     (Piece = Wheel, Tyre, Tire, Rim, RimRing, Disc, Brake, Hub, Spokes, Caliper, ...) or any part inside
 --     a Model/Folder named FL / Wheel_FL (same for FR, RL, RR). The tyre is the part called Wheel*/Tyre*/
 --     Tire*, else the biggest piece; Caliper pieces steer and bounce but do not spin. Everything else is body.
---   * SpawnCar remote (optional car Id, default Supercar): a player who owns that car (Inventory.<Id> >= 1;
+--   * SpawnCar remote (optional car Id, default Supercar): a player who owns that car (data.Vehicles.<Id>;
 --     always in Studio) gets it next to them and is put in the driver's seat. One car per player.
 --     Admins (attribute AKAdmin, set by Rifle.server) may pick any car by Id without owning it.
 --   * Admin test cars can also live in ServerStorage.AdminCars.<Id>; one without tuning drives like the
@@ -441,7 +441,7 @@ local function owns(player: Player, id: string): boolean
 		return true
 	end
 	local data = DataService.Get(player)
-	return data ~= nil and ((data.Inventory[id] :: number?) or 0) >= 1
+	return data ~= nil and data.Vehicles[id] == true
 end
 
 local function forget(car: Model)
@@ -513,7 +513,7 @@ local function onSeatChanged(car: Model, seat: VehicleSeat, owner: Player)
 				humanoid.Jump = true
 			end)
 			if driver then
-				Remotes.Notify:FireClient(driver, "Mașina asta e a lui " .. owner.DisplayName .. ".", "error")
+				Remotes.Notify:FireClient(driver, "This car belongs to " .. owner.DisplayName .. ".", "error")
 			end
 			return
 		end
@@ -554,11 +554,11 @@ local function spawnCar(player: Player, id: string, modelId: string?)
 	end
 	local template = getTemplate(id, modelId or id)
 	if not template then
-		Remotes.Notify:FireClient(player, "Mașina asta nu e încă în joc.", "error")
+		Remotes.Notify:FireClient(player, "This car is not in the game yet.", "error")
 		return
 	end
 	if not owns(player, id) then
-		Remotes.Notify:FireClient(player, "Cumpără mașina de la Black Market ca s-o poți conduce.", "error")
+		Remotes.Notify:FireClient(player, "Buy this car at the Black Market to drive it.", "error")
 		return
 	end
 	local now = os.clock()
@@ -623,7 +623,7 @@ local function spawnCar(player: Player, id: string, modelId: string?)
 	prompt.Triggered:Connect(function(who: Player)
 		local h = who.Character and who.Character:FindFirstChildOfClass("Humanoid")
 		if who ~= player then
-			Remotes.Notify:FireClient(who, "Mașina asta e a lui " .. player.DisplayName .. ".", "error")
+			Remotes.Notify:FireClient(who, "This car belongs to " .. player.DisplayName .. ".", "error")
 		elseif h and h.Health > 0 and not seat.Occupant then
 			setGroup(who.Character :: Model, RIDER_GROUP)
 			seat:Sit(h)

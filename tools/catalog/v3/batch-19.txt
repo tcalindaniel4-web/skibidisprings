@@ -4,7 +4,7 @@
 454|~ Cargo Slot Kit XL|module|bench:slot2;buy:2200000/600000@8|||600000|Cargo Bench upgrade. Adds two processing slots.|toolbox;two
 455|~ Topaz|valuable|set:Vault Stones|||16200|Warm golden stone with a hint of parmesan.|gemcase;pear
 456|~ Shelter Core|kit|kit:house1;buy:0/6500@1|||6500|Starter caravan shelter. Included for free with your first plot.|house;trailer
-457|~ Scrap Bundle|material|salv:steel1+alloy1||3|300|Bent metal, wires and one suspicious feather.|scrap;pile
+457|~ Scrap Bundle|material|salv:steel1+alloy1||3|1050|Bent metal, wires and one suspicious feather.|scrap;pile
 458|~ Potato Prodigy Card|collectible|set:Street Legends|||3700|Won the junior league while mashed.|tcard;prodigy
 459|~ Perfume Fresh|collectible|set:Scent Shelf|||1400|Mint, lime and a stretching salamander.|perfume;fresh
 460|~ Trunk Net|part|car:trunk1;salv:fabric1|||1700|Adds two trunk slots to small cars.|trunkbag;single

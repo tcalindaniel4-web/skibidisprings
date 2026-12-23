@@ -1,7 +1,7 @@
 SS566|Finance|Common|Loose Cash • Coco Cash|cash|dirty:250|1x1|10|250|Dirty notes from a drawer. Money Launder turns them into real money.|cash;loose
 SS567|Finance|Uncommon|Cash Bundle • Coco Cash|cash|dirty:2500|1x1|10|2500|Banded dirty bills. Lost on death, safe once counted.|cash;band
 SS568|Finance|Legendary|Vault Cash Block • Coco Cash|cash|dirty:25000|2x1|4|25000|Shrink-wrapped block straight from the bank vault.|cash;block
-SS569|Finance|Uncommon|Counting Desk II|kit|kit:counting2;buy:60000/25000@3|kit||25000|Counts 200,000 per hour at a 22 percent fee.|counter;t2
+SS569|Finance|Uncommon|Counting Desk II|kit|kit:counting2;buy:60000/25000@3|kit||25000|Counts 200,000 per hour at a 22 percent fee.|counter;desk2
 SS570|Finance|Legendary|Counting Room IV|kit|kit:counting4;buy:1000000/350000@7|kit||350000|Counts one million per hour at an 18 percent fee.|counter;t4
 SS571|Finance|Legendary|Counting Room V|kit|kit:counting5;buy:3500000/1200000@9|kit||1200000|Counts 2.5 million per hour at a 16 percent fee.|counter;t5
 SS572|Finance|Uncommon|Counting Speed Module|module|counting:speed;buy:90000/30000@4|1x1||30000|Counting Desk module. Fifteen percent faster batches.|chipmod;speed

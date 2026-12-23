@@ -11,11 +11,11 @@ local C = Theme.Colors
 
 return function(iconOf, rarityOf, looseCount, block, equipment)
 	local remote = RS:WaitForChild("SearchDrawer")
-	local window = Kit.window(Icons.UI.Bag .. "  Căutare", C.Red, Vector2.new(952, 594))
+	local window = Kit.window(Icons.UI.Bag .. "  Search", C.Red, Vector2.new(952, 594))
 	local body = window.Body
 	local active, selected, progress
 	local items = {}
-	local bagCells,kind={}, "SERTAR"
+	local bagCells,kind={}, "DRAWER"
 	local heading
 	local chest, bag = {}, {}
 
@@ -51,8 +51,8 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 		},card)
 		return grid,counter,sub,fill
 	end
-	local left, remaining, title, discovered = column("SERTAR",0,C.Magenta)
-	local right, capacity, bagTitle, load = column("GHIOZDAN",318,C.Cyan)
+	local left, remaining, title, discovered = column("DRAWER",0,C.Magenta)
+	local right, capacity, bagTitle, load = column("SPORTS BAG",318,C.Cyan)
 	local preview = rect(left.Parent,14,272,270,78,C.Slot)
 	preview.BackgroundTransparency=.22
 	Kit.corner(preview,10)
@@ -74,8 +74,8 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 		else
 			badge.Text=kind
 			badge.TextColor3=C.Magenta
-			summary.Text=if table.find(items,"?") then "Căutare în curs" else "Container gol"
-			description.Text=if table.find(items,"?") then "Selectează un obiect descoperit pentru a vedea detaliile." else "Nu au mai rămas obiecte aici."
+			summary.Text=if table.find(items,"?") then "Searching" else "Empty container"
+			description.Text=if table.find(items,"?") then "Choose a found item to see its details." else "Nothing is left here."
 		end
 	end
 	local info = rect(body,0,404,616,82,C.PanelLight)
@@ -84,7 +84,7 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 	local name = label(info,"",16,10,398,28,18)
 	local hint = label(info,"",16,41,402,30,14,C.Muted)
 	local take = Kit.make("TextButton",{
-		Name="Take",Text="IA OBIECTUL",Position=UDim2.fromOffset(428,16),Size=UDim2.fromOffset(172,50),
+		Name="Take",Text="TAKE",Position=UDim2.fromOffset(428,16),Size=UDim2.fromOffset(172,50),
 		BackgroundColor3=C.Purple,TextColor3=C.Text,FontFace=Theme.Fonts.Black,TextSize=16,
 	},info)
 	Kit.corner(take,10)
@@ -116,17 +116,17 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 		take.TextColor3 = if item then C.Text else C.Muted
 		if item then
 			name.Text = item.Name
-			hint.Text = "Trage în ghiozdan sau pe echipament"
+			hint.Text = "Drag to your bag or equipment"
 		elseif table.find(items,"?") then
-			name.Text = "Se caută…"
-			hint.Text = "Obiectele apar pe rând."
+			name.Text = "Searching…"
+			hint.Text = "Items appear one by one."
 		else
-			name.Text = "Container gol"
-			hint.Text = "Închide fereastra pentru a continua."
+			name.Text = "Empty container"
+			hint.Text = "Close the window to continue."
 		end
 	end
 	-- The same silhouette and item definitions as the full inventory.
-	label(body,"ECHIPAMENT",636,0,268,22,17)
+	label(body,"EQUIPMENT",636,0,268,22,17)
 	local gear=rect(body,636,32,268,268,C.PanelLight)
 	gear.Name="Equipment"
 	gear.BackgroundTransparency=.44
@@ -148,7 +148,7 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 	Kit.stroke(pocket,C.Pocket,1.3,.35)
 	local pocketTitle=label(pocket,"",14,12,242,22,14,C.Pocket)
 	local pockets={}
-	local note=label(pocket,"Nu ocupă loc în ghiozdan",10,128,248,22,13,C.Muted)
+	local note=label(pocket,"Takes no bag space",10,128,248,22,13,C.Muted)
 	note.TextXAlignment=Enum.TextXAlignment.Center
 
 	local function worn(key)
@@ -171,9 +171,9 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 			if not id then return end
 			selected=nil
 			describe()
-			inspectItem(id,"ECHIPAT")
+			inspectItem(id,"EQUIPPED")
 			name.Text=Config.BlackMarketById[id].Name
-			hint.Text=entry.Name.."   •   Echipat"
+			hint.Text=entry.Name.."   •   Equipped"
 		end)
 	end
 	local bindDrag,cancelDrag=require(script.Parent.ItemDrag)(right,slots,State.Act,left,function(origin,id,index,target)
@@ -201,9 +201,9 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 					if not id then return end
 					selected=nil
 					describe()
-					inspectItem(id,"BUZUNAR")
+					inspectItem(id,"POCKET")
 					name.Text=Config.BlackMarketById[id].Name
-					hint.Text="În buzunar"
+					hint.Text="In your pocket"
 				end)
 			end
 			slot.Root.Visible=true
@@ -213,7 +213,7 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 			fill(slot,id,nil)
 		end
 		for i=state.PocketSlots+1,#pockets do pockets[i].Root.Visible=false end
-		pocketTitle.Text="BUZUNAR • PATCH       "..used.." / "..state.PocketSlots
+		pocketTitle.Text="POCKET       "..used.." / "..state.PocketSlots
 		for _,entry in equipment do
 			local key=entry.Slot
 			local id=worn(key)
@@ -221,7 +221,7 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 			if id then
 				fill(slot,id,nil)
 			else
-				slot.Set(Icons.Item(entry.Hint),nil,nil)
+				slot.Set(iconOf(entry.Hint),nil,nil)
 				slot.Root.Picture.ImageTransparency=.82
 			end
 
@@ -237,7 +237,7 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 		local state = State.Current
 		local size = state.Capacity
 		local equipped = state.Loadout.Backpack and Config.BlackMarketById[state.Loadout.Backpack]
-		bagTitle.Text = if equipped then equipped.Name else "Fără rucsac"
+		bagTitle.Text = if equipped then equipped.Name else "No sports bag"
 		local packed,used,last=Config.Pack(state.Stacks)
 		bagCells=packed
 		capacity.Text = used.." / "..size
@@ -255,9 +255,9 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 					if id then
 						selected=nil
 						describe()
-						inspectItem(id,"GHIOZDAN")
+						inspectItem(id,"SPORTS BAG")
 						name.Text = Config.BlackMarketById[id].Name
-						hint.Text = "În ghiozdan   ×"..looseCount(id).."    •    Trage în container."
+						hint.Text = "In your bag   ×"..looseCount(id).."    •    Drag into the container."
 					end
 				end)
 			end
@@ -271,7 +271,7 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 			slot.Root.BackgroundTransparency=if locked then .65 else .2
 			if locked then slot.Set(Icons.UI.Lock,nil,nil)
 			else
-				fill(slot,id,if id and area==1 then looseCount(id) else nil)
+				fill(slot,id,if id and area==1 then state.Amounts[packed[index]] else nil)
 			end
 		end
 		for i=total+1,#bag do bag[i].Root.Visible=false end
@@ -356,7 +356,7 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 	remote.OnClientEvent:Connect(function(action,box,values,deadline,duration,caption,limit,sizes)
 		if action=="close" then window.Close()
 		elseif action=="error" then hint.Text=box
-		elseif action=="full" then hint.Text="Spațiu insuficient în ghiozdan."
+		elseif action=="full" then hint.Text="No room in your bag. Free some space first."
 		elseif action=="show" then
 			if gui:GetAttribute("SeasonOpen") or not player:GetAttribute("Playing") then remote:FireServer("close",box) return end
 			reveal(box,values,deadline,duration,caption,limit,sizes)

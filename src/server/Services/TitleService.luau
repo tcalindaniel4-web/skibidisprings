@@ -1,100 +1,91 @@
 --!strict
--- TitleService: buying the next Settlement title at the Biroul de Titluri (Triple T Motel).
--- The office's prompt opens the title window on the client; its Buy button sends BuyTitle,
--- which is accepted only shortly after the server opened the window and while the player is
--- still near the office.
+-- TitleService: buying the next Settlement title at the Title Office (Triple T Motel) or, from
+-- the laptop level on, at the player's own base. Rules: Core.Titles.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Format = require(ReplicatedStorage.Shared.Format)
+local Titles = require(script.Parent.Parent.Core.Titles)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
+local InventoryService = require(script.Parent.InventoryService)
 local WorldBuilder = require(script.Parent.WorldBuilder)
 
 local TitleService = {}
 
-local officeOpenedAt: { [Player]: number } = {}
+local offices: { BasePart } = {}
+local bought = Instance.new("BindableEvent")
+TitleService.Bought = bought.Event -- (player, level)
 
-local function tryBuyNextTitle(player: Player)
-	local data = DataService.Get(player)
-	if not data then
-		return
+local function allowed(player: Player, data: any): boolean
+	if data.SettlementLevel >= Config.BlackMarket.LaptopLevel and player:GetAttribute("Location") == "Settlement" then
+		return true
 	end
-	local nextLevel = data.SettlementLevel + 1
-	local title = Config.SettlementTitles[nextLevel]
-	if not title then
-		Remotes.Notify:FireClient(player, "Ai deja cel mai mare titlu!", "info")
-		return
-	end
-	if data.Rebirths < title.RebirthsRequired then
-		Remotes.Notify:FireClient(
-			player,
-			"„" .. title.Name .. "” cere Rebirth " .. title.RebirthsRequired .. ".",
-			"error"
-		)
-		return
-	end
-	-- TODO: check the stolen deed (title.DeedRarity) once the loot system exists.
-	if not DataService.Spend(player, title.Price) then
-		Remotes.Notify:FireClient(
-			player,
-			"„" .. title.Name .. "” costă " .. Format.Money(title.Price) .. ". Nu ai destui bani.",
-			"error"
-		)
-		return
-	end
-	DataService.Set(player, "SettlementLevel", nextLevel)
-	DataService.Save(player)
-	Remotes.Notify:FireClient(
-		player,
-		"Felicitări! Ai cumpărat titlul „" .. title.Name .. "” (nivel " .. nextLevel .. ").",
-		"success"
-	)
-end
-
-local function isNear(player: Player, office: BasePart): boolean
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not (root and root:IsA("BasePart")) then
 		return false
 	end
-	return (root.Position - office.Position).Magnitude <= Config.TitleOfficeReach + office.Size.Magnitude / 2
+	for _, office in offices do
+		if office.Parent and (root.Position - office.Position).Magnitude <= Config.TitleOfficeReach + office.Size.Magnitude / 2 then
+			return true
+		end
+	end
+	return false
+end
+
+local function stateFor(player: Player, data: any)
+	return { CanBuy = allowed(player, data), Quote = Titles.Quote(data, os.time()), Expansion = data.Expansion, Now = os.time() }
+end
+
+function TitleService.AddOffice(part: BasePart, prompt: ProximityPrompt)
+	table.insert(offices, part)
+	prompt.ActionText = "Open Title Office"
+	prompt.Triggered:Connect(function(player: Player)
+		local data = DataService.Get(player)
+		if data then
+			Remotes.OpenTitleOffice:FireClient(player, stateFor(player, data), true)
+		end
+	end)
 end
 
 function TitleService.Start()
 	local motel = WorldBuilder.GetMap("Motel")
 	local office = motel and motel:FindFirstChild("TitleOffice", true)
 	local prompt = office and office:FindFirstChildOfClass("ProximityPrompt")
-	if not (office and office:IsA("BasePart") and prompt) then
+	if office and office:IsA("BasePart") and prompt then
+		TitleService.AddOffice(office, prompt)
+	else
 		warn("[TitleService] Motel.TitleOffice is missing, is not a part, or has no ProximityPrompt")
-		return
 	end
-	prompt.ActionText = "Deschide biroul"
 
-	prompt.Triggered:Connect(function(player: Player)
-		if not DataService.Get(player) then
+	-- (level the player saw, request id) buys; no arguments asks for the current state.
+	Remotes.BuyTitle.OnServerEvent:Connect(function(player: Player, level: unknown, op: unknown)
+		local data = DataService.Get(player)
+		if not data then
 			return
 		end
-		officeOpenedAt[player] = os.clock()
-		Remotes.OpenTitleOffice:FireClient(player)
-	end)
-
-	Remotes.BuyTitle.OnServerEvent:Connect(function(player: Player)
-		local openedAt = officeOpenedAt[player]
-		if not openedAt or os.clock() - openedAt > Config.TitleOfficeWindow then
-			return
+		if level ~= nil then
+			if typeof(level) ~= "number" or typeof(op) ~= "string" then
+				return
+			end
+			if not allowed(player, data) then
+				Remotes.Notify:FireClient(player, "Go to the Title Office at Triple T Motel to buy a title.", "warning")
+				return
+			end
+			local result = Titles.Commit(data, level, op, os.time())
+			if result.Ok then
+				DataService.Refresh(player)
+				InventoryService.Push(player)
+				DataService.Save(player)
+				Remotes.Notify:FireClient(player, "New title: " .. tostring(result.Name) .. " (level " .. result.Level .. ")", "success")
+				bought:Fire(player, result.Level)
+			elseif result.Reason then
+				Remotes.Notify:FireClient(player, result.Reason, "error")
+			end
 		end
-		if not isNear(player, office) then
-			Remotes.Notify:FireClient(player, "Întoarce-te la Biroul de Titluri ca să cumperi.", "warning")
-			return
-		end
-		tryBuyNextTitle(player)
-	end)
-
-	Players.PlayerRemoving:Connect(function(player: Player)
-		officeOpenedAt[player] = nil
+		Remotes.OpenTitleOffice:FireClient(player, stateFor(player, data), false)
 	end)
 end
 

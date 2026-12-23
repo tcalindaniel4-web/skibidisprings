@@ -1,7 +1,7 @@
 --!strict
--- Inventory: the Inventar window (G), "Neon Heist" style.
---   Header: title, tabs (Toate / Arme / Unelte / Medicale / Pradă), money.
---   Left: Echipament around a block silhouette (Mască, Armură, Armă 1, Armă 2, Ghiozdan) and
+-- Inventory: the inventory window (G), "Neon Heist" style.
+--   Header: title, tabs (All / Weapons / Tools / Medical / Loot), money.
+--   Left: Equipment around a block silhouette (Mask, Armor, Weapon 1, Weapon 2, Sports Bag) and
 --   the pocket patch. Middle: the backpack card and grid (one place per stack). Right: details of
 --   the picked item, its stats and what you can do with it. Bottom: the hotbar.
 -- Pick an item, then an action. The server (InventoryService) checks every move.
@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Icons = require(ReplicatedStorage.Shared.Icons)
+local Guns = require(ReplicatedStorage.Shared.Items.Guns)
 local InventoryState = require(script.Parent.InventoryState)
 local Kit = require(script.Parent.Kit)
 local Theme = require(script.Parent.Theme)
@@ -24,22 +25,21 @@ local WINDOW = Vector2.new(1180, 640)
 local GRID_COLUMNS = 6
 local GRID_SLOT = 65
 local QUICK = Config.Inventory.QuickSlots
-local MEDICAL = { Bandage = true, Medkit = true }
 
 local TABS = {
-	{ Id = "All", Name = "Toate" },
-	{ Id = "Weapons", Name = "Arme" },
-	{ Id = "Tools", Name = "Unelte" },
-	{ Id = "Medical", Name = "Medicale" },
-	{ Id = "Loot", Name = "Pradă" },
+	{ Id = "All", Name = "All" },
+	{ Id = "Weapons", Name = "Weapons" },
+	{ Id = "Tools", Name = "Tools" },
+	{ Id = "Medical", Name = "Medical" },
+	{ Id = "Loot", Name = "Loot" },
 }
 
 local EQUIP = {
-	{ Slot = "Mask", Name = "Mască", Hint = "Mask" },
-	{ Slot = "Armor", Name = "Armură", Hint = "VestCommon" },
-	{ Slot = "Weapon1", Name = "Armă 1", Hint = "Pistol" },
-	{ Slot = "Weapon2", Name = "Armă 2", Hint = "SMG" },
-	{ Slot = "Backpack", Name = "Ghiozdan", Hint = "BagCity" },
+	{ Slot = "Mask", Name = "Mask", Hint = "Mask" },
+	{ Slot = "Armor", Name = "Armor", Hint = "VestCommon" },
+	{ Slot = "Weapon1", Name = "Weapon 1", Hint = "Pistol" },
+	{ Slot = "Weapon2", Name = "Weapon 2", Hint = "SMG" },
+	{ Slot = "Backpack", Name = "Sports Bag", Hint = "BagCity" },
 }
 
 local window: Kit.Window
@@ -64,14 +64,15 @@ end
 
 local function iconOf(id: string): string
 	local item = Config.BlackMarketById[id]
-	return (item and item.Sprite) or Icons.Item(id) or (if item then item.Icon else "❔")
+	return if item then Icons.Of(item) else "?"
 end
 
 local function rarityOf(id: string): (string, Color3)
 	local item = Config.BlackMarketById[id]
-	if item and item.Tint then return item.Tier,item.Tint end
-	local name = Config.Rarity(if item then item.Level else 0)
-	return name, Theme.Rarity[name]
+	if item then
+		return item.Tier, item.Tint
+	end
+	return "Common", Theme.Rarity.Common
 end
 
 local function slotKind(id: string): string?
@@ -82,36 +83,24 @@ end
 -- The small tag next to the name.
 local function kindName(id: string): string
 	local item = Config.BlackMarketById[id]
-	local kind = slotKind(id)
-	if kind == "Weapon" then
-		return "Armă"
-	elseif kind == "Armor" then
-		return "Armură"
-	elseif kind == "Mask" then
-		return "Mască"
-	elseif kind == "Backpack" then
-		return "Ghiozdan"
-	elseif MEDICAL[id] then
-		return "Medical"
-	elseif item and item.Category == "Weapons" then
-		return "Muniție"
-	elseif kind == "Upgrade" then
-		return "Patch"
-	end
-	if item and item.Category=="Loot" then return "Pradă" end
-	return "Unealtă"
+	return if slotKind(id) == "Weapon" then "Weapon" elseif item then item.Category else "Item"
 end
 
 local function matchesTab(id: string): boolean
 	local item = Config.BlackMarketById[id]
 	if currentTab == "All" or not item then
 		return true
-	elseif currentTab == "Medical" then
-		return MEDICAL[id] == true or item.Family=="Medical"
-	elseif currentTab == "Tools" then
-		return item.Family=="Unelte" or item.Category == "Tools" or item.Category == "Bags"
 	end
-	return item.Category == currentTab
+	local kind = item.Category
+	if currentTab == "Weapons" then
+		return kind == "Weapons" or kind == "Ammo" or kind == "Armor"
+	elseif currentTab == "Medical" then
+		return kind == "Medical" or kind == "Snacks"
+	elseif currentTab == "Tools" then
+		return kind == "Tools" or kind == "Keys" or kind == "Sports Bags" or kind == "Masks"
+	end
+	return kind ~= "Weapons" and kind ~= "Ammo" and kind ~= "Armor" and kind ~= "Medical" and kind ~= "Snacks"
+		and kind ~= "Tools" and kind ~= "Keys" and kind ~= "Sports Bags" and kind ~= "Masks"
 end
 
 local function equippedIn(id: string): { string }
@@ -153,23 +142,31 @@ local function statsOf(id: string): { { any } }
 	local item = Config.BlackMarketById[id]
 	local info = Config.ItemSlots[id] or {}
 	local stats = {}
+	if not item then
+		return stats
+	end
+	local gun = Guns.Get(id)
+	if gun then
+		table.insert(stats, { "Damage", gun.Body, 60, Theme.Colors.Red })
+	end
 	if info.Ammo then
-		table.insert(stats, { "Gloanțe", InventoryState.Ammo(id) or 0, 300, Theme.Colors.Sunset })
-	elseif item and item.Category == "Weapons" then
-		table.insert(stats, { "Gloanțe", InventoryState.Count(id) * Config.Inventory.BulletsPerAmmo, 300, Theme.Colors.Sunset })
+		table.insert(stats, { "Rounds", InventoryState.Ammo(id) or 0, 300, Theme.Colors.Sunset })
+	elseif item.AmmoType then
+		table.insert(stats, { "Rounds", InventoryState.Count(id) * Guns.Box(id), 300, Theme.Colors.Sunset })
 	end
 	if info.Armor then
-		table.insert(stats, { "Armură", info.Armor, 100, Theme.Colors.Cyan })
+		table.insert(stats, { "Armor", info.Armor, 100, Theme.Colors.Cyan })
 	end
-	if item and item.Slots then
-		table.insert(stats, { "Locuri", item.Slots, 42, Theme.Colors.Cyan })
+	if item.Slots then
+		table.insert(stats, { "Slots", item.Slots, 42, Theme.Colors.Cyan })
 	end
-	if info.Slot == "Quick" then
-		table.insert(stats, { "Bucăți", InventoryState.Count(id), 10, Theme.Colors.Success })
+	if item.Heal then
+		table.insert(stats, { "Health", item.Heal[1], 100, Theme.Colors.Success })
 	end
-	if item then
-		table.insert(stats, { "Nivel", item.Level, 10, Theme.Colors.Red })
+	if item.ArmorFix then
+		table.insert(stats, { "Repairs", item.ArmorFix, 100, Theme.Colors.Cyan })
 	end
+	table.insert(stats, { "Owned", InventoryState.Count(id), math.max(10, item.Stack), Theme.Colors.Success })
 	return stats
 end
 
@@ -234,7 +231,7 @@ local function block(parent: Instance, x: number, y: number, w: number, h: numbe
 end
 
 function Inventory.Mount()
-	window = Kit.window(Icons.UI.Bag .. "  Inventar", Theme.Colors.Red, WINDOW)
+	window = Kit.window(Icons.UI.Bag .. "  Inventory", Theme.Colors.Red, WINDOW)
 	local body = window.Body
 	local header = window.Header
 
@@ -243,7 +240,7 @@ function Inventory.Mount()
 	title.Size = UDim2.fromOffset(260, 34)
 	title.Position = UDim2.fromOffset(78, 8)
 	Kit.label({
-		Text = "Alege un obiect, apoi ce faci cu el",
+		Text = "Choose an item, then what to do with it",
 		TextSize = 13,
 		TextColor3 = Theme.Colors.Muted,
 		Position = UDim2.fromOffset(80, 40),
@@ -310,7 +307,7 @@ function Inventory.Mount()
 	}, moneyPill)
 
 	-- Column 1: equipment ------------------------------------------------------------
-	heading(body, "Echipament", 0, 0, 200)
+	heading(body, "Equipment", 0, 0, 200)
 	local equipCard = card(body, {
 		Name = "Equipment",
 		Position = UDim2.fromOffset(0, 26),
@@ -346,7 +343,7 @@ function Inventory.Mount()
 		end)
 		equipSlots[entry.Slot] = slot
 	end
-	-- The Ghiozdan label sits above its slot, between the legs' end and the slot.
+	-- The sports bag label sits above its slot, between the legs' end and the slot.
 	-- (smallLabel already placed it at y - 16.)
 
 	-- Pocket patch.
@@ -367,7 +364,7 @@ function Inventory.Mount()
 	Kit.corner(stitch, 10)
 	Kit.stroke(stitch, Theme.Colors.Pocket, 1.3, 0.35)
 	Kit.title({
-		Text = "Buzunar · patch",
+		Text = "Pocket",
 		TextSize = 13,
 		TextColor3 = Theme.Colors.Pocket,
 		Position = UDim2.fromOffset(16, 12),
@@ -382,7 +379,7 @@ function Inventory.Mount()
 	local pocketLayout = Kit.list(pocketRow, 8, true)
 	pocketLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	Kit.label({
-		Text = "Ce ai în buzunar nu ocupă loc în ghiozdan",
+		Text = "Items in the pocket take no bag space",
 		TextSize = 12,
 		TextColor3 = Theme.Colors.Muted,
 		TextXAlignment = Enum.TextXAlignment.Center,
@@ -392,7 +389,7 @@ function Inventory.Mount()
 	local pocketSlots: { Kit.Slot } = {}
 
 	-- Column 2: backpack --------------------------------------------------------------
-	heading(body, "Ghiozdan", 316, 0, 200)
+	heading(body, "Sports Bag", 316, 0, 200)
 	local placesLabel = headingRight(body, 616, 0, 200)
 	local bagCard = Kit.panel({
 		Name = "BagCard",
@@ -467,7 +464,7 @@ function Inventory.Mount()
 	end
 
 	-- Column 3: details ---------------------------------------------------------------
-	heading(body, "Detalii", 832, 0, 160)
+	heading(body, "Details", 832, 0, 160)
 	local rarityTop = Kit.make("TextLabel", {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromOffset(1132, 0),
@@ -581,7 +578,7 @@ function Inventory.Mount()
 		BackgroundColor3 = Theme.Colors.Edge,
 		BackgroundTransparency = 0.75,
 	}, body)
-	heading(body, "Bara rapidă", 0, 450, 200)
+	heading(body, "Hotbar", 0, 450, 200)
 	local quickRow = Kit.make("Frame", {
 		Position = UDim2.fromOffset(0, 474),
 		Size = UDim2.fromOffset(0, 60),
@@ -637,9 +634,9 @@ function Inventory.Mount()
 	hintKey("1")
 	hintText("–")
 	hintKey("5")
-	hintText("Alege", true)
+	hintText("Choose", true)
 	hintKey("G")
-	hintText("Închide")
+	hintText("Close")
 
 	-- Actions -------------------------------------------------------------------------
 	local function act(action: string, a: any?, b: any?)
@@ -665,25 +662,25 @@ function Inventory.Mount()
 
 		if kind == "Weapon" then
 			if loose > 0 and loadout.Weapon1 ~= id then
-				add("Pune pe Arma 1", function()
+				add("Equip as Weapon 1", function()
 					act("equip", "Weapon1", id)
 				end)
 			end
 			if loose > 0 and loadout.Weapon2 ~= id then
-				add("Pune pe Arma 2", function()
+				add("Equip as Weapon 2", function()
 					act("equip", "Weapon2", id)
 				end)
 			end
 			for _, slot in worn do
-				add(if slot == "Weapon1" then "Scoate Arma 1" else "Scoate Arma 2", function()
+				add(if slot == "Weapon1" then "Unequip Weapon 1" else "Unequip Weapon 2", function()
 					act("unequip", slot)
 				end)
 			end
 		elseif kind == "Armor" or kind == "Backpack" or kind == "Mask" then
 			local NAMES = {
-				Armor = { "Îmbracă vesta", "Scoate vesta" },
-				Backpack = { "Pune-l în spate", "Scoate rucsacul" },
-				Mask = { "Pune masca", "Scoate masca" },
+				Armor = { "Wear vest", "Take off vest" },
+				Backpack = { "Wear bag", "Take off bag" },
+				Mask = { "Wear mask", "Take off mask" },
 			}
 			if #worn > 0 then
 				add(NAMES[kind][2], function()
@@ -697,11 +694,11 @@ function Inventory.Mount()
 		elseif kind == "Quick" then
 			local index = quickIndexOf(id)
 			if index then
-				add("Scoate de pe bară", function()
+				add("Remove from hotbar", function()
 					act("unquick", index)
 				end)
 			else
-				add("Pe bara rapidă", function()
+				add("Put on hotbar", function()
 					local free = QUICK
 					for i = 1, QUICK do
 						if not InventoryState.Current.Loadout.Quick[tostring(i)] then
@@ -715,23 +712,23 @@ function Inventory.Mount()
 		end
 		if kind ~= "Upgrade" and (loose > 0 or pocketHas(id)) then
 			if pocketHas(id) then
-				add("Din buzunar", function()
+				add("Out of pocket", function()
 					act("unpocket", id)
 				end)
 			elseif Config.Area(id)==1 then
-				add("În buzunar", function()
+				add("To pocket", function()
 					act("pocket", id)
 				end)
 			end
 		end
 
-		if (Config.Area(id)>1 or Config.BlackMarketById[id].LootOnly) and loose>0 and not pocketHas(id) then
+		if loose > 0 and not pocketHas(id) then
 			if confirming then
 				table.clear(list)
-				add("Confirmă eliminarea ×1", function() act("discardLarge",id) end)
-				add("Anulează", function() buildActions(id) end)
+				add("Confirm: destroy 1", function() act("discardLarge",id) end)
+				add("Cancel", function() buildActions(id) end)
 			else
-				add("Elimină ×1", function() buildActions(id,true) end)
+				add("Destroy 1", function() buildActions(id,true) end)
 			end
 		end
 
@@ -826,7 +823,7 @@ function Inventory.Mount()
 			local slot = equipSlots[entry.Slot]
 			fillSlot(slot, id, nil)
 			if not id then
-				slot.Set(Icons.Item(entry.Hint), nil, nil)
+				slot.Set(iconOf(entry.Hint), nil, nil)
 				local picture = slot.Root:FindFirstChild("Picture") :: ImageLabel
 				picture.ImageTransparency = 0.82
 			end
@@ -850,28 +847,28 @@ function Inventory.Mount()
 			if id then
 				used += 1
 			end
-			fillSlot(slot, id, if id then looseCount(id) else nil)
+			fillSlot(slot, id, if id then math.min(looseCount(id), Config.BlackMarketById[id].Stack) else nil)
 		end
 		pocketCount.Text = used .. " / " .. state.PocketSlots
 		pocketCount.TextColor3 = Theme.Colors.Pocket
 
 		-- Backpack card: what you wear and the next bigger one.
 		local bag = loadout.Backpack and Config.BlackMarketById[loadout.Backpack]
-		Kit.setIcon(bagIcon, if bag then iconOf(bag.Id) else Icons.Item("BagSchool"), if bag then 0 else 0.7)
-		bagName.Text = Kit.upper(if bag then bag.Name else "Fără rucsac")
+		Kit.setIcon(bagIcon, if bag then iconOf(bag.Id) else iconOf("BagSchool"), if bag then 0 else 0.7)
+		bagName.Text = Kit.upper(if bag then bag.Name else "No sports bag")
 		local nextBag = nil
 		for _, item in Config.BlackMarket.Items do
-			if item.Category == "Bags" and item.Slots and item.Slots > state.Capacity then
+			if item.Slots and item.Price and item.Slots > state.Capacity then
 				if not nextBag or item.Slots < nextBag.Slots then
 					nextBag = item
 				end
 			end
 		end
-		bagNext.Text = state.Capacity .. " locuri"
-			.. (if nextBag then " · următorul: " .. nextBag.Name .. " (+" .. (nextBag.Slots - state.Capacity) .. ")" else " · cel mai mare")
+		bagNext.Text = state.Capacity .. " slots"
+			.. (if nextBag then " · next: " .. nextBag.Name .. " (+" .. (nextBag.Slots - state.Capacity) .. ")" else " · the largest")
 		local packed, used, last = Config.Pack(state.Stacks)
 		cells = packed
-		placesLabel.Text = used .. " / " .. state.Capacity .. " LOCURI"
+		placesLabel.Text = used .. " / " .. state.Capacity .. " SLOTS"
 		local ratio = if state.Capacity > 0 then math.clamp(used / state.Capacity, 0, 1) else 0
 		Kit.tween(capFill, Theme.Tweens.Normal, { Size = UDim2.fromScale(ratio, 1) })
 		capFill.BackgroundColor3 = if ratio >= 1 then Theme.Colors.Red else Theme.Colors.Cyan
@@ -912,7 +909,7 @@ function Inventory.Mount()
 			else
 				picture.Size = UDim2.fromScale(0.8, 0.8)
 				slot.Root.BackgroundTransparency = 0.2
-				fillSlot(slot, id, if id and area==1 then looseCount(id) else nil)
+				fillSlot(slot, id, if id and area == 1 then state.Amounts[cell] else nil)
 				if id and not matchesTab(id) then
 					picture.ImageTransparency = 0.8
 				end
@@ -943,7 +940,7 @@ function Inventory.Mount()
 			rarityTop.Visible = true
 			rarityTop.Text = Kit.upper(rarityName)
 			rarityTop.TextColor3 = color
-			description.Text = (if item.Width then item.Width.."×"..item.Height.." • " else "") .. item.Text
+			description.Text = (if item.Width > 0 then item.Width .. " × " .. item.Height .. "  ·  " else "") .. item.Text
 			for index, stat in statsOf(selectedId) do
 				if index <= 3 then
 					statRow(stat, index)
@@ -953,10 +950,10 @@ function Inventory.Mount()
 		else
 			Kit.setIcon(heroIcon, Icons.UI.Bag, 0.75)
 			heroGlow.Visible = false
-			nameLabel.Text = "NIMIC ALES"
+			nameLabel.Text = "NOTHING CHOSEN"
 			kindTag.Visible = false
 			rarityTop.Visible = false
-			description.Text = "Apasă pe un obiect din ghiozdan, buzunar sau echipament."
+			description.Text = "Choose an item in your bag, pocket or equipment."
 			clearActions()
 		end
 	end

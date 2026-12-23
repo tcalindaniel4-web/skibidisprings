@@ -204,7 +204,7 @@ local function showHint(on: boolean)
 		label.TextColor3 = Color3.fromRGB(246, 243, 255)
 		label.Font = Enum.Font.GothamBold
 		label.TextSize = 15
-		label.Text = "W/S accelerează · A/D virează · Space frâna de mână · F cobori"
+		label.Text = "W/S drive · A/D steer · Space handbrake · F get out"
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 15)
 		corner.Parent = label
@@ -244,8 +244,8 @@ local function setDriving(car: any)
 		local high = Enum.ContextActionPriority.High.Value + 10
 		ContextActionService:BindActionAtPriority("CarHandbrake", onHandbrake, true, high, Enum.KeyCode.Space, Enum.KeyCode.ButtonX)
 		ContextActionService:BindActionAtPriority("CarExit", onExit, true, high, Enum.KeyCode.F, Enum.KeyCode.ButtonB)
-		ContextActionService:SetTitle("CarHandbrake", "Frână")
-		ContextActionService:SetTitle("CarExit", "Coboară")
+		ContextActionService:SetTitle("CarHandbrake", "Brake")
+		ContextActionService:SetTitle("CarExit", "Get out")
 		ContextActionService:SetPosition("CarHandbrake", UDim2.new(1, -170, 1, -160))
 		ContextActionService:SetPosition("CarExit", UDim2.new(1, -95, 1, -230))
 		showHint(true)

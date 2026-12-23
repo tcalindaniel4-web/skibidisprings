@@ -1,0 +1,10 @@
+{
+  "name": "SkibidiSpringsTests",
+  "servePlaceIds": [0],
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Server": { "Core": { "$path": "src/server/Core" }, "$className": "Folder" } },
+    "ServerStorage": { "Tests": { "$path": "tests" } }
+  }
+}

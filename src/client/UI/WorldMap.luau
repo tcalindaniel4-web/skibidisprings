@@ -12,9 +12,9 @@ local Theme = require(script.Parent.Theme)
 local WorldMap = {}
 
 local DESTINATIONS = {
-	{ Id = "Motel", Icon = "🏨", Color = Theme.Colors.Sunset, Text = "Hub-ul de start: Black Market și Biroul de Titluri." },
-	{ Id = "City", Icon = "🌆", Color = Theme.Colors.Pink, Text = "Jefuiește case, magazine și bănci. PvP liber." },
-	{ Id = "Settlement", Icon = "🏡", Color = Theme.Colors.Success, Text = "Baza ta: fermă, laborator, apărare." },
+	{ Id = "Motel", Icon = "🏨", Color = Theme.Colors.Sunset, Text = "Your home base: Black Market and Title Office." },
+	{ Id = "City", Icon = "🌆", Color = Theme.Colors.Pink, Text = "Rob homes, stores and banks. Open PvP." },
+	{ Id = "Settlement", Icon = "🏡", Color = Theme.Colors.Success, Text = "Your base: farm, Aura Factory, defense." },
 }
 
 local SQUAD_MODES = {
@@ -27,7 +27,7 @@ local WINDOW = Vector2.new(780, 400)
 
 type OpenInfo = { Current: string?, SettlementUnlocked: boolean }
 
--- A white pill at the bottom of a card ("Ești aici", "Mergi aici", what unlocks it...).
+-- A white pill at the bottom of a card ("You are here", "Travel", what unlocks it...).
 local function pill(parent: Instance): TextLabel
 	local label = Kit.make("TextLabel", {
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -51,7 +51,7 @@ function WorldMap.Mount()
 	local openEvent = remotes:WaitForChild("OpenWorldMap") :: RemoteEvent
 	local travel = remotes:WaitForChild("Travel") :: RemoteEvent
 
-	local window = Kit.window("🗺️  Harta lumii", Theme.Colors.Cyan, WINDOW)
+	local window = Kit.window("🗺️  World Map", Theme.Colors.Cyan, WINDOW)
 
 	-- Step 1: destination cards ------------------------------------------------------
 	local cards = Kit.make("Frame", {
@@ -76,7 +76,7 @@ function WorldMap.Mount()
 	}, squad)
 	Kit.textStroke(squadTitle, 2)
 	Kit.label({
-		Text = "Cu cât ești mai singur, cu atât începi cu un Nivel Criminal mai mare.",
+		Text = "The smaller your squad, the higher your starting Criminal Level.",
 		FontFace = Theme.Fonts.Bold,
 		TextColor3 = Theme.Colors.Muted,
 		TextSize = 15,
@@ -92,7 +92,7 @@ function WorldMap.Mount()
 	Kit.list(squadRow, 16, true, Enum.HorizontalAlignment.Center)
 
 	local back = Kit.button({
-		Text = "Înapoi",
+		Text = "Back",
 		Color = Theme.Colors.PanelLighter,
 		Size = UDim2.fromOffset(150, 46),
 		TextSize = Theme.TextSize.Body,
@@ -140,7 +140,7 @@ function WorldMap.Mount()
 		}, card)
 		Kit.textStroke(name, 2.5)
 		local start = Kit.label({
-			Text = "Nivel Criminal de start: " .. Config.CriminalStartLevel[mode.Id],
+			Text = "Starting Criminal Level: " .. Config.CriminalStartLevel[mode.Id],
 			TextSize = 14,
 			TextXAlignment = Enum.TextXAlignment.Center,
 			Position = UDim2.fromOffset(0, 92),
@@ -155,7 +155,7 @@ function WorldMap.Mount()
 			if stroke then
 				stroke.Transparency = 0.6
 			end
-			pill(card).Text = "🔒 În curând"
+			pill(card).Text = "🔒 Coming soon"
 		end
 
 		card.Activated:Connect(function()
@@ -237,11 +237,11 @@ function WorldMap.Mount()
 			cover.Visible = locked
 			icon.TextTransparency = if locked then 0.5 else 0
 			if locked then
-				badge.Text = "🔒 Necesită titlu"
+				badge.Text = "🔒 Needs a title"
 			elseif here then
-				badge.Text = "📍 Ești aici"
+				badge.Text = "📍 You are here"
 			else
-				badge.Text = "Mergi aici"
+				badge.Text = "Travel"
 			end
 			badge.BackgroundColor3 = if here then Theme.Colors.Gold else Color3.new(1, 1, 1)
 			outline.Color = if here then Theme.Colors.Gold else Theme.Colors.Outline

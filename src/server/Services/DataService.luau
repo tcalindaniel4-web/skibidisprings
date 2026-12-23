@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Migration = require(script.Parent.Parent.Core.Migration)
 
 local DataService = {}
 
@@ -49,6 +50,7 @@ local function reconcile(data: { [string]: any }): { [string]: any }
 			data[key] = value
 		end
 	end
+	Migration.Run(data) -- old item keys and sizes; the first bag is kept in data.Before
 	return data
 end
 
@@ -127,7 +129,7 @@ local function syncAttributes(player: Player, profile: Profile)
 
 	local leaderstats = player:FindFirstChild("leaderstats")
 	if leaderstats then
-		local money = leaderstats:FindFirstChild("Bani") :: IntValue?
+		local money = leaderstats:FindFirstChild("Cash") :: IntValue?
 		if money then
 			money.Value = data.Money
 		end
@@ -143,10 +145,10 @@ local function onPlayerAdded(player: Player)
 				"[DataService] DataStore unavailable. Using temporary data (not saved). "
 					.. "Enable 'Studio Access to API Services' in Game Settings > Security to save."
 			)
-			data = defaultData()
+			data = reconcile(defaultData())
 			temporary = true
 		else
-			player:Kick("Nu am putut încărca datele tale. Te rugăm să reintri.")
+			player:Kick("Your progress could not be loaded. Please rejoin.")
 			return
 		end
 	end
@@ -157,7 +159,7 @@ local function onPlayerAdded(player: Player)
 	local leaderstats = Instance.new("Folder")
 	leaderstats.Name = "leaderstats"
 	local money = Instance.new("IntValue")
-	money.Name = "Bani"
+	money.Name = "Cash"
 	money.Parent = leaderstats
 	leaderstats.Parent = player
 
@@ -233,11 +235,11 @@ function DataService.AddItem(player: Player, id: string, count: number)
 	inventory[id] = if amount > 0 then amount else nil
 end
 
--- Marks a Black Market item as researched (permanent).
-function DataService.Unlock(player: Player, id: string)
+-- Shows the current values after a service changed the profile through a Core module.
+function DataService.Refresh(player: Player)
 	local profile = profiles[player]
 	if profile then
-		profile.Data.Unlocked[id] = true
+		syncAttributes(player, profile)
 	end
 end
 

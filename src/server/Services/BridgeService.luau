@@ -44,8 +44,8 @@ local function setupBridge(model: Model)
 	local closeToken = 0
 
 	local closePrompt = Instance.new("ProximityPrompt")
-	closePrompt.ActionText = "Închide podul"
-	closePrompt.ObjectText = "Barieră poliție"
+	closePrompt.ActionText = "Close the bridge"
+	closePrompt.ObjectText = "Police barrier"
 	closePrompt.HoldDuration = 1
 	closePrompt.MaxActivationDistance = 10
 	closePrompt.RequiresLineOfSight = false
@@ -75,12 +75,12 @@ local function setupBridge(model: Model)
 	local function close(player: Player)
 		local now = os.clock()
 		if now < closedUntil then
-			Remotes.Notify:FireClient(player, bridgeName .. " este deja închis.", "info")
+			Remotes.Notify:FireClient(player, bridgeName .. " is already closed.", "info")
 			return
 		end
 		local wait = settings.Cooldown - (now - lastClosed)
 		if wait > 0 then
-			Remotes.Notify:FireClient(player, "Bariera se poate închide din nou peste " .. math.ceil(wait) .. " s.", "error")
+			Remotes.Notify:FireClient(player, "The barrier can close again in " .. math.ceil(wait) .. " s.", "error")
 			return
 		end
 		lastClosed = now
@@ -91,7 +91,7 @@ local function setupBridge(model: Model)
 		wall.CanCollide = true
 		breakPrompt.Enabled = true
 		model:SetAttribute("Closed", true)
-		notifyCity("🚨 Poliția a închis " .. bridgeName .. " pentru " .. settings.CloseTime .. " de secunde!")
+		notifyCity("🚨 Police closed " .. bridgeName .. " for " .. settings.CloseTime .. " seconds!")
 
 		-- flashing warning lights while closed
 		task.spawn(function()
@@ -112,7 +112,7 @@ local function setupBridge(model: Model)
 
 	closePrompt.Triggered:Connect(function(player: Player)
 		if not canClose(player) then
-			Remotes.Notify:FireClient(player, "Doar poliția poate închide podul.", "error")
+			Remotes.Notify:FireClient(player, "Only the police can close the bridge.", "error")
 			return
 		end
 		close(player)

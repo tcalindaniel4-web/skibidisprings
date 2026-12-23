@@ -36,22 +36,23 @@ Theme.Colors = {
 	Locked = Color3.fromRGB(70, 58, 100),
 	Pocket = Color3.fromRGB(255, 110, 220), -- stitching of the pocket patch
 
-	-- Name colors of the roles (design doc: Civil white, Criminal red, Polițist blue).
+	-- Name colors of the roles (civilian white, criminal red, police blue).
 	Civil = Color3.fromRGB(240, 240, 245),
 	Criminal = Color3.fromRGB(255, 42, 61),
 	Police = Color3.fromRGB(70, 140, 255),
 }
 
--- Rarity colors (Config.Rarity): the line at the bottom of a slot and the card tags.
+-- Rarity colors: the line at the bottom of a slot and the card tags.
 Theme.Rarity = {
-	Comun = Color3.fromRGB(195, 178, 230),
-	Rar = Color3.fromRGB(53, 208, 255),
-	Epic = Color3.fromRGB(208, 75, 255),
-	Legendar = Color3.fromRGB(255, 200, 61),
+	Common = Color3.fromHex("D4D0E6"),
+	Uncommon = Color3.fromHex("72F120"),
+	Epic = Color3.fromHex("DD66FF"),
+	Legendary = Color3.fromHex("FFD500"),
+	Exotic = Color3.fromHex("FF454E"),
 }
 
 local BODY = "rbxasset://fonts/families/BuilderSans.json"
-local DISPLAY = "rbxasset://fonts/families/Montserrat.json" -- full Romanian diacritics (ă â î ș ț)
+local DISPLAY = "rbxasset://fonts/families/Montserrat.json"
 Theme.Fonts = {
 	Regular = Font.new(BODY, Enum.FontWeight.Medium), -- descriptions
 	Bold = Font.new(BODY, Enum.FontWeight.Bold), -- labels, small text

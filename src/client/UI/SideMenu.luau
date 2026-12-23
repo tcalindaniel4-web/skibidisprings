@@ -25,7 +25,7 @@ export type MenuItem = {
 	Icon: string, -- image ("rbxassetid://") or emoji
 	Color: Color3,
 	Action: string?, -- name of an InputAction in ReplicatedStorage.Inputs.MenuContext
-	OnClick: (() -> ())?, -- nil = not built yet ("în curând")
+	OnClick: (() -> ())?, -- nil = not built yet ("coming soon")
 }
 
 local menuContext: Instance? = nil
@@ -109,7 +109,7 @@ local function buildBar(column: Frame, item: MenuItem, order: number)
 		if item.OnClick then
 			item.OnClick()
 		else
-			Toasts.Show(item.Name .. " vine într-un update viitor.", "warning")
+			Toasts.Show(item.Name .. " opens in a later update.", "warning")
 		end
 	end
 	button.Activated:Connect(activate)
@@ -147,7 +147,7 @@ function SideMenu.Mount(gui: ScreenGui, items: { MenuItem })
 	local pinned=false
 	local function show(open: boolean)
 		column.Visible=open
-		toggle.Text=if open then "×   ÎNCHIDE" else caption
+		toggle.Text=if open then "×   CLOSE" else caption
 		gui:SetAttribute("MenuExpanded",open)
 	end
 	toggle.Activated:Connect(function()

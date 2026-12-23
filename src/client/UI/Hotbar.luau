@@ -1,6 +1,6 @@
 --!strict
 -- Hotbar: the bottom-center HUD ("Neon Heist" style).
---   The name of what you hold, Viață (health) and Armură (armor) bars, the hotbar keys 1-5
+--   The name of what you hold, health and armor bars, the hotbar keys 1-5
 --   (1-2 weapons, 3-5 medical items / thief tools), the pocket patch and the ammo counter.
 -- Keys 1-5 (HotbarContext) pick a slot; L1/R1 on a gamepad step through them; on touch you tap.
 -- What sits where comes from InventoryState (the server decides); the selection is local.
@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Guns = require(ReplicatedStorage.Shared.Items.Guns)
 local Icons = require(ReplicatedStorage.Shared.Icons)
 local InventoryState = require(script.Parent.InventoryState)
 local Kit = require(script.Parent.Kit)
@@ -22,16 +23,16 @@ local player = Players.LocalPlayer
 local SLOT = 48
 local POCKET_SLOT = 38
 local HOTBAR_KEYS = 2 + Config.Inventory.QuickSlots
-local EMPTY_HINT = { "Armă 1", "Armă 2", "Rapid", "Rapid", "Rapid" }
+local EMPTY_HINT = { "Weapon 1", "Weapon 2", "Quick", "Quick", "Quick" }
 
 Hotbar.OpenInventory = nil :: (() -> ())?
 
 local function rarityColor(id: string): Color3?
 	local item = Config.BlackMarketById[id]
-	return if item then item.Tint or Theme.Rarity[Config.Rarity(item.Level)] else nil
+	return if item then item.Tint else nil
 end
 
--- A labelled bar (Viață / Armură). Returns a setter (value, max).
+-- A labelled bar (health / armor). Returns a setter (value, max).
 local function statBar(parent: Instance, name: string, icon: string, color: Color3, order: number): (number, number) -> ()
 	local holder = Kit.make("Frame", {
 		Name = name,
@@ -128,7 +129,7 @@ function Hotbar.Mount(gui: ScreenGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 	}, bars)
 	Kit.textStroke(name, 2)
-	local setHealth = statBar(bars, "Viata", "❤️", Theme.Colors.Red, 2)
+	local setHealth = statBar(bars, "Health", "❤️", Theme.Colors.Red, 2)
 	local setArmor = statBar(bars, "Armura", "🛡️", Theme.Colors.Cyan, 1)
 	local gearScale = Kit.make("UIScale", {}, holder)
 	local statScale = Kit.make("UIScale", {}, bars)
@@ -251,7 +252,7 @@ function Hotbar.Mount(gui: ScreenGui)
 			local id = InventoryState.HotbarItem(index)
 			local item = id and Config.BlackMarketById[id]
 			if item and id then
-				slot.Set(item.Sprite or Icons.Item(id) or item.Icon, if index > 2 then InventoryState.Count(id) else nil, rarityColor(id))
+				slot.Set(Icons.Of(item), if index > 2 then InventoryState.Count(id) else nil, rarityColor(id))
 			else
 				slot.Set(nil, nil, nil)
 			end
@@ -274,37 +275,38 @@ function Hotbar.Mount(gui: ScreenGui)
 			local id = state.Loadout.Pocket[tostring(index)]
 			local item = id and Config.BlackMarketById[id]
 			if item and id then
-				slot.Set(item.Sprite or Icons.Item(id) or item.Icon, InventoryState.Count(id), rarityColor(id))
+				slot.Set(Icons.Of(item), math.min(InventoryState.Count(id), item.Stack), rarityColor(id))
 			else
 				slot.Set(nil, nil, nil)
 			end
 		end
 
 		local selectedId = InventoryState.HotbarItem(InventoryState.Selected)
-		ammoValue.TextSize = if selectedId=="AssaultRifle" then 19 else 38
+		local gun = Guns.Get(selectedId)
+		ammoValue.TextSize = if gun then 19 else 38
 		ammo.Visible = selectedId ~= nil
 		local selectedItem = selectedId and Config.BlackMarketById[selectedId]
 		if selectedItem and selectedId then
 			heldText.Text = Kit.upper(selectedItem.Name)
 			local bullets = InventoryState.Ammo(selectedId)
-			if selectedId == "AssaultRifle" then
+			if gun then
 				local p = game:GetService("Players").LocalPlayer
 				local mag = p:GetAttribute("AKMag") or 0
-				heldText.Text = if p:GetAttribute("AKTest") and InventoryState.Selected==1 then "AK  •  TEST" else "AK"
+				if p:GetAttribute("AKTest") and InventoryState.Selected==1 then heldText.Text = "AK  •  TEST" end
 				ammoValue.Text = tostring(mag).." / "..tostring(p:GetAttribute("AKReserve") or 0)
 				ammoValue.TextColor3 = if mag>0 then Theme.Colors.Text else Theme.Colors.Red
-				ammoCaption.Text = if p:GetAttribute("AKReload") then "ÎNCARCĂ…" elseif mag==0 then "R • REÎNCARCĂ" else "GLOANȚE"
+				ammoCaption.Text = if p:GetAttribute("AKReload") then "RELOADING…" elseif mag==0 then "R • RELOAD" else "ROUNDS"
 			elseif bullets then
 				ammoValue.Text = tostring(bullets)
 				ammoValue.TextColor3 = if bullets > 0 then Theme.Colors.Text else Theme.Colors.Red
-				ammoCaption.Text = "GLOANȚE"
+				ammoCaption.Text = "ROUNDS"
 			else
 				ammoValue.Text = "×" .. InventoryState.Count(selectedId)
 				ammoValue.TextColor3 = Theme.Colors.Text
-				ammoCaption.Text = "BUCĂȚI"
+				ammoCaption.Text = "OWNED"
 			end
 		else
-			heldText.Text = Kit.upper("Mâini goale · " .. EMPTY_HINT[InventoryState.Selected])
+			heldText.Text = Kit.upper("Empty hands · " .. EMPTY_HINT[InventoryState.Selected])
 			ammoValue.Text = ""
 			ammoCaption.Text = ""
 		end

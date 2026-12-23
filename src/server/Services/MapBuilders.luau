@@ -517,7 +517,7 @@ local ISLANDS = {
 			["2,4"] = L("Armurerie Vest", 44, 36, 16, Color3.fromRGB(120, 120, 110), ORANGE, "🔫", "mediu"),
 			["0,5"] = L("Bijuterii Vest", 46, 38, 20, Color3.fromRGB(200, 240, 255), CYAN, "💎", "mare"),
 			["1,5"] = L("Boutique Flamingo", 44, 36, 16, Color3.fromRGB(255, 182, 193), PINK, "👟", "mic"),
-			["2,5"] = L("Bancomat Plajă", 14, 10, 10, SHOP, GOLD, "🏧", "mic"),
+			["2,5"] = L("Beach ATM", 14, 10, 10, SHOP, GOLD, "🏧", "mic"),
 		},
 	},
 	{
@@ -525,7 +525,7 @@ local ISLANDS = {
 		Columns = 2, Rows = 4, Boulevard = 2,
 		MaxHeight = 70,
 		Landmarks = {
-			["0,0"] = L("Secția de Poliție", 70, 60, 26, Color3.fromRGB(70, 110, 200), BLUE, "👮", "politie"),
+			["0,0"] = L("Police Station", 70, 60, 26, Color3.fromRGB(70, 110, 200), BLUE, "👮", "politie"),
 			["1,0"] = L("Muzeul Brainrot", 76, 60, 30, Color3.fromRGB(230, 220, 200), PURPLE, "🖼️", "mare"),
 			["1,2"] = L("Spitalul Skibidi", 64, 54, 40, Color3.fromRGB(245, 245, 245), Color3.fromRGB(255, 40, 40)),
 			["1,3"] = L("Farmacia Palm", 40, 32, 14, SHOP, Color3.fromRGB(60, 255, 120), "💊", "mic"),
@@ -558,7 +558,7 @@ local ISLANDS = {
 			["1,3"] = L("Moda Skibidi", 48, 40, 22, Color3.fromRGB(240, 200, 230), PINK, "👔", "mediu"),
 			["2,3"] = L("Bijuterii Est", 50, 42, 24, Color3.fromRGB(200, 240, 255), CYAN, "💎", "mare"),
 			["1,4"] = L("Bancomat Centru", 14, 10, 10, SHOP, GOLD, "🏧", "mic"),
-			["0,5"] = L("Benzinăria Sunset", 44, 34, 12, Color3.fromRGB(255, 210, 170), ORANGE, "⛽", "mic"),
+			["0,5"] = L("Sunset Gas Station", 44, 34, 12, Color3.fromRGB(255, 210, 170), ORANGE, "⛽", "mic"),
 			["2,5"] = L("Cafeneaua Port", 40, 32, 14, Color3.fromRGB(200, 160, 120), ORANGE, "☕", "mic"),
 		},
 	},
@@ -908,7 +908,7 @@ local function buildNaturalHill(map: Instance, c: Vector3, rng: Random): Vector3
 
 	-- villas: three terraced rows on the hill, visited by one serpentine road
 	local villas = folder(model, "Villas")
-	local names = { "Vila Aristocrat", "Vila Lavandă", "Cabana Belvedere", "Vila Flamingo", "Vila Coral", "Vila Sunset", "Vila Miramar", "Vila Orhideea", "Vila Panorama" }
+	local names = { "Aristocrat Villa", "Lavender Villa", "Belvedere Lodge", "Flamingo Villa", "Coral Villa", "Sunset Villa", "Miramar Villa", "Orchid Villa", "Panorama Villa" }
 	local rows = {
 		{ z = -140, xs = { -170, 10, 190 } },
 		{ z = -290, xs = { 170, -10, -190 } },
@@ -1444,7 +1444,7 @@ local function buildIsland(map: Instance, c: Vector3, island, rng: Random): (num
 				end
 			elseif island.Construction == key then
 				constructionSite(buildings, ground, if corner then 76 else nil)
-				robZone(ground + Vector3.new(0, 45, 0), "Șantier", "🏗️", "mic")
+				robZone(ground + Vector3.new(0, 45, 0), "Construction Site", "🏗️", "mic")
 			elseif cfg and cfg.Empty[key] then
 				-- a Blender plaza (Neon Strip: the underground garage entrance)
 			elseif isPark then
@@ -1625,14 +1625,14 @@ local function exitBridge(parent: Instance, index: number, name: string, start: 
 	local look = CFrame.lookAt(start, finish)
 	part(model, { Name = "EndBlock", Size = Vector3.new(ROAD + 4, 8, 3), CFrame = look * CFrame.new(0, 4, -length - 2), Color = Color3.fromRGB(240, 60, 60), Material = Enum.Material.Neon })
 	local gate = part(model, { Name = "ExitGate", Size = Vector3.new(ROAD - 2, 14, 2), CFrame = look * CFrame.new(0, 7, -length + 20), Color = Color3.fromRGB(255, 200, 0), Material = Enum.Material.Neon, Transparency = 0.4, CanCollide = false })
-	label(gate, "Ieșire " .. index .. " • " .. name, Color3.fromRGB(255, 220, 80))
+	label(gate, "Exit " .. index .. " • " .. name, Color3.fromRGB(255, 220, 80))
 	local wall = part(model, { Name = "BarrierWall", Size = Vector3.new(ROAD + 7, 14, 2), CFrame = look * CFrame.new(0, 7, -length + 90), Color = Color3.fromRGB(230, 30, 30), Material = Enum.Material.DiamondPlate, Transparency = 1, CanCollide = false })
 	wall:SetAttribute("Bridge", index)
 	for _, side in { -1, 1 } do
 		part(model, { Name = "BarrierPost", Size = Vector3.new(2, 8, 2), CFrame = look * CFrame.new(side * (ROAD / 2 + 2.5), 4, -length + 90), Color = Color3.fromRGB(240, 240, 240) })
 	end
 	local panel = part(model, { Name = "BarrierPanel", Size = Vector3.new(3, 5, 3), CFrame = look * CFrame.new(ROAD / 2 - 2, 2.5, -length + 100), Color = Color3.fromRGB(30, 60, 160), Material = Enum.Material.Metal })
-	label(panel, "Barieră poliție", Color3.fromRGB(120, 170, 255), 2)
+	label(panel, "Police barrier", Color3.fromRGB(120, 170, 255), 2)
 	return model
 end
 

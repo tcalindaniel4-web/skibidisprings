@@ -1,6 +1,6 @@
 401|~ Street Soda|snack|stam:20;set:Corner Juice||2|1250|Served at every corner of the old neighborhood.|bottle;soda
 402|~ Shade Blade|collectible|set:Show Blades|||61000|Exotic translucent display blade. Folds like a taco.|blade;ghost
-403|~ Sheriff Nesting Doll|collectible|set:Nesting Dolls|||900|Tiny hat, big puff.|nesting;sheriff
+403|~ Sheriff Nesting Doll|collectible|set:Nesting Dolls|||900|Tiny hat, big puff, zero patience.|nesting;sheriff
 404|~ Shotgun Shells|ammo|ammo:shell;buy:8000/600@4||10|600|Box of 16 shells for every shotgun.|ammo;shell
 405|~ Midnight Nesting Doll|collectible|set:Nesting Dolls|||11400|Costume-party melon with a skull mask. Rarest of the family.|nesting;skull
 406|~ Dragon Lighter|tool|spark:1;set:Spark Club|||9100|Tiny dragon that sneezes sparks.|lighter;dragon

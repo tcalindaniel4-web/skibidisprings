@@ -7,12 +7,13 @@ local Gui=game:GetService("GuiService")
 local p=Players.LocalPlayer
 local gui=p:WaitForChild("PlayerGui")
 local inventory=require(script.Parent.UI.InventoryState)
+local Guns=require(RS.Shared.Items.Guns)
 local remote=RS:WaitForChild("StreetRifle")
 local template=RS:WaitForChild("StreetAK")
 local models={}
 local lastSlot
 local function sync()
-	local slot=if inventory.HotbarItem(inventory.Selected)=="AssaultRifle" then inventory.Selected else 0
+	local slot=if inventory.Selected<=2 and Guns.Get(inventory.HotbarItem(inventory.Selected)) then inventory.Selected else 0
 	if lastSlot~=slot then
 		lastSlot=slot
 		remote:FireServer("slot",slot)
@@ -65,10 +66,10 @@ local function admin()
 	panel.Visible=false
 	Instance.new("UIStroke",panel).Color=Color3.fromHex("AD68DE")
 	local guns=widget("TextButton",panel,"Arsenal",-79,-116,148,40,"813ACC",16)
-	local cars=widget("TextButton",panel,"Mașini",79,-116,148,40,"403052",16)
+	local cars=widget("TextButton",panel,"Cars",79,-116,148,40,"403052",16)
 	local arsenal=widget("Frame",panel,"",0,10,310,186,"1A1428")
-	widget("TextLabel",arsenal,"AK   •   doar sesiunea curentă",0,-60,300,26,"1A1428",14)
-	for i,title in {"Echipează AK de test","Restabilește slotul 1"} do
+	widget("TextLabel",arsenal,"AK   •   this session only",0,-60,300,26,"1A1428",14)
+	for i,title in {"Equip the test AK","Restore slot 1"} do
 		widget("TextButton",arsenal,title,0,-12+(i-1)*53,300,44,i==1 and "813ACC" or "403052",15).Activated:Connect(function()
 			remote:FireServer("test",i==1)
 			toggle(false)
@@ -96,7 +97,7 @@ local function admin()
 	end
 	guns.Activated:Connect(function() tab(false) end)
 	cars.Activated:Connect(function() tab(true) end)
-	widget("TextButton",panel,"F6   •   Închide",0,124,260,32,"1A1428",13).Activated:Connect(function() toggle(false) end)
+	widget("TextButton",panel,"F6   •   Close",0,124,260,32,"1A1428",13).Activated:Connect(function() toggle(false) end)
 	task.spawn(function()
 		local catalog=RS:WaitForChild("AdminCarCatalog")
 		local spawnCar=RS:WaitForChild("Remotes"):WaitForChild("SpawnCar")
@@ -116,7 +117,7 @@ admin()
 p:GetAttributeChangedSignal("AKAdmin"):Connect(admin)
 local function ready()
 	local c=p.Character
-	return c and c:GetAttribute("AKEquipped") and not gui:GetAttribute("CursorFree")
+	return c and c:GetAttribute("AKEquipped") and not c:GetAttribute("HandsBusy") and not gui:GetAttribute("CursorFree")
 		and Input.MouseBehavior==Enum.MouseBehavior.LockCenter and not Gui.MenuIsOpen and not Input:GetFocusedTextBox()
 		and not Input:IsKeyDown(Enum.KeyCode.LeftAlt) and not p:GetAttribute("AKReload")
 end
@@ -172,7 +173,8 @@ remote.OnClientEvent:Connect(function(who,point,damage,impact)
 	effect(muzzle,point,.023,color,.05)
 	if impact then effect(point,point-delta.Unit*.13,.13,color,.11) end
 	if who==p then
-		gui:SetAttribute("AKKick",if Input:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then .006 else .013)
+		local numbers=Guns.Get(who.Character:GetAttribute("WeaponId"))
+		gui:SetAttribute("AKKick",(if Input:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then .006 else .013)*(if numbers then numbers.Kick else 1))
 		if damage then hitUntil=os.clock()+.17 end
 	end
 end)
@@ -221,7 +223,8 @@ Run:BindToRenderStep("StreetAK",Enum.RenderPriority.Camera.Value+3,function()
 		if now>=nextShot and now>=raiseAt and (not c:GetAttribute("WallNormal") or (c:GetAttribute("CornerOut") or 0)>1.65) then
 			queued=false
 			raisedUntil=now+.42
-			nextShot=os.clock()+.105
+			local numbers=Guns.Get(c:GetAttribute("WeaponId"))
+			nextShot=os.clock()+(if numbers then numbers.Interval else .095)+.01
 			remote:FireServer("fire",cam.CFrame.Position,cam.CFrame.LookVector)
 		end
 	end

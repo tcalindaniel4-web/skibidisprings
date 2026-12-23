@@ -1,6 +1,6 @@
 --!strict
 -- TitleOffice: the Settlement title window.
---   At the Biroul de Titluri in Triple T Motel (the server opens it): shows the next title and a Buy button.
+--   At the Title Office in Triple T Motel (the server opens it): shows the next title and a Buy button.
 --   From the side menu: the same window to look at your progress; buying needs a visit to the office.
 
 local Players = game:GetService("Players")
@@ -16,19 +16,19 @@ local TitleOffice = {}
 local player = Players.LocalPlayer
 
 local DEED_COLORS = {
-	Verde = Color3.fromRGB(80, 220, 120),
-	Mov = Color3.fromRGB(160, 110, 255),
-	Aurie = Color3.fromRGB(255, 205, 70),
-	["Roșie"] = Color3.fromRGB(255, 72, 88),
+	Green = Color3.fromRGB(114, 241, 32),
+	Purple = Color3.fromRGB(221, 102, 255),
+	Gold = Color3.fromRGB(255, 213, 0),
+	Exotic = Color3.fromRGB(255, 69, 78),
 }
 
 local window: Kit.Window
-local atOffice = false
+local state: any = nil -- last answer of the server: CanBuy, Quote, Expansion, Now
+local clockOffset = 0
 local refresh: () -> ()
+local ask: () -> ()
 
--- Opens the window. canBuy is true only when the server opened it at the office.
-function TitleOffice.Open(canBuy: boolean)
-	atOffice = canBuy
+function TitleOffice.Open()
 	refresh()
 	window.Open()
 end
@@ -38,7 +38,8 @@ function TitleOffice.Toggle()
 	if window.IsOpen() then
 		window.Close()
 	else
-		TitleOffice.Open(false)
+		ask()
+		TitleOffice.Open()
 	end
 end
 
@@ -47,15 +48,15 @@ function TitleOffice.Mount()
 	local openEvent = remotes:WaitForChild("OpenTitleOffice") :: RemoteEvent
 	local buyEvent = remotes:WaitForChild("BuyTitle") :: RemoteEvent
 
-	window = Kit.window("🏛️  Biroul de Titluri", Theme.Colors.Sunset, Vector2.new(620, 460))
-	window.OnClose(function()
-		atOffice = false
-	end)
+	window = Kit.window("Title Office", Theme.Colors.Sunset, Vector2.new(620, 460))
+	ask = function()
+		buyEvent:FireServer()
+	end
 	local body = window.Body
 
 	-- Progress ladder: one pip per title level, filled up to your level.
 	Kit.label({
-		Text = "PROGRESUL TĂU",
+		Text = "YOUR TITLES",
 		TextSize = Theme.TextSize.Small,
 		TextColor3 = Theme.Colors.Muted,
 		Size = UDim2.new(1, 0, 0, 18),
@@ -157,61 +158,63 @@ function TitleOffice.Mount()
 			rung.TextTransparency = if index <= level + 1 then 0 else 0.5
 		end
 
+		local work = state and state.Expansion
+		local left = if work then math.max(0, work.Ends - (os.time() + clockOffset)) else 0
 		local nextTitle = Config.SettlementTitles[level + 1]
 		if not nextTitle then
-			header.Text = "AI TOATE TITLURILE"
+			header.Text = "ALL TITLES OWNED"
 			titleName.Text = Config.SettlementTitles[level].Name
-			price.Text = "👑 Nivel maxim"
+			price.Text = "Highest level"
 			price.TextColor3 = Theme.Colors.Gold
 			moneyRow.Text, rebirthRow.Text, deedRow.Text = "", "", ""
-			buy.Text = "Nivel maxim atins"
+			buy.Text = "Highest level reached"
 			Kit.setEnabled(buy, false)
 			return
 		end
 
-		header.Text = "URMĂTORUL TITLU  ·  NIVEL " .. (level + 1)
+		header.Text = "NEXT TITLE  ·  LEVEL " .. (level + 1)
 		titleName.Text = nextTitle.Name
 		price.Text = Format.Money(nextTitle.Price)
 
+		local quote = state and state.Quote
 		local canAfford = money >= nextTitle.Price
 		local hasRebirths = rebirths >= nextTitle.RebirthsRequired
 		-- Unaffordable prices are shown in red (Roblox's shop convention).
 		price.TextColor3 = if canAfford then Theme.Colors.Money else Theme.Colors.Danger
 
-		moneyRow.Text = mark(canAfford)
-			.. "  Bani: "
-			.. Format.Money(money)
-			.. " / "
-			.. Format.Money(nextTitle.Price)
+		moneyRow.Text = mark(canAfford) .. "  Money: " .. Format.Money(money) .. " / " .. Format.Money(nextTitle.Price)
 		rebirthRow.Text = if nextTitle.RebirthsRequired > 0
 			then mark(hasRebirths) .. "  Rebirth: " .. rebirths .. " / " .. nextTitle.RebirthsRequired
-			else mark(true) .. "  Fără Rebirth necesar"
-		if nextTitle.DeedRarity then
-			local color = DEED_COLORS[nextTitle.DeedRarity] or Theme.Colors.Text
-			deedRow.Text = '<font color="#A8A2C4">⏳</font>  Act de proprietate <font color="#'
-				.. color:ToHex()
-				.. '">'
-				.. nextTitle.DeedRarity
-				.. "</font> (se cere după ce apare sistemul de jaf)"
+			else mark(true) .. "  No Rebirth needed"
+		if nextTitle.Deed then
+			local color = DEED_COLORS[nextTitle.Deed] or Theme.Colors.Text
+			local owned = quote ~= nil and quote.DeedItem ~= nil
+			deedRow.Text = mark(owned)
+				.. '  <font color="#' .. color:ToHex() .. '">' .. nextTitle.Deed .. " Deed</font>"
+				.. (if owned then "  (handed in with the payment)" else "  (found in city homes and offices)")
 		else
-			deedRow.Text = mark(true) .. "  Fără act de proprietate"
+			deedRow.Text = mark(true) .. "  No deed needed"
 		end
 
-		if not atOffice then
-			buy.Text = "📍 Mergi la Biroul de Titluri din Triple T Motel"
+		buy.TextSize = Theme.TextSize.Large
+		if left > 0 then
+			buy.Text = string.format("Building the new land  ·  %d:%02d", left // 60, left % 60)
+			Kit.setEnabled(buy, false)
+		elseif not state or not state.CanBuy then
+			buy.Text = "Go to the Title Office at Triple T Motel"
 			buy.TextSize = Theme.TextSize.Body
 			Kit.setEnabled(buy, false)
 		elseif not hasRebirths then
-			buy.Text = "Îți trebuie Rebirth " .. nextTitle.RebirthsRequired
-			buy.TextSize = Theme.TextSize.Large
+			buy.Text = "Needs Rebirth " .. nextTitle.RebirthsRequired
+			Kit.setEnabled(buy, false)
+		elseif nextTitle.Deed and not (quote and quote.DeedItem) then
+			buy.Text = "Find a " .. nextTitle.Deed .. " Deed"
 			Kit.setEnabled(buy, false)
 		elseif not canAfford then
-			buy.Text = "Îți mai trebuie " .. Format.Money(nextTitle.Price - money)
-			buy.TextSize = Theme.TextSize.Large
+			buy.Text = Format.Money(nextTitle.Price - money) .. " missing"
 			Kit.setEnabled(buy, false)
 		else
-			buy.Text = "Cumpără „" .. nextTitle.Name .. "”"
-			buy.TextSize = Theme.TextSize.Large
+			buy.Text = "Buy " .. nextTitle.Name
 			Kit.setEnabled(buy, true)
 		end
 	end
@@ -222,7 +225,7 @@ function TitleOffice.Mount()
 			return
 		end
 		buying = true
-		buyEvent:FireServer()
+		buyEvent:FireServer(((player:GetAttribute("SettlementLevel") :: number?) or 0) + 1, game:GetService("HttpService"):GenerateGUID(false))
 		task.delay(1, function()
 			buying = false
 		end)
@@ -236,8 +239,22 @@ function TitleOffice.Mount()
 		end)
 	end
 
-	openEvent.OnClientEvent:Connect(function()
-		TitleOffice.Open(true)
+	openEvent.OnClientEvent:Connect(function(answer: any, open: boolean)
+		state = answer
+		clockOffset = answer.Now - os.time()
+		if open then
+			TitleOffice.Open()
+		elseif window.IsOpen() then
+			refresh()
+		end
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			if window.IsOpen() and state and state.Expansion then
+				refresh()
+			end
+		end
 	end)
 end
 

@@ -6,7 +6,7 @@
 306|~ ORDR-12 Mk II|weapon|wpn:ORDR-12/2;up:SS305|||52000|Wide loop lever and tighter chokes.|gun;ordr;mk2
 307|~ ORDR-12 Mk III|weapon|wpn:ORDR-12/3;up:SS306|||74000|Quad loader and a toothy barrel shroud.|gun;ordr;mk3
 308|~ Rose Phone|gadget|salv:circuit2+glass1|||4200|Every notification is a compliment.|phone;rose
-309|~ Relief Tablets|consumable|heal:25/3;buy:3000/450@1||5|900|Two minty tablets. Restores 25 health.|pills;strip
+309|~ Relief Tablets|consumable|heal:25/3;buy:3000/450@1||5|550|Two minty tablets. Restores 25 health.|pills;strip
 310|~ Relief Tablets Plus|consumable|heal:50/3||5|2700|Purple strip. Restores 50 health.|pills;plus
 311|~ Souvenir Print|collectible|set:Puffy Gallery|||650|A copy of a copy of a puffy sunset. The museum shop sold thousands.|painting;print
 312|~ Rolled Canvas|collectible|set:Puffy Gallery|||2600|Unsigned sketch in a cardboard tube.|painting;tube

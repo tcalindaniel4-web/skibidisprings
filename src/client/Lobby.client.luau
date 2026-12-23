@@ -57,10 +57,10 @@ local location=label(home,"SKIBIDI\nSPRINGS",0,139,410,112,56)
 location.Font=Enum.Font.GothamBlack
 location.TextStrokeTransparency=.55
 local play,playText=button(home,"PLAY",0,287,282,72,true)
-playText.Text="SE ÎNCARCĂ"
+playText.Text="LOADING"
 playText.TextSize=21
-local missions=button(home,"MISIUNI",0,375,282,50)
-local settings=button(home,"SETĂRI",0,436,282,50)
+local missions=button(home,"MISSIONS",0,375,282,50)
+local settings=button(home,"SETTINGS",0,436,282,50)
 local info=button(home,"COMENZI",0,497,282,50)
 local wallet=label(home,"",790,26,350,34,23,"FFE699")
 wallet.TextXAlignment=Enum.TextXAlignment.Right
@@ -147,43 +147,43 @@ local function draw(which)
 	local xp=p:GetAttribute("SeasonXP") or 0
 	local claimed=p:GetAttribute("SeasonClaimed") or 0
 	if which=="BATTLE PASS" then
-		label(body,"SEZONUL 01     /     "..xp.." XP     /     GRATUIT",0,0,580,26,16,"DE99FF")
+		label(body,"SEASON 01     /     "..xp.." XP     /     FREE",0,0,580,26,16,"DE99FF")
 		for i=1,5 do
 			local y=32+(i-1)*53
 			local row=frame(body,0,y,580,47,if i<=claimed then "163434" else "2C1B42")
 			label(row,string.format("%02d     %d XP",i,i*100),16,0,170,47,17)
 			label(row,"$"..remote:GetAttribute("Reward"..i),204,0,160,47,19,"FFDF99")
 			if i==claimed+1 and xp>=i*100 then
-				local claim=button(row,"REVENDICĂ",377,3,200,41)
+				local claim=button(row,"CLAIM",377,3,200,41)
 				claim.Activated:Connect(function() remote:FireServer("claim",i) end)
 			else
-				label(row,if i<=claimed then "PRIMIT" elseif xp>=i*100 then "ÎN ORDINE" else "BLOCAT",412,0,160,47,15,"DFCDE9")
+				label(row,if i<=claimed then "CLAIMED" elseif xp>=i*100 then "NEXT IN LINE" else "LOCKED",412,0,160,47,15,"DFCDE9")
 			end
 		end
-		local more=button(body,"MISIUNI",0,306,580,48)
-		more.Activated:Connect(function() draw("MISIUNI") end)
-	elseif which=="MISIUNI" then
+		local more=button(body,"MISSIONS",0,306,580,48)
+		more.Activated:Connect(function() draw("MISSIONS") end)
+	elseif which=="MISSIONS" then
 		local minutes=p:GetAttribute("SeasonMinutes") or 0
-		label(body,"+10 XP pentru fiecare minut în joc",0,0,580,36,19,"FFDA9A")
-		for i,entry in {{"Joacă 5 minute",math.min(5,minutes).." / 5","+50 XP"},{"Vizitează Skibidi Springs",if p:GetAttribute("VisitedCity") then "1 / 1" else "0 / 1","+100 XP"}} do
+		label(body,"+10 XP for every minute in the game",0,0,580,36,19,"FFDA9A")
+		for i,entry in {{"Play 5 minutes",math.min(5,minutes).." / 5","+50 XP"},{"Visit Skibidi Springs",if p:GetAttribute("VisitedCity") then "1 / 1" else "0 / 1","+100 XP"}} do
 			local row=frame(body,0,55+(i-1)*79,580,70,"281B3B")
 			label(row,entry[1],14,0,300,70,19)
 			label(row,entry[2],333,0,90,70,18)
 			label(row,entry[3],451,0,120,70,18,"EB95FF")
 		end
-		label(body,"Bonusurile se acordă o singură dată pe sezon.",0,219,580,40,17,"E4CFF9")
+		label(body,"Each bonus is given once per season.",0,219,580,40,17,"E4CFF9")
 		local back=button(body,"BATTLE PASS",0,300,580,52)
 		back.Activated:Connect(function() draw("BATTLE PASS") end)
-	elseif which=="SETĂRI" then
-		label(body,"Câmp vizual  /  FOV",0,5,580,40,23)
-		label(body,"Camera pe umăr se lărgește la alergare și se apropie la ochire.",0,54,580,32,16,"DAC6FA")
+	elseif which=="SETTINGS" then
+		label(body,"Field of view",0,5,580,40,23)
+		label(body,"The shoulder camera widens while running and closes in while aiming.",0,54,580,32,16,"DAC6FA")
 		for i,v in {72,77,82} do
 			local option=button(body,tostring(v).."°",190*(i-1),112,177,62,(gui:GetAttribute("BaseFov") or 77)==v)
-			option.Activated:Connect(function() gui:SetAttribute("BaseFov",v) draw("SETĂRI") end)
+			option.Activated:Connect(function() gui:SetAttribute("BaseFov",v) draw("SETTINGS") end)
 		end
-		label(body,"Setarea se aplică în sesiunea curentă pe PC.",0,199,560,40,17)
+		label(body,"This setting applies to the current session on PC.",0,199,560,40,17)
 	else
-		for i,v in {"WASD    /    Deplasare          SHIFT    /    Sprint","SPACE    /    Salt                     C    /    Ghemuit sau slide","Q    /    Cover la perete       A, D    /    Spre colț","Click dreapta    /    Țintește sau ieși la colț","Click stânga    /    Trage      R    /    Reîncarcă","G    /    Inventar                     ALT    /    Meniu","X    /    Schimbă umărul     E    /    Caută în sertar"} do
+		for i,v in {"WASD    /    Move                 SHIFT    /    Sprint","SPACE    /    Jump                 C    /    Crouch or slide","Q    /    Take cover            A, D    /    Move to the corner","Right click    /    Aim, or peek at a corner","Left click    /    Fire           R    /    Reload","G    /    Inventory             ALT    /    Free the cursor","X    /    Swap shoulder       E    /    Pick up, search, use"} do
 			label(body,v,0,49*(i-1),580,46,18)
 		end
 	end
@@ -194,12 +194,12 @@ local function refresh()
 	local ready=xp~=nil and p:GetAttribute("DataLoaded")
 	local claimed=p:GetAttribute("SeasonClaimed") or 0
 	xp=xp or 0
-	level.Text="Nivel "..math.floor(xp/100).." / 5    •    "..xp.." XP"
+	level.Text="Level "..math.floor(xp/100).." / 5    •    "..xp.." XP"
 	bar.Size=UDim2.fromScale(math.min(xp/500,1),1)
-	nextReward.Text=if claimed>=5 then "Sezon complet" elseif xp>=(claimed+1)*100 then "Recompensă disponibilă" else "Urmează   $"..remote:GetAttribute("Reward"..(claimed+1))
-	wallet.Text="$ "..(tostring(p:GetAttribute("Money") or 0):reverse():gsub("(%d%d%d)","%1."):reverse():gsub("^%.",""))
-	hint.Text=if p:GetAttribute("SessionOnly") then "Test local  •  Progresul nu se salvează" else ""
-	playText.Text=if entering then "INTRI ÎN JOC…" elseif ready then "PLAY" else "SE ÎNCARCĂ…"
+	nextReward.Text=if claimed>=5 then "Season complete" elseif xp>=(claimed+1)*100 then "Reward ready" else "Next   $"..remote:GetAttribute("Reward"..(claimed+1))
+	wallet.Text="$ "..(tostring(p:GetAttribute("Money") or 0):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,",""))
+	hint.Text=if p:GetAttribute("SessionOnly") then "Local test  •  Progress is not saved" else ""
+	playText.Text=if entering then "ENTERING…" elseif ready then "PLAY" else "LOADING…"
 	playText.TextSize=if ready and not entering then 32 else 20
 	if page then draw(page) end
 end
@@ -228,7 +228,7 @@ local function entered()
 	draw(nil)
 end
 remote.OnClientEvent:Connect(function(action,text)
-	if action=="retry" then entering=false refresh() toast("Încearcă din nou")
+	if action=="retry" then entering=false refresh() toast("Try again")
 	elseif action=="notice" then toast(text) end
 end)
 for _,attr in {"SeasonXP","SeasonClaimed","Money","VisitedCity","SeasonMinutes","SessionOnly","DataLoaded"} do
@@ -239,8 +239,8 @@ gui:GetAttributeChangedSignal("SeasonOpen"):Connect(function()
 	if gui:GetAttribute("SeasonOpen") then draw("BATTLE PASS") end
 end)
 play.Activated:Connect(start)
-missions.Activated:Connect(function() draw("MISIUNI") end)
-settings.Activated:Connect(function() draw("SETĂRI") end)
+missions.Activated:Connect(function() draw("MISSIONS") end)
+settings.Activated:Connect(function() draw("SETTINGS") end)
 open.Activated:Connect(function() draw("BATTLE PASS") end)
 info.Activated:Connect(function() draw("COMENZI") end)
 close.Activated:Connect(function() draw(nil) end)

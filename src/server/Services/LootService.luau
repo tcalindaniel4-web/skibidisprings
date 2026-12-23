@@ -1,4 +1,5 @@
 -- Shared drawers. Only the server knows the unrevealed contents.
+-- Containers of the map are added with LootService.Register; the four motel cabinets are still made here.
 local Players=game:GetService("Players")
 local Data=require(script.Parent.DataService)
 local Inventory=require(script.Parent.InventoryService)
@@ -9,43 +10,20 @@ local started=false
 local rng=Random.new()
 local refill=300
 local Config=require(game.ReplicatedStorage.Shared.Config)
+local LootTables=require(game.ReplicatedStorage.Shared.Items.LootTables)
 local types={
-	Small={"Sertar mic",18,5},
-	Large={"Sertar mare",24,7},
-	Safe={"Seif",24,8},
-	Vault={"Seif mare",30,10},
+	Small={"Small Drawer",18,5},
+	Large={"Large Drawer",24,7},
+	Safe={"Safe",24,8},
+	Vault={"Large Safe",30,10},
 }
--- A tier roll followed by a uniform draw within the tier.
-local tiers={"Comun","Neobișnuit","Epic","Legendar","Exotic"}
-local pools={}
-for _,tier in tiers do pools[tier]={} end
-for _,id in Config.LootIds do
-	local item=Config.BlackMarketById[id]
-	table.insert(pools[item.Tier],id)
-end
-local odds={
-	Small={65,92,99,100,100},
-	Large={52,84,97,100,100},
-	Safe={35,69,92,99,100},
-	Vault={22,54,84,97,100},
-}
-local function pick(kind)
-	local value=rng:NextInteger(1,100)
-	for rank,limit in odds[kind] do
-		if value<=limit then
-			local pool=pools[tiers[rank]]
-			return pool[rng:NextInteger(1,#pool)]
-		end
-	end
-	return "Bandage"
-end
 local function roll(box)
 	local spec=types[box.kind]
 	local items,sizes={},{}
-	local count=rng:NextInteger(1,spec[3])
+	local count=rng:NextInteger(1,box.most or spec[3])
 	for i=1,count do
 		for attempt=1,10 do
-			items[i]=if attempt==10 then "Bandage" elseif rng:NextNumber()<.15 then "AmmoLight" else pick(box.kind)
+			items[i]=if attempt==10 then "Bandage" else LootTables.Pick(box.odds or LootTables.Odds[box.kind],box.theme,rng)
 			local _,_,last=Config.Pack(items)
 			if last<=spec[2] then break end
 			items[i]=nil
@@ -57,6 +35,7 @@ local function roll(box)
 end
 
 local function valid(p,box)
+	if box.locked then return false end
 	local c=p.Character
 	local h=c and c:FindFirstChildOfClass("Humanoid")
 	local head=c and c:FindFirstChild("Head")
@@ -64,9 +43,19 @@ local function valid(p,box)
 	local delta=box.face.WorldPosition-head.Position
 	if delta.Magnitude>9 or p:GetAttribute("Location")~=box.location then return false end
 	local params=RaycastParams.new()
-	params.FilterDescendantsInstances={c,box.model}
+	-- Several players may search one container: a body in front of it never hides it.
+	local ignore={box.model}
+	for _,other in Players:GetPlayers() do
+		if other.Character then table.insert(ignore,other.Character) end
+	end
+	if box.ignore then table.move(box.ignore,1,#box.ignore,#ignore+1,ignore) end
+	params.FilterDescendantsInstances=ignore
 	params.RespectCanCollide=true
-	return not workspace:Raycast(head.Position,delta,params)
+	local hit=workspace:Raycast(head.Position,delta,params)
+	if not hit then return true end
+	-- The point of a map container lies inside the furniture: its own front may be hit, but only from the front.
+	if not box.reach then return false end
+	return (hit.Position-box.face.WorldPosition).Magnitude<=box.reach and (head.Position-box.face.WorldPosition):Dot(box.front)>0
 end
 
 local function stop(p)
@@ -82,7 +71,7 @@ local function send(p,s)
 	for i,item in s.box.items do
 		visible[i]=if item==false then "-" elseif i<=s.seen or s.known[i] then item else "?"
 	end
-	remote:FireClient(p,"show",s.box.model.Name,visible,s.nextAt,s.delay,types[s.box.kind][1],types[s.box.kind][2],s.box.sizes)
+	remote:FireClient(p,"show",s.box.model.Name,visible,s.nextAt,s.delay,s.box.title or types[s.box.kind][1],types[s.box.kind][2],s.box.sizes)
 end
 
 local function search(p,box)
@@ -96,6 +85,7 @@ local function search(p,box)
 	local s={box=box,seen=0,known={},delay=rng:NextNumber(1,2),last=0}
 	s.nextAt=now+s.delay
 	active[p]=s
+	if box.onOpen then box.onOpen(p) end
 	send(p,s)
 	task.spawn(function()
 		while active[p]==s do
@@ -127,8 +117,8 @@ remote.OnServerEvent:Connect(function(p,action,boxName,index,target,expected)
 		trial[at]=index
 		for i,item in trial do if not item then trial[i]="-" end end
 		local _,_,last=Config.Pack(trial)
-		if last>types[box.kind][2] then remote:FireClient(p,"error","Nu mai este loc în container.") return end
-		if not Inventory.Deposit(p,index) then remote:FireClient(p,"error","Obiectul nu este disponibil.") return end
+		if last>types[box.kind][2] then remote:FireClient(p,"error","There is no room left in this container.") return end
+		if not Inventory.Deposit(p,index) then remote:FireClient(p,"error","This item is not available.") return end
 		box.items[at]=index
 		box.sizes[at]=Config.Shape(index)
 		s.known[at]=true
@@ -139,11 +129,9 @@ remote.OnServerEvent:Connect(function(p,action,boxName,index,target,expected)
 		local id=box.items[index]
 		if not id or (expected and expected~=id) then send(p,s) return end
 		if target then
-			if not Inventory.WearLoot(p,id,target) then remote:FireClient(p,"error","Verifică echipamentul și spațiul liber.") return end
+			if not Inventory.WearLoot(p,id,target) then remote:FireClient(p,"error","Check your equipment and free space.") return end
 		else
-			if not Inventory.CanAdd(p,id,true) then remote:FireClient(p,"full") return end
-			Data.AddItem(p,id,1)
-			Inventory.ItemAdded(p,id,true)
+			if not Inventory.Give(p,id,1,true) then remote:FireClient(p,"full") return end
 		end
 		box.items[index]=false
 	else return end
@@ -152,13 +140,19 @@ remote.OnServerEvent:Connect(function(p,action,boxName,index,target,expected)
 	end
 	if not box.reset then
 		for _,remaining in box.items do if remaining then return end end
+		if box.refill==false then
+			box.reset=math.huge -- stays empty until LootService.Reset
+			box.prompt.Enabled=false
+			return
+		end
 		box.reset=workspace:GetServerTimeNow()+refill
 		box.prompt.Enabled=false
 		local deadline=box.reset
 		task.delay(refill,function()
 			if box.reset~=deadline then return end
 			for viewer,session in active do if session.box==box then stop(viewer) end end
-			box.prompt.Enabled=true
+			box.prompt.Enabled=not box.locked
+			if box.onReset then box.onReset() end
 		end)
 	end
 end)
@@ -202,7 +196,7 @@ local function cabinet(name,location,pos,angle,kind)
 	face.Position=Vector3.new(0,.92,1.3)
 	face.Parent=core
 	local prompt=Instance.new("ProximityPrompt")
-	prompt.ActionText="Caută"
+	prompt.ActionText="Search"
 	prompt.ObjectText=types[kind][1]
 	model:SetAttribute("LootCapacity",types[kind][2])
 	prompt.KeyboardKeyCode=Enum.KeyCode.E
@@ -216,12 +210,61 @@ local function cabinet(name,location,pos,angle,kind)
 	model.Parent=workspace.Maps[location]
 end
 
-return function()
+local LootService={}
+
+-- Turns a point of the map into a container. spec: Kind, Anchor (invisible part), Location, Title, and optionally
+-- Odds, Most, Theme (LootTables.Themes), Ignore (moving parts the view may pass), Refill (false: empty until Reset), OnOpen, OnReset.
+function LootService.Register(spec)
+	local anchor=spec.Anchor
+	assert(types[spec.Kind],"unknown container kind "..tostring(spec.Kind))
+	local face=Instance.new("Attachment")
+	face.Name="LootFace"
+	face.Parent=anchor
+	local prompt=Instance.new("ProximityPrompt")
+	prompt.Name="SearchPrompt"
+	prompt.ActionText="Search"
+	prompt.ObjectText=spec.Title
+	prompt.KeyboardKeyCode=Enum.KeyCode.E
+	prompt.MaxActivationDistance=8
+	prompt.HoldDuration=.24
+	prompt.RequiresLineOfSight=false
+	prompt.Parent=face
+	anchor:SetAttribute("LootCapacity",types[spec.Kind][2])
+	local box={
+		kind=spec.Kind,model=anchor,face=face,prompt=prompt,location=spec.Location,title=spec.Title,
+		odds=spec.Odds,most=spec.Most,theme=spec.Theme,ignore=spec.Ignore,refill=spec.Refill,onOpen=spec.OnOpen,onReset=spec.OnReset,
+		reach=spec.Reach or 2.6,front=-anchor.CFrame.UpVector,locked=false,
+	}
+	prompt.Triggered:Connect(function(p) search(p,box) end)
+	return box
+end
+
+-- A locked container shows no prompt, and the server refuses it even if a client asks.
+function LootService.SetLocked(box,locked)
+	box.locked=locked
+	box.prompt.Enabled=not locked and box.reset==nil
+	if locked then
+		for viewer,session in active do if session.box==box then stop(viewer) end end
+	end
+end
+
+-- New contents at the next search.
+function LootService.Reset(box)
+	for viewer,session in active do if session.box==box then stop(viewer) end end
+	box.items,box.sizes,box.reset=nil,nil,nil
+	box.prompt.Enabled=not box.locked
+	if box.onReset then box.onReset() end
+end
+
+local function start()
 	if started then return end
 	started=true
 	cabinet("Tuning • 01","Motel",Vector3.new(20,300.38,157),-90,"Small")
-	cabinet("Recepție • 02","Motel",Vector3.new(-11,300.715,-154),0,"Safe")
+	cabinet("Reception • 02","Motel",Vector3.new(-11,300.715,-154),0,"Safe")
 	cabinet("Motel • 03","Motel",Vector3.new(39,300.38,-106),0,"Large")
-	cabinet("Recepție • 04","Motel",Vector3.new(-5,300.715,-154),0,"Vault")
+	cabinet("Reception • 04","Motel",Vector3.new(-5,300.715,-154),0,"Vault")
 	remote.Parent=game.ReplicatedStorage
 end
+
+-- Main.server.luau starts it with require(LootService)().
+return setmetatable(LootService,{__call=start})

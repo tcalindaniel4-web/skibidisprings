@@ -1,6 +1,6 @@
 SS626|Police|Uncommon|Shift Badge • Officer|entitlement|police:rank1|1x1|1|0|Issued for one SSPD shift. Returned when the shift ends.|badge;officer
 SS627|Police|Epic|Shift Badge • Sergeant|entitlement|police:rank2|1x1|1|0|Issued to experienced officers for one shift.|badge;shiftsergeant
-SS628|Police|Legendary|Shift Badge • Captain|entitlement|police:rank3|1x1|1|0|Issued to the officer who leads the district shift.|badge;captain
+SS628|Police|Legendary|Shift Badge • Captain|entitlement|police:rank3|1x1|1|0|Issued to the officer who leads the district shift.|badge;shiftcaptain
 SS629|Police|Uncommon|Evidence Bag|record|evid:1|1x1|5|0|Holds one recovered item until it is logged at the station.|evidencebag;clear
 SS630|Police|Uncommon|Traffic Cone Set|tool|police:cones|1x2|1|900|Three cones for a safe checkpoint. Duty equipment.|cone;stack
 SS631|Police|Epic|Recon Drone|tool|police:drone|2x2|1|24000|Marks active alarms for two minutes. Duty equipment.|drone;quad

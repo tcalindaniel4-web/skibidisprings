@@ -38,3 +38,5 @@ SS622|Utility|Uncommon|Freight Dock|kit|kit:dock;buy:90000/32000@3|kit||32000|Lo
 SS623|Utility|Epic|Blueprint Table|kit|kit:layouts;buy:120000/40000@4|kit||40000|Save and swap Settlement layouts here.|desk;blueprint
 SS624|Utility|Epic|Second Layout Slot|entitlement|layout:2;buy:0/250000@5|kit||250000|Stores a second Settlement layout.|blueprint;two
 SS625|Utility|Legendary|Third Layout Slot|entitlement|layout:3;buy:0/1500000@8|kit||1500000|Stores a third Settlement layout.|blueprint;three
+SS651|Security|Legendary|Laser Tripwire|kit|kit:laser;buy:1500000/200000@7|kit||200000|Colourful light beams that slow down raiders at one door.|lasers;door
+SS652|Equipment|Epic|Turbo Snail • Expedition Bag|gear|slots:36;legacy|2x1||25000|Older sports bag with 36 slots. Still works, no longer sold.|sportsbag;legacy

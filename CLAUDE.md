@@ -2,6 +2,16 @@
 
 Follow the collaboration and release instructions in README.md.
 
+# PERMANENT RULE: ENGLISH ONLY
+
+The official language of Skibidi Springs is English. This applies to every current and future task.
+
+- Write all in-game content in natural, consistent English for an international gaming audience: building, business, street and district names, road and traffic signs, billboards, storefront, bridge, checkpoint and interior signage, warning labels, item names and descriptions, UI, menus, notifications, interaction prompts, missions, objectives and NPC dialogue.
+- Name all development assets in English: Blender objects and collections, Roblox instances, files, scripts, variables and code comments.
+- When you change existing content, translate Romanian text that players can see. Keep its meaning and function.
+- Preserve established proper names, internal identifiers and saved-data keys.
+- Chat with the project owner can stay in Romanian. Everything that goes into the game or the asset files is in English.
+
 # Contextul proiectului
 
 Actualizat în urma integrării catalogului de loot V2. Acest document este un punct de pornire pentru Claude pe calculatorul proprietarului. Citește codul actual și verifică Studio înainte de a modifica funcționalități existente.

@@ -2,7 +2,7 @@
 -- Hud: what stays on screen while you play ("Neon Heist" style).
 --   Top-left: where you are and your Settlement title. A big banner when you arrive somewhere new.
 --   Top-right: money (counts up/down, "+$" pops) and Rebirths; under it, in the city, the
---   status card: role (Civil / Criminal / Polițist), Criminal level and wanted stars.
+--   status card: role (Civilian / Criminal / Police), Criminal level and wanted stars.
 -- The weapon hotbar, health and armor are in Hotbar; the menu bars in SideMenu.
 
 local Players = game:GetService("Players")
@@ -23,9 +23,9 @@ local LOCATION_ICONS = { Motel = "🏨", City = "🌆", Settlement = "🏡" }
 local LOCATION_COLORS = { Motel = Theme.Colors.Sunset, City = Theme.Colors.Magenta, Settlement = Theme.Colors.Success }
 
 local ROLE_STYLE = {
-	Civil = { Text = "CIVIL", Color = Theme.Colors.Civil },
+	Civil = { Text = "CIVILIAN", Color = Theme.Colors.Civil },
 	Criminal = { Text = "CRIMINAL", Color = Theme.Colors.Criminal },
-	Police = { Text = "POLIȚIST", Color = Theme.Colors.Police },
+	Police = { Text = "POLICE", Color = Theme.Colors.Police },
 }
 
 -- A glass pill: icon square + text, sized to its content.
@@ -125,7 +125,7 @@ local function buildLocationChip(gui: ScreenGui)
 
 		local level = (player:GetAttribute("SettlementLevel") :: number?) or 0
 		local title = Config.SettlementTitles[level]
-		settlement.Text = if title then "🏠 " .. title.Name .. " · nv. " .. level else "🏠 Fără Settlement"
+		settlement.Text = if title then "🏠 " .. title.Name .. " · level " .. level else "🏠 No Settlement"
 	end
 	player:GetAttributeChangedSignal("Location"):Connect(refresh)
 	player:GetAttributeChangedSignal("SettlementLevel"):Connect(refresh)
@@ -181,9 +181,9 @@ local function buildBanner(gui: ScreenGui)
 	Kit.textStroke(subtitle, 2)
 
 	local SUBTITLES = {
-		Motel = "Hub-ul tău de start",
-		City = "Orașul de jefuit · PvP liber",
-		Settlement = "Baza ta",
+		Motel = "Your home base",
+		City = "The city to rob · open PvP",
+		Settlement = "Your base",
 	}
 
 	local token = 0
@@ -317,7 +317,7 @@ local function buildMoney(row: Frame, pills: Frame)
 	Kit.stroke(plus, Theme.Colors.Edge, 1, 0.5)
 	Kit.bounce(plus)
 	plus.Activated:Connect(function()
-		Toasts.Show("Rebirth vine într-un update viitor.", "warning")
+		Toasts.Show("Rebirth opens in a later update.", "warning")
 	end)
 	local function refreshRebirths()
 		local count = (player:GetAttribute("Rebirths") :: number?) or 0
@@ -354,7 +354,7 @@ local function buildStatusCard(column: Frame)
 	Kit.corner(role, 8)
 	Kit.padding(role, 0, 10)
 	Kit.label({
-		Text = "NIVEL CRIMINAL",
+		Text = "CRIMINAL LEVEL",
 		FontFace = Theme.Fonts.Black,
 		TextSize = 11,
 		TextColor3 = Theme.Colors.Dim,

@@ -30,7 +30,7 @@ local function setupDoor(door: Model)
 	end
 	prompt.Triggered:Connect(function()
 		isOpen = not isOpen
-		prompt.ActionText = if isOpen then "Închide" else "Deschide"
+		prompt.ActionText = if isOpen then "Close" else "Open"
 		TweenService:Create(angle, SWING, { Value = if isOpen then openAngle else 0 }):Play()
 	end)
 end
