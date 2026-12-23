@@ -48,10 +48,10 @@ Icons.UI = {
 	Glow = "rbxassetid://71407847278008", -- white round glow, tint with ImageColor3
 }
 
--- Picture of a catalogue item: its own V2 sprite, an own image, or the stand-in sprite.
+-- Picture of a catalogue item: its V3 picture once uploaded, then its V2 sprite, an own image, or the stand-in.
 function Icons.Of(item: any): string
 	local own = Icons.Items[item.Id]
-	if own and (item.Sprite == "" or (tonumber(string.sub(item.Code, 3)) or 0) > 495) then
+	if own and item.ArtPending and (item.Sprite == "" or (tonumber(string.sub(item.Code, 3)) or 0) > 495) then
 		return own
 	end
 	return if item.Sprite ~= "" then item.Sprite else Icons.UI.House

@@ -4,6 +4,7 @@
 -- An item keeps the key it always had in saves (Id); Code is its permanent catalogue number.
 
 local Aliases = require(script.Parent.Aliases)
+local IconPages = require(script.Parent.IconPages)
 
 export type Item = {
 	Id: string,
@@ -79,8 +80,8 @@ for part = 1, Aliases.Parts do
 			Value = row[11],
 			Text = row[12],
 			Art = row[13],
-			Sprite = SHEETS[row[14] // 64 + 1] .. "#" .. row[14] % 64,
-			ArtPending = true,
+			Sprite = IconPages.Of(row[1]) or SHEETS[row[14] // 64 + 1] .. "#" .. row[14] % 64,
+			ArtPending = IconPages.Of(row[1]) == nil,
 			Place = "Bag",
 			State = "live",
 			Level = 0,
@@ -119,8 +120,8 @@ for index, row in require(script.Parent.Vehicles) :: any do
 		State = row[8],
 		Text = row[9],
 		Art = "vehicle",
-		Sprite = "",
-		ArtPending = true,
+		Sprite = IconPages.Of(row[1]) or "",
+		ArtPending = IconPages.Of(row[1]) == nil,
 		Place = "Garage",
 		LootOnly = false,
 		Index = #list + index,

@@ -27,3 +27,8 @@ desktop.ini
 .DS_Store
 ~$*
 blender/motel_grounds.blend
+
+# Item pictures that tools/catalog/icons.cjs draws again (the atlas pages are kept)
+tools/catalog/out/icons/svg/
+tools/catalog/out/icons/png/
+tools/catalog/out/icons/sheets/
