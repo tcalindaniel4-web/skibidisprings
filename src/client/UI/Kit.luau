@@ -19,6 +19,9 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 function Kit.make(className: string, props: { [string]: any }?, parent: Instance?): any
 	local instance = Instance.new(className)
+	if className == "TextLabel" or className == "TextButton" or className == "TextBox" then
+		(instance :: any).Text = "" -- otherwise it says "Label" or "Button" until somebody writes on it
+	end
 	if props then
 		for key, value in props do
 			(instance :: any)[key] = value

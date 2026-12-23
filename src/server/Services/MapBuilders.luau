@@ -2145,7 +2145,7 @@ function MapBuilders.BuildMotelSurroundings(map: Instance, o: Vector3, rng: Rand
 		Color = Color3.fromRGB(70, 110, 200),
 		Material = Enum.Material.Concrete,
 	})
-	label(office, "Biroul de Titluri", Color3.fromRGB(150, 200, 255))
+	label(office, "Title Office", Color3.fromRGB(150, 200, 255))
 	neonSign(map, CFrame.new(o + Vector3.new(84, 11.5 + lift, -12.4)), "TITLURI", Color3.fromRGB(0, 230, 255), 12)
 
 	-- Black Market trailer (logic comes later)

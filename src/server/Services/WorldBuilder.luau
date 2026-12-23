@@ -137,7 +137,7 @@ local function buildMap(maps: Folder, name: string, info: any)
 				Color = Color3.fromRGB(70, 110, 200),
 				Material = Enum.Material.SmoothPlastic,
 			})
-			addLabel(p, "Biroul de Titluri")
+			addLabel(p, "Title Office")
 			return p
 		end)
 		if not office:FindFirstChildOfClass("ProximityPrompt") then

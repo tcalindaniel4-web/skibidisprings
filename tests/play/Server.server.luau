@@ -81,7 +81,20 @@ end
 
 -- Every run starts here: the save is loaded, the lobby is left, a character stands in the game.
 local function enter(player)
-	local Data = require(game:GetService("ServerScriptService"):WaitForChild("Server"):WaitForChild("Services").DataService)
+	local Services = game:GetService("ServerScriptService"):WaitForChild("Server"):WaitForChild("Services")
+	local Data = require(Services.DataService)
+	-- the first life starts where the game sends it, not where Roblox drops a new character
+	local landing = block("Landing", Vector3.new(60, 2, 60), Vector3.new(0, -61, 0), "3A3550")
+	local arrivals = require(Services.TravelService).Arrivals
+	arrivals.Motel = arrivals.Motel or function()
+		return landing.CFrame + Vector3.new(0, 4.5, 0)
+	end
+	local first = nil
+	player.CharacterAdded:Once(function(character)
+		task.wait(0.5)
+		local root = character:FindFirstChild("HumanoidRootPart")
+		first = root and (root.Position - landing.Position).Magnitude or math.huge
+	end)
 	-- every character of the test wears the Street Kid flag, so the real movement script poses it
 	player.CharacterAdded:Connect(function(character)
 		character:SetAttribute("StreetKidV7", true)
@@ -94,6 +107,8 @@ local function enter(player)
 		return player:GetAttribute("Playing") and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	end))
 	task.wait(1.5)
+	ok("the first life starts at the right place", first ~= nil and first < 12, first)
+	player:SetAttribute("TestEntered", true)
 end
 
 local function main(player)
@@ -1155,7 +1170,7 @@ local function run(player)
 	if player ~= Players:GetPlayers()[1] then
 		return -- the second client of a two-player run only follows
 	end
-	for _, entry in { { "main", main }, { "settlement", settlement }, { "day", night }, { "night", night2 }, { "cycle", cycle }, { "crew", crew.crew }, { "duo", crew.duo } } do
+	for _, entry in { { "main", main }, { "settlement", settlement }, { "day", night }, { "night", night2 }, { "cycle", cycle }, { "counter", crew.counter }, { "crew", crew.crew }, { "duo", crew.duo } } do
 		local part = entry[2]
 		if typeof(wanted) == "string" and not table.find(string.split(wanted, " "), entry[1]) then
 			continue

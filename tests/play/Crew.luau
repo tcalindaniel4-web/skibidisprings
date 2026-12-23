@@ -64,6 +64,7 @@ return function(kit)
 		block("Cash", Vector3.new(2, 1, 1), Vector3.new(6, 1, -30), "34D399", "HeistCash", { Heist = "bank", Id = "cash-1", Amount = 12000 })
 		block("Evidence", Vector3.new(4, 3, 2), Vector3.new(40, 1.5, 0), "468CFF", "EvidenceDesk")
 		block("Duty", Vector3.new(4, 3, 2), Vector3.new(40, 1.5, 12), "468CFF", "PoliceDesk")
+		block("Counter", Vector3.new(4, 3, 2), Vector3.new(25, 1.5, 54), "F6C445", "MotelCounter")
 		task.wait(0.3)
 	end
 	local function stand(player, x, z)
@@ -91,6 +92,56 @@ return function(kit)
 	end
 
 	local parts = {}
+
+	-- Dirty Cash of somebody without land: the machine at the motel.
+	function parts.counter(player)
+		corner()
+		local Desk = require(Services.DeskService)
+		local data = Data.Get(player)
+		local machine = folder.Counter
+		local function client(...)
+			return tool:InvokeClient(player, ...)
+		end
+		send(player, "Motel")
+		data.Counting, data.Dirty, data.Inventory = nil, 20000, {}
+		ok("the machine has a prompt", machine:FindFirstChild("CountPrompt") ~= nil)
+		player.Character:PivotTo(CFrame.new(machine.Position + Vector3.new(0, 1.7, 40)))
+		task.wait(0.3)
+		Desk.Open(player, "Count", machine)
+		eq("too far away", client("desk", "sync").Open, false)
+		player.Character:PivotTo(CFrame.new(machine.Position + Vector3.new(0, 1.7, 5)))
+		task.wait(0.3)
+		Desk.Open(player, "Count", machine)
+		local seen = client("desk", "count", 90000, "k0")
+		ok("the window opens", seen.Open and seen.State.Kind == "Count", seen.Texts)
+		eq("not more than you have", data.Dirty, 20000)
+		seen = client("desk", "count", 20000, "k1")
+		note("motel counter: " .. tostring(seen.Texts))
+		eq("the cash is in the machine", data.Dirty, 0)
+		ok("one batch", data.Counting and #data.Counting == 1 and data.Counting[1].A == 20000)
+		-- 12 of 15 minutes, less after a Rebirth
+		eq("20,000 of 25,000 take their part of the time", data.Counting[1].S, math.ceil(720 / require(RS.Shared.Perks).Speed(data)))
+		local money = data.Money
+		client("desk", "collect", "k2")
+		eq("nothing to collect yet", data.Money, money)
+		local left = data.Counting[1].L
+		send(player, "City", "Solo", { Ok = true, Go = "Enter", Mode = "Night", Role = "Criminal", Squad = 1 })
+		task.wait(2.5)
+		ok("it goes on while the player is out at night", data.Counting[1].L < left, data.Counting[1].L)
+		send(player, "Motel")
+		data.Counting[1].L = 1
+		ok("it finishes", until_(4, function() return data.Counting[1].L <= 0 end))
+		player.Character:PivotTo(CFrame.new(machine.Position + Vector3.new(0, 1.7, 5)))
+		task.wait(0.3)
+		Desk.Open(player, "Count", machine)
+		client("desk", "collect", "k3")
+		eq("35% fee", data.Money - money, 13000)
+		client("desk", "collect", "k3")
+		client("desk", "collect", "k4")
+		eq("paid once", data.Money - money, 13000)
+		eq("the machine is empty", data.Counting, nil)
+		client("closeDesk")
+	end
 
 	function parts.crew(player)
 		corner()
@@ -277,7 +328,7 @@ return function(kit)
 		local two = nil
 		until_(20, function()
 			for _, other in Players:GetPlayers() do
-				if other ~= one and other:GetAttribute("Playing") and Data.Get(other) then
+				if other ~= one and other:GetAttribute("TestEntered") and Data.Get(other) then
 					two = other
 				end
 			end
@@ -298,6 +349,38 @@ return function(kit)
 		send(two, "Motel")
 		Inventory.Push(one)
 		Inventory.Push(two)
+		-- two hands, one bottle: both reach in the same moment, one gets it
+		one.Character:PivotTo(CFrame.new(Bank + Vector3.new(-30, 3.2, 30)))
+		two.Character:PivotTo(CFrame.new(Bank + Vector3.new(-27, 3.2, 30)))
+		task.wait(0.6)
+		for round = 1, 4 do
+			local bottle = Items.Place("SS642", CFrame.new(Bank + Vector3.new(-28.5, 2.6, 28.6)))
+			local hadOne, hadTwo = a.Inventory.SS642 or 0, b.Inventory.SS642 or 0
+			local first, second = one, two
+			if round % 2 == 0 then
+				first, second = two, one
+			end
+			Items.Use(first, bottle.Id)
+			Items.Use(second, bottle.Id)
+			ok("contest " .. round .. ": the bottle leaves the shelf", until_(2, function() return bottle.Where == "Gone" end), bottle.Where)
+			task.wait(0.9)
+			eq("contest " .. round .. ": one bottle, one owner", (a.Inventory.SS642 or 0) - hadOne + (b.Inventory.SS642 or 0) - hadTwo, 1)
+			ok("contest " .. round .. ": all hands free", until_(1.5, function() return one.Character:GetAttribute("HandsBusy") == nil and two.Character:GetAttribute("HandsBusy") == nil end))
+		end
+		local crate = Items.PlaceCargo("SS516", CFrame.new(Bank + Vector3.new(-28.5, 1, 27.4)))
+		Items.Use(one, crate.Id)
+		Items.Use(two, crate.Id)
+		until_(2, function() return Items.Held(one) ~= nil or Items.Held(two) ~= nil end)
+		task.wait(0.8)
+		ok("one crate, one carrier", (Items.Held(one) ~= nil) ~= (Items.Held(two) ~= nil))
+		for _, player in { one, two } do
+			if Items.Held(player) then
+				Items.PutDown(player)
+			end
+		end
+		until_(2, function() return one.Character:GetAttribute("HandsBusy") == nil and two.Character:GetAttribute("HandsBusy") == nil end)
+		Items.Remove(crate.Id)
+		a.Inventory.SS642, b.Inventory.SS642 = nil, nil
 		-- squad: consent, ready, travel together
 		client(one, "squad", "invite", two.UserId)
 		eq("an invitation is not a squad", #Squad.Mates(one), 0)

@@ -165,7 +165,9 @@ local function onCharacterAdded(player: Player)
 	-- Dying in the city sends you home and ends your criminal run.
 	local location = player:GetAttribute("Location")
 	if location == nil or location == "City" then
-		setLocation(player, homeFor(player))
+		local home = homeFor(player)
+		setLocation(player, home)
+		task.defer(moveCharacter, player, home) -- Roblox puts a new character on its own spot after this event
 	else
 		task.defer(moveCharacter, player, location :: string)
 	end

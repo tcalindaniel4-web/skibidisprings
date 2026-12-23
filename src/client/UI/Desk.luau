@@ -1,5 +1,5 @@
 --!strict
--- Desk: the window of people you deal with in the city: a night buyer, the bank and the job board. The server sends
+-- Desk: the window of people you deal with: a night buyer, the bank, the job board and the motel's counting machine. The server sends
 -- the state (OpenDesk) and checks every request again (DeskAction).
 
 local HttpService = game:GetService("HttpService")
@@ -145,13 +145,69 @@ local function bank(state: any)
 			end)
 		end
 	end
-	text(left, "Dirty Cash is not accepted here. Count it at your base first.", 13, Theme.Colors.Dim, 6, 36)
+	text(left, "Dirty Cash is not accepted here. Count it at the motel or at your base first.", 13, Theme.Colors.Dim, 6, 36)
 	text(right, "LAST TRANSACTIONS", 14, Theme.Colors.Dim, 0)
 	for index, entry in state.Log do
 		text(right, entry.K .. "  " .. Format.Money(entry.A), 14, if entry.K == "Deposit" then Theme.Colors.Text else Theme.Colors.Muted, index)
 	end
 	if #state.Log == 0 then
 		text(right, "Nothing yet.", 14, Theme.Colors.Muted, 1)
+	end
+end
+
+-- Counting machine at the motel ---------------------------------------------------------
+local share = 1
+local function clock(seconds: number): string
+	return string.format("%d:%02d", seconds // 60, math.floor(seconds % 60))
+end
+
+local function count(state: any)
+	local left, right = column(0, 0.5, "Batch"), column(0.5, 0.5, "Machine")
+	local station, batches = state.Station, state.Batches
+	local value = math.floor(math.min(state.Dirty, station.Cap) * share)
+	text(left, "DIRTY CASH YOU HAVE", 14, Theme.Colors.Dim, 0)
+	text(left, Format.Money(state.Dirty), 30, Theme.Colors.Sunset, 1, 38).FontFace = Theme.Fonts.Black
+	local frame = card(left, 170, 2)
+	for step, part in { 0.25, 0.5, 1 } do
+		button(frame, if part == 1 then "All" else percent(part), part == share, state.Dirty > 0, UDim2.new(1 / 3, -14, 0, 36), UDim2.new((step - 1) / 3, 9, 0, 12), function()
+			share = part
+			render()
+		end)
+	end
+	local seconds = math.max(Rules.Counting.MinMinutes * 60, math.ceil(station.Seconds * value / station.Cap))
+	local fee = math.ceil(value * station.Fee - 1e-6)
+	Kit.label({ Text = if value > 0 then Format.Money(value) .. " in  ·  fee " .. Format.Money(fee) .. "  ·  " .. clock(seconds) .. " min" else "Bring Dirty Cash from the city.", TextSize = 14, TextColor3 = Theme.Colors.Muted, Position = UDim2.fromOffset(14, 58), Size = UDim2.new(1, -28, 0, 20) }, frame)
+	Kit.label({ Text = "You get " .. Format.Money(value - fee), FontFace = Theme.Fonts.Black, TextSize = 20, TextColor3 = Theme.Colors.Money, Position = UDim2.fromOffset(14, 80), Size = UDim2.new(1, -28, 0, 28) }, frame)
+	button(frame, "Start counting", true, value > 0 and #batches < station.Slots, UDim2.new(1, -28, 0, 40), UDim2.fromOffset(14, 118), function()
+		action:FireServer("count", value, id())
+	end)
+	text(left, string.format("Up to %s per batch  ·  %s fee. A Counting Station on your own plot takes more and costs less.", Format.Money(station.Cap), percent(station.Fee)), 13, Theme.Colors.Dim, 3, 40)
+	text(right, "IN THE MACHINE", 14, Theme.Colors.Dim, 0)
+	if #batches == 0 then
+		text(right, "Nothing is being counted. It keeps running while you are out at night, and waits during the Day Shift.", 14, Theme.Colors.Muted, 1, 56)
+	end
+	local ready, began, asked = 0, os.clock(), false
+	for index, batch in batches do
+		local row = card(right, 58, index)
+		local line = Kit.label({ Text = Format.Money(batch.A - batch.F) .. " ready", TextSize = 16, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -28, 1, 0) }, row)
+		if batch.L <= 0 then
+			ready += batch.A - batch.F
+		else
+			table.insert(clocks, function()
+				local rest = batch.L - (os.clock() - began)
+				line.Text = Format.Money(batch.A) .. "  ·  " .. clock(math.max(0, rest)) .. " left"
+				if rest < -2 and not asked then
+					asked = true
+					action:FireServer("sync")
+				end
+			end)
+		end
+	end
+	if #batches > 0 then
+		local holder = Kit.make("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, LayoutOrder = 9 }, right)
+		button(holder, "Collect " .. Format.Money(ready), true, ready > 0, UDim2.new(1, 0, 0, 44), nil, function()
+			action:FireServer("collect", id())
+		end)
 	end
 end
 
@@ -176,7 +232,7 @@ local function jobs(state: any)
 	end
 end
 
-local VIEWS = { Sell = { "Night Buyer", sell }, Bank = { "Skibidi Springs Bank", bank }, Jobs = { "Day Jobs", jobs } } :: { [string]: { any } }
+local VIEWS = { Sell = { "Night Buyer", sell }, Bank = { "Skibidi Springs Bank", bank }, Jobs = { "Day Jobs", jobs }, Count = { "Counting Station", count } } :: { [string]: { any } }
 
 render = function()
 	local state = Desk.State

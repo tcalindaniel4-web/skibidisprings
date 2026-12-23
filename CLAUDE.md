@@ -25,6 +25,18 @@ Actualizat în urma integrării catalogului de loot V2. Acest document este un p
 - Colegul lucrează pe aceeași experiență. Urmați regulile din AGENTS.md și README.md pentru branch-uri, testare, review și sincronizare. Nu suprascrie scena comună printr-un build Rojo sau o copie veche.
 - Codul local și Studio pot fi temporar diferite. Compară sursele și păstrează modificările ambilor colaboratori. Publicarea cere o solicitare explicită.
 
+## Economia V3 (branch `feature/economy-v3`, 23 decembrie 2026)
+
+Lucrată în folderul `ssr-overnight`, pornind de la `7ca1f76`. Este doar locală: netrimisă, neunită, nepublicată. Citește întâi `docs/overnight/STATUS.md`, apoi `docs/overnight/MAP-HANDOFF.md`.
+
+- Obiecte: `src/shared/Items` este generat. Schimbă textele din `tools/catalog/v3` și rulează `node tools/catalog/build.cjs`. Un obiect se vinde sau se găsește doar în starea `live`.
+- Reguli: module simple în `src/server/Core`, fiecare cu un fișier în `tests`. Serviciile din `src/server/Services` verifică jucătorul și cheamă regula. Numerele sunt în `src/shared/Rules.luau`.
+- Fiecare cerere care mută bani sau obiecte are un id unic (`Ops.Seen`, `Ops.Keep`). Un câmp nou salvat trebuie numit în `Rebirth.Keep` sau `Rebirth.Wipe`.
+- Funcțiile din oraș apar prin etichete CollectionService. Fără etichetă, funcția lipsește.
+- Teste: `tests.project.json` (reguli), `play.project.json` (joc real, unul sau doi jucători), `demo.project.json` (două platforme de încercat cu mâna).
+- Oprite până la o decizie: jefuirea bazelor, Rebirth și clanurile pe servere publice, partea plătită a sezonului.
+- Secțiunile de mai jos despre catalogul V2, prețuri și Black Market descriu starea dinainte.
+
 ## Direcția jocului
 
 Joc Roblox third-person de tip crime sandbox/extraction, cu identitate Brainrot proprie și decor urban low-poly. Skibidi Springs este orașul principal, iar Triple T Motel este zona de start și hub. Hărțile și clădirile au fost lucrate în Blender, cu modele Meshy și corecții manuale. UI-ul are culori mov, roșu, cyan, contururi neon, font îngroșat și un HUD compact. Păstrează coerența stilului.

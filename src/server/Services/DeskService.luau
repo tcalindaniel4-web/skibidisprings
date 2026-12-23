@@ -17,6 +17,7 @@ local Format = require(Shared.Format)
 local Registry = require(Shared.Items.Registry)
 local Rules = require(Shared.Rules)
 local Core = script.Parent.Parent.Core
+local Counting = require(Core.Counting)
 local Fence = require(Core.Fence)
 local Jobs = require(Core.Jobs)
 local Wallet = require(Core.Wallet)
@@ -41,8 +42,9 @@ end
 local function near(player: Player, part: BasePart, reach: number): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local place = if CollectionService:HasTag(part, "MotelCounter") then "Motel" else "City"
 	return character ~= nil and humanoid ~= nil and humanoid.Health > 0 and not humanoid.SeatPart
-		and player:GetAttribute("Location") == "City" and (character:GetPivot().Position - part.Position).Magnitude <= reach
+		and player:GetAttribute("Location") == place and (character:GetPivot().Position - part.Position).Magnitude <= reach
 end
 
 local function addPrompt(part: BasePart, name: string, action: string, object: string, click: (Player) -> ()): ProximityPrompt
@@ -89,6 +91,11 @@ local function bankState(data: any, atm: boolean): any
 	return { Kind = "Bank", Atm = atm, Bank = data.Bank, Money = data.Money, Log = data.BankLog or {}, Mode = ShiftService.Mode() }
 end
 
+-- The machine at the motel: small batches and a high fee, for everybody without a Counting Station of their own.
+local function countState(data: any): any
+	return { Kind = "Count", Station = Counting.Station(data, data.SettlementLevel, "Motel", os.time()), Dirty = Wallet.Dirty(data), Batches = data.Counting or {} }
+end
+
 local function jobsState(player: Player, data: any): any
 	local record = Jobs.Record(data)
 	local list = {}
@@ -109,6 +116,8 @@ local function show(player: Player)
 		Remotes.OpenDesk:FireClient(player, bankState(data, desk.Kind == "Atm"))
 	elseif desk.Kind == "Jobs" then
 		Remotes.OpenDesk:FireClient(player, jobsState(player, data))
+	elseif desk.Kind == "Count" then
+		Remotes.OpenDesk:FireClient(player, countState(data))
 	end
 end
 
@@ -364,6 +373,17 @@ function DeskService.Act(player: Player, action: any, a: any, b: any)
 			DataService.Refresh(player)
 			DataService.Save(player)
 		end
+	elseif desk.Kind == "Count" then
+		if action == "count" and typeof(b) == "string" then
+			result = Counting.Start(data, data.SettlementLevel, "Motel", a, os.time(), b)
+		elseif action == "collect" and typeof(a) == "string" then
+			result = Counting.Collect(data, "Motel", a)
+		end
+		if result and result.Ok then
+			DataService.Refresh(player)
+			InventoryService.Push(player)
+			DataService.Save(player)
+		end
 	elseif desk.Kind == "Jobs" then
 		if action == "job" then
 			if DeskService.TakeJob(player, a, desk.Part) then
@@ -406,6 +426,11 @@ local SETUP: { [string]: (BasePart) -> () } = {
 	Atm = function(part)
 		addPrompt(part, "AtmPrompt", "Use the ATM", "Skibidi Springs Bank", function(player)
 			DeskService.Open(player, "Atm", part)
+		end)
+	end,
+	MotelCounter = function(part)
+		addPrompt(part, "CountPrompt", "Count Dirty Cash", "Counting Station", function(player)
+			DeskService.Open(player, "Count", part)
 		end)
 	end,
 	JobBoard = function(part)

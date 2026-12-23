@@ -719,7 +719,7 @@ function PlotService.Arrival(player: Player): CFrame?
 	return if yard then yard.Frame * CFrame.new(0, 4, -Rules.Plot.Cells * Rules.Plot.Cell / 2 + 4) * CFrame.Angles(0, math.pi, 0) else nil
 end
 
--- Does time run for this player's production? Counting also needs a place a raid could reach, or the motel.
+-- Does time run for this player's production? The motel machine keeps counting in every mode but the Day Shift, too.
 function PlotService.Running(player: Player): boolean
 	return Rules.Production.RunInDay or not (player:GetAttribute("Location") == "City" and workspace:GetAttribute("CityMode") == "Day")
 end
@@ -730,8 +730,7 @@ local function tick(player: Player, seconds: number, visuals: boolean)
 		return
 	end
 	local yard = yards[player]
-	local motel = player:GetAttribute("Location") == "Motel" or yard ~= nil
-	local counted = Counting.Tick(data, seconds, motel, yard ~= nil)
+	local counted = Counting.Tick(data, seconds, true, yard ~= nil)
 	if counted then
 		Remotes.Notify:FireClient(player, "Counting finished. Collect your cash.", "money")
 	end
