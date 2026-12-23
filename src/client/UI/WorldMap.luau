@@ -1,7 +1,7 @@
 --!strict
 -- WorldMap: the window an exit gate opens. One big card per destination; locked places show a
--- lock and what unlocks them. Picking Skibidi Springs switches to step 2, Solo / Duo / Trio,
--- which sets the starting Criminal level. (This is the flat version; the 3D world map comes later.)
+-- lock and what unlocks them. Skibidi Springs asks for the shift first (Day, Night as a criminal, Night
+-- as police) and at night for the squad, Solo / Duo / Trio, which sets the starting Criminal level. (This is the flat version; the 3D world map comes later.)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -25,7 +25,13 @@ local SQUAD_MODES = {
 
 local WINDOW = Vector2.new(780, 400)
 
-type OpenInfo = { Current: string?, SettlementUnlocked: boolean }
+local SHIFTS = {
+	{ Id = "Day", Role = "Citizen", Icon = "☀️", Name = "Day Shift", Color = Theme.Colors.Sunset, Text = "Honest jobs, the bank and a quiet city. Nobody can hurt you or rob you." },
+	{ Id = "Night", Role = "Criminal", Icon = "🌙", Name = "Night Shift", Color = Theme.Colors.Purple, Text = "Homes, shops, heists and buyers. Other players can take what you carry." },
+	{ Id = "Night", Role = "Police", Icon = "🚓", Name = "SSPD Patrol", Color = Theme.Colors.Police, Text = "Answer alarms, arrest criminals and bring stolen cargo back." },
+}
+
+type OpenInfo = { Current: string?, SettlementUnlocked: boolean, City: any }
 
 -- A white pill at the bottom of a card ("You are here", "Travel", what unlocks it...).
 local function pill(parent: Instance): TextLabel
@@ -69,7 +75,7 @@ function WorldMap.Mount()
 		Visible = false,
 	}, window.Body)
 	local squadTitle = Kit.label({
-		Text = "Skibidi Springs · cum intri?",
+		Text = "Night Shift  ·  how many of you?",
 		FontFace = Theme.Fonts.Black,
 		TextSize = 26,
 		Size = UDim2.new(1, 0, 0, 30),
@@ -100,13 +106,64 @@ function WorldMap.Mount()
 	back.AnchorPoint = Vector2.new(0, 1)
 	back.Position = UDim2.fromScale(0, 1)
 
+	-- Step 2 of the city: which shift, and on which side ---------------------------------
+	local shifts = Kit.make("Frame", { Name = "Shifts", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, window.Body)
+	local shiftRow = Kit.make("Frame", { Size = UDim2.new(1, 0, 1, -58), BackgroundTransparency = 1 }, shifts)
+	Kit.list(shiftRow, 16, true, Enum.HorizontalAlignment.Center)
+	local home = Kit.button({ Text = "Back", Color = Theme.Colors.PanelLighter, Size = UDim2.fromOffset(150, 46), TextSize = Theme.TextSize.Body }, shifts)
+	home.AnchorPoint = Vector2.new(0, 1)
+	home.Position = UDim2.fromScale(0, 1)
+
 	local function showStep(step: number)
 		cards.Visible = step == 1
-		squad.Visible = step == 2
+		shifts.Visible = step == 2
+		squad.Visible = step == 3
 	end
 	back.Activated:Connect(function()
+		showStep(2)
+	end)
+	home.Activated:Connect(function()
 		showStep(1)
 	end)
+
+	local chosen = SHIFTS[2]
+	local shiftRefreshers: { (any) -> () } = {}
+	for index, shift in SHIFTS do
+		local card = Kit.make("TextButton", {
+			Name = shift.Role, Size = UDim2.new(1 / 3, -11, 1, 0), BackgroundColor3 = shift.Color, AutoButtonColor = false, Text = "", LayoutOrder = index,
+		}, shiftRow)
+		Kit.corner(card, Theme.Radius.Large)
+		Kit.stroke(card, Theme.Colors.Outline, Theme.Stroke.Button, 0)
+		Kit.shade(card)
+		Kit.bounce(card, false)
+		Kit.label({ Text = shift.Icon, TextSize = 46, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 56) }, card)
+		local name = Kit.label({ Text = shift.Name, FontFace = Theme.Fonts.Black, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(6, 68), Size = UDim2.new(1, -12, 0, 30) }, card)
+		Kit.textStroke(name, 2.5)
+		local blurb = Kit.label({ Text = shift.Text, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, Position = UDim2.fromOffset(12, 102), Size = UDim2.new(1, -24, 0, 74) }, card)
+		Kit.textStroke(blurb, 1.5)
+		local badge = pill(card)
+		local open = true
+		table.insert(shiftRefreshers, function(info: any)
+			local city = info or {}
+			local other = city.Mode ~= nil and city.Mode ~= shift.Id and not city.Transfer
+			local duty = shift.Role ~= "Police" or city.Police == true
+			open = not other and duty
+			badge.Text = if other then "Other shift is running" elseif not duty then "🔒 " .. (if city.PoliceReason and #city.PoliceReason < 26 then city.PoliceReason else "Not available") elseif city.Mode == shift.Id then "Join the city" else "Start"
+			card.BackgroundTransparency = if open then 0 else 0.55
+		end)
+		card.Activated:Connect(function()
+			if not open then
+				return
+			end
+			chosen = shift
+			if shift.Role == "Criminal" then
+				showStep(3)
+			else
+				travel:FireServer("City", "Solo", shift.Id, shift.Role)
+				window.Close()
+			end
+		end)
+	end
 
 	for index, mode in SQUAD_MODES do
 		local available = Config.SquadModesAvailable[mode.Id] == true
@@ -162,7 +219,7 @@ function WorldMap.Mount()
 			if not available then
 				return
 			end
-			travel:FireServer("City", mode.Id)
+			travel:FireServer("City", mode.Id, chosen.Id, chosen.Role)
 			window.Close()
 		end)
 	end
@@ -265,6 +322,9 @@ function WorldMap.Mount()
 		showStep(1)
 		for _, refresh in refreshers do
 			refresh(info)
+		end
+		for _, refresh in shiftRefreshers do
+			refresh(info.City)
 		end
 		window.Open()
 	end)

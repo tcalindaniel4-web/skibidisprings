@@ -33,6 +33,8 @@ local TitleOffice = require(UI:WaitForChild("TitleOffice"))
 local BlackMarket = require(UI:WaitForChild("BlackMarket"))
 local BuildMode = require(UI:WaitForChild("BuildMode"))
 local Station = require(UI:WaitForChild("Station"))
+local Desk = require(UI:WaitForChild("Desk"))
+local City = require(UI:WaitForChild("City"))
 local Inventory = require(UI:WaitForChild("Inventory"))
 local InventoryState = require(UI:WaitForChild("InventoryState"))
 
@@ -56,6 +58,8 @@ BlackMarket.Mount()
 Inventory.Mount()
 BuildMode.Mount()
 Station.Mount()
+Desk.Mount()
+City.Mount(hudGui)
 Hotbar.OpenInventory = Inventory.Open
 InventoryState.Start()
 

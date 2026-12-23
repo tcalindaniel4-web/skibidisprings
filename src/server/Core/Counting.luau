@@ -6,6 +6,7 @@
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Kits = require(Shared.Kits)
+local Perks = require(Shared.Perks)
 local Rules = require(Shared.Rules)
 local Build = require(script.Parent.Build)
 local Ops = require(script.Parent.Ops)
@@ -23,7 +24,7 @@ export type Station = { Cap: number, Seconds: number, Fee: number, Slots: number
 -- The numbers of a station: Settlement level, limited by the stage of the machine, plus its modules.
 function Counting.Station(data: any, land: number, where: any, now: number): Station?
 	if where == "Motel" then
-		return { Cap = rules.Cap[1], Seconds = rules.Minutes[1] * 60, Fee = rules.Fee[1], Slots = 1, Level = 0 }
+		return { Cap = rules.Cap[1], Seconds = rules.Minutes[1] * 60 / Perks.Speed(data), Fee = rules.Fee[1], Slots = 1, Level = 0 }
 	end
 	local entry = if typeof(where) == "string" then Build.Base(data).Placed[where] else nil
 	local kit = entry and Kits.ByKey[entry.K]
@@ -33,7 +34,7 @@ function Counting.Station(data: any, land: number, where: any, now: number): Sta
 	local level = math.min(land, kit.Top :: number)
 	local modules = entry.M or {}
 	local cap = rules.Cap[level + 1]
-	local seconds = rules.Minutes[level + 1] * 60
+	local seconds = rules.Minutes[level + 1] * 60 / Perks.Speed(data)
 	return {
 		Cap = if modules.capacity then math.floor(cap * (1 + rules.Capacity)) else cap,
 		Seconds = if modules.speed then seconds * (1 - rules.Speed) else seconds,
@@ -93,7 +94,7 @@ function Counting.Quote(data: any, land: number, where: any, value: any, now: nu
 end
 
 function Counting.Start(data: any, land: number, where: any, value: any, now: number, op: any): any
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "count")
 	if seen then
 		return seen
 	end
@@ -103,7 +104,7 @@ function Counting.Start(data: any, land: number, where: any, value: any, now: nu
 	end
 	assert(Wallet.TakeDirty(data, quote.Amount), "Dirty Cash below zero")
 	table.insert(batches(data, where), { A = quote.Amount, F = quote.Fee, L = quote.Seconds, S = quote.Seconds })
-	return Ops.Keep(data, op, quote)
+	return Ops.Keep(data, op, quote, "count")
 end
 
 -- Runs the first unfinished batch of every station for some active seconds.
@@ -133,7 +134,7 @@ end
 
 -- Collected by hand, once: the batch is removed before the money is added.
 function Counting.Collect(data: any, where: any, op: any): any
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "collect")
 	if seen then
 		return seen
 	end
@@ -153,7 +154,7 @@ function Counting.Collect(data: any, where: any, op: any): any
 		return no("Empty", "Nothing is counted yet.")
 	end
 	data.Money += pay
-	return Ops.Keep(data, op, { Ok = true, Pay = pay })
+	return Ops.Keep(data, op, { Ok = true, Pay = pay }, "collect")
 end
 
 -- What a raid could reach: Dirty Cash that waits and counted stacks that were not collected.

@@ -82,7 +82,7 @@ function Wallet.Open(data: any, mode: string?): any
 end
 
 function Wallet.Deposit(data: any, value: any, now: number, op: any): any
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "deposit")
 	if seen then
 		return seen
 	end
@@ -99,11 +99,11 @@ function Wallet.Deposit(data: any, value: any, now: number, op: any): any
 	data.Money -= amount
 	data.Bank += amount
 	log(data, "Deposit", amount, now)
-	return Ops.Keep(data, op, { Ok = true, Amount = amount })
+	return Ops.Keep(data, op, { Ok = true, Amount = amount }, "deposit")
 end
 
 function Wallet.Withdraw(data: any, value: any, now: number, op: any): any
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "withdraw")
 	if seen then
 		return seen
 	end
@@ -120,7 +120,7 @@ function Wallet.Withdraw(data: any, value: any, now: number, op: any): any
 	data.Bank -= amount
 	data.Money += amount
 	log(data, "Withdrawal", amount, now)
-	return Ops.Keep(data, op, { Ok = true, Amount = amount })
+	return Ops.Keep(data, op, { Ok = true, Amount = amount }, "withdraw")
 end
 
 return Wallet

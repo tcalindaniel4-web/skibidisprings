@@ -8,6 +8,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Registry = require(Shared.Items.Registry)
 local Bag = require(Shared.Items.Bag)
 local Kits = require(Shared.Kits)
+local Perks = require(Shared.Perks)
 local Rules = require(Shared.Rules)
 local Build = require(script.Parent.Build)
 local Ops = require(script.Parent.Ops)
@@ -30,8 +31,8 @@ function Farm.RackSize(entry: any): number
 	return 1 + math.floor(Farm.Effect(entry, "rack") + 1e-6)
 end
 
-function Farm.GrowSeconds(entry: any, sprout: any): number
-	local seconds = sprout.Sprout.Minutes * 60 * (1 - Farm.Effect(entry, "lamp"))
+function Farm.GrowSeconds(entry: any, sprout: any, speed: number?): number
+	local seconds = sprout.Sprout.Minutes * 60 * (1 - Farm.Effect(entry, "lamp")) / (speed or 1)
 	if entry.M and entry.M.irrigation then
 		seconds /= 1 + rules.Irrigation
 	end
@@ -56,7 +57,7 @@ local function farmOf(data: any, key: any): any
 end
 
 function Farm.Upgrade(data: any, land: number, key: any, track: any, cost: any, now: number, op: any): any
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "track")
 	if seen then
 		return seen
 	end
@@ -94,7 +95,7 @@ function Farm.Upgrade(data: any, land: number, key: any, track: any, cost: any, 
 	data.Money -= price
 	entry.Tr = entry.Tr or {}
 	entry.Tr[track] = step
-	return Ops.Keep(data, op, { Ok = true, Track = track, Step = step, Cost = price })
+	return Ops.Keep(data, op, { Ok = true, Track = track, Step = step, Cost = price }, "track")
 end
 
 function Farm.CanPlant(data: any, key: any, sprout: any, now: number): any
@@ -126,7 +127,8 @@ function Farm.Plant(data: any, key: any, sprout: string, now: number, clock: num
 	end
 	local entry = data.Base.Placed[key]
 	local item = Registry.ById[sprout]
-	entry.P = { S = sprout, H = item.Sprout.Harvests, A = clock, G = Farm.GrowSeconds(entry, item), F = 0, V = {} }
+	local speed = Perks.Speed(data)
+	entry.P = { S = sprout, H = item.Sprout.Harvests, A = clock, G = Farm.GrowSeconds(entry, item, speed), F = 0, V = {}, Q = if speed > 1 then speed else nil }
 	return { Ok = true, Key = key }
 end
 
@@ -150,7 +152,7 @@ local function finish(entry: any, at: number, roll: () -> number)
 	plant.H -= 1
 	plant.B, plant.W = nil, nil
 	plant.A = at
-	plant.G = Farm.GrowSeconds(entry, item)
+	plant.G = Farm.GrowSeconds(entry, item, plant.Q)
 end
 
 -- Jars the plot storage can still take.

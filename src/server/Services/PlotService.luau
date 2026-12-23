@@ -465,6 +465,11 @@ local function occupied(yard: Yard, kitKey: string, x: number, y: number, turn: 
 	return false
 end
 
+-- Is this footprint free of people? Used when a whole plan is built.
+function PlotService.Clear(yard: Yard, kitKey: string, x: number, y: number, turn: number): boolean
+	return not occupied(yard, kitKey, x, y, turn)
+end
+
 local BUSY = { Ok = false, Why = "Person", Reason = "Somebody is standing there." }
 type Handler = (Player, Yard, any, any, any, any, any, any, any) -> any
 
@@ -475,7 +480,7 @@ function build.place(_player, yard, data, kit, x, y, turn, op, color)
 		return nil
 	end
 	local check = Build.CanPlace(data, yard.Land, kit, x, y, turn)
-	if check.Ok and Kits.ByKey[kit].Kind ~= "prop" and not Ops.Seen(data, op) and occupied(yard, kit, x, y, turn) then
+	if check.Ok and Kits.ByKey[kit].Kind ~= "prop" and not Ops.Seen(data, op, "place") and occupied(yard, kit, x, y, turn) then
 		return BUSY
 	end
 	return Build.Place(data, yard.Land, kit, x, y, turn, os.time(), op, { Color = color })
@@ -687,6 +692,25 @@ local function release(player: Player)
 		yard.Part:SetAttribute("OwnerName", nil)
 		yard.Folder:Destroy()
 	end
+end
+
+-- The plot goes back to the server, for example when a cycle ends.
+function PlotService.Release(player: Player)
+	release(player)
+end
+
+-- Draws the plot again after something outside Build Mode changed it.
+function PlotService.Refresh(player: Player)
+	local yard = yards[player]
+	if yard then
+		show(player, yard)
+		PlotService.Push(player)
+	end
+end
+
+function PlotService.CanBuildNow(player: Player): boolean
+	local yard = yards[player]
+	return yard ~= nil and player:GetAttribute("Location") == "Settlement" and onPlot(player, yard) and not yard.Raided
 end
 
 -- Just inside the way in, looking at the plot.

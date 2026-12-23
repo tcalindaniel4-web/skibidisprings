@@ -664,7 +664,7 @@ local function showDetails()
 	local button: TextButton = ui.Upgrade
 	if quote and quote.To then
 		ui.Next.Text = "Next: " .. quote.Name
-		ui.Need.Text = Format.Money(quote.Cost) .. (if next(quote.Need) then "  ·  " .. needText(quote.Need) else "") .. (if quote.Minutes >= 1 then "  ·  " .. quote.Minutes .. " min" else "")
+		ui.Need.Text = Format.Money(quote.Cost) .. (if next(quote.Need) then "  ·  " .. needText(quote.Need) else "") .. (if quote.Minutes >= 1 then "  ·  " .. math.ceil(quote.Minutes) .. " min" else "")
 		ui.Why.Text = if quote.Ok then "" else (if quote.Why == "Level" then "Needs Settlement level " .. quote.Level else quote.Reason)
 		Kit.setEnabled(button, quote.Ok)
 		button.Visible = true

@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
 local WorldBuilder = require(script.Parent.WorldBuilder)
+local ShiftService = require(script.Parent.ShiftService)
 
 local TravelService = {}
 
@@ -36,10 +37,18 @@ local function moveCharacter(player: Player, destination: string)
 	end
 end
 
-local function setLocation(player: Player, destination: string, mode: string?)
+-- visit: the answer of ShiftService.Ask. Without one (tests, other services) the player joins the running shift.
+local function setLocation(player: Player, destination: string, mode: string?, visit: any?)
+	if destination == "City" then
+		local shift = ShiftService.Mode() or "Night"
+		if not ShiftService.Visit(player) and not ShiftService.Enter(player, visit or { Ok = true, Go = "Enter", Mode = shift, Role = if shift == "Day" then "Citizen" else "Criminal", Squad = 1 }) then
+			return
+		end
+	else
+		ShiftService.Leave(player)
+	end
 	player:SetAttribute("Location", destination)
 	if destination == "City" then
-		player:SetAttribute("Role", "Civil")
 		player:SetAttribute("CriminalLevel", Config.CriminalStartLevel[mode or "Solo"])
 		player:SetAttribute("CriminalStartLevel", Config.CriminalStartLevel[mode or "Solo"])
 		player:SetAttribute("CriminalXP", 0)
@@ -55,7 +64,9 @@ end
 -- For other services: moves a player to a map at once (a respawn, the end of a shift).
 TravelService.Send = setLocation
 
-local function onTravel(player: Player, destination: unknown, mode: unknown)
+local SQUAD_SIZE = { Solo = 1, Duo = 2, Trio = 3 }
+
+local function onTravel(player: Player, destination: unknown, mode: unknown, shift: unknown, role: unknown)
 	-- Only accept travel shortly after the server itself opened the map for this player.
 	local openedAt = mapOpenedAt[player]
 	if not openedAt or os.clock() - openedAt > Config.TravelWindow then
@@ -80,6 +91,7 @@ local function onTravel(player: Player, destination: unknown, mode: unknown)
 	end
 
 	local squadMode: string? = nil
+	local visit: any = nil
 	if destination == "City" then
 		if typeof(mode) ~= "string" or not SQUAD_MODES[mode] then
 			return
@@ -89,10 +101,14 @@ local function onTravel(player: Player, destination: unknown, mode: unknown)
 			return
 		end
 		squadMode = mode
+		visit = ShiftService.Ask(player, shift, role, SQUAD_SIZE[mode])
+		if not visit then
+			return
+		end
 	end
 
 	mapOpenedAt[player] = nil
-	setLocation(player, destination, squadMode)
+	setLocation(player, destination, squadMode, visit)
 	-- No "you arrived" message: the client shows a big arrival banner instead.
 end
 
@@ -125,6 +141,7 @@ local function hookExitGates()
 				Remotes.OpenWorldMap:FireClient(player, {
 					Current = player:GetAttribute("Location"),
 					SettlementUnlocked = data.SettlementLevel >= 1,
+					City = ShiftService.Info(player),
 				})
 			end)
 		end

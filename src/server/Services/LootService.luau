@@ -3,13 +3,16 @@
 local Players=game:GetService("Players")
 local Data=require(script.Parent.DataService)
 local Inventory=require(script.Parent.InventoryService)
+local Shift=require(script.Parent.ShiftService)
 local remote=Instance.new("RemoteEvent")
 remote.Name="SearchDrawer"
 local active={}
+local LootService={}
 local started=false
 local rng=Random.new()
 local refill=300
 local Config=require(game.ReplicatedStorage.Shared.Config)
+local Perks=require(game.ReplicatedStorage.Shared.Perks)
 local LootTables=require(game.ReplicatedStorage.Shared.Items.LootTables)
 local types={
 	Small={"Small Drawer",18,5},
@@ -17,13 +20,13 @@ local types={
 	Safe={"Safe",24,8},
 	Vault={"Large Safe",30,10},
 }
-local function roll(box)
+local function roll(box,luck)
 	local spec=types[box.kind]
 	local items,sizes={},{}
 	local count=rng:NextInteger(1,box.most or spec[3])
 	for i=1,count do
 		for attempt=1,10 do
-			items[i]=if attempt==10 then "Bandage" else LootTables.Pick(box.odds or LootTables.Odds[box.kind],box.theme,rng)
+			items[i]=if attempt==10 then "Bandage" else LootTables.Pick(box.odds or LootTables.Odds[box.kind],box.theme,rng,luck)
 			local _,_,last=Config.Pack(items)
 			if last<=spec[2] then break end
 			items[i]=nil
@@ -36,6 +39,8 @@ end
 
 local function valid(p,box)
 	if box.locked then return false end
+	-- Nothing in the city is searched by Day: only bags somebody left behind.
+	if box.location=="City" and not box.open and not Shift.Allows("Robbery") then return false end
 	local c=p.Character
 	local h=c and c:FindFirstChildOfClass("Humanoid")
 	local head=c and c:FindFirstChild("Head")
@@ -71,15 +76,20 @@ local function send(p,s)
 	for i,item in s.box.items do
 		visible[i]=if item==false then "-" elseif i<=s.seen or s.known[i] then item else "?"
 	end
-	remote:FireClient(p,"show",s.box.model.Name,visible,s.nextAt,s.delay,s.box.title or types[s.box.kind][1],types[s.box.kind][2],s.box.sizes)
+	remote:FireClient(p,"show",s.box.model.Name,visible,s.nextAt,s.delay,s.box.title or types[s.box.kind][1],types[s.box.kind][2],s.box.sizes,s.box.counts)
 end
 
 local function search(p,box)
-	if not valid(p,box) then return end
+	if not valid(p,box) then
+		if box.location=="City" and Shift.Mode()=="Day" and not box.open then
+			require(script.Parent.Remotes).Notify:FireClient(p,"Everything is closed to thieves during the Day Shift.","info")
+		end
+		return
+	end
 	if active[p] and active[p].box==box then return end
 	local now=workspace:GetServerTimeNow()
 	if not box.items or (box.reset and now>=box.reset) then
-		roll(box)
+		roll(box,Perks.Keys(Data.Get(p)))
 		box.reset=nil
 	end
 	local s={box=box,seen=0,known={},delay=rng:NextNumber(1,2),last=0}
@@ -111,7 +121,7 @@ remote.OnServerEvent:Connect(function(p,action,boxName,index,target,expected)
 	if not valid(p,s.box) then stop(p) return end
 	local box=s.box
 	if action=="put" then
-		if typeof(index)~="string" or not Config.BlackMarketById[index] then return end
+		if typeof(index)~="string" or not Config.BlackMarketById[index] or box.fixed then return end
 		local at=table.find(box.items,false) or #box.items+1
 		local trial=table.clone(box.items)
 		trial[at]=index
@@ -128,18 +138,33 @@ remote.OnServerEvent:Connect(function(p,action,boxName,index,target,expected)
 		if typeof(index)~="number" or index%1~=0 or index<1 or (index>s.seen and not s.known[index]) then return end
 		local id=box.items[index]
 		if not id or (expected and expected~=id) then send(p,s) return end
+		local count=box.counts and box.counts[index] or 1
 		if target then
 			if not Inventory.WearLoot(p,id,target) then remote:FireClient(p,"error","Check your equipment and free space.") return end
+			count=1
 		else
-			if not Inventory.Give(p,id,1,true) then remote:FireClient(p,"full") return end
+			-- a whole stack, or as much of it as fits
+			while count>1 and not Inventory.CanAdd(p,id,true,count) do count=math.floor(count/2) end
+			if not Inventory.Give(p,id,count,true) then remote:FireClient(p,"full") return end
 		end
-		box.items[index]=false
+		if box.onTake then box.onTake(p,id,count,index) end
+		if box.counts and box.counts[index]>count then
+			box.counts[index]-=count
+		else
+			box.items[index]=false
+		end
+		if box.location=="City" and not box.open then Shift.Note(p,"Loot",(Config.BlackMarketById[id].Value or 0)*count) end
 	else return end
 	for other,session in active do
 		if session.box==box then send(other,session) end
 	end
 	if not box.reset then
 		for _,remaining in box.items do if remaining then return end end
+		if box.fixed then
+			LootService.Remove(box)
+			if box.onEmpty then box.onEmpty() end
+			return
+		end
 		if box.refill==false then
 			box.reset=math.huge -- stays empty until LootService.Reset
 			box.prompt.Enabled=false
@@ -218,8 +243,6 @@ local function cabinet(name,location,pos,angle,kind)
 	model.Parent=workspace.Maps[location]
 end
 
-local LootService={}
-
 -- Turns a point of the map into a container. spec: Kind, Anchor (invisible part), Location, Title, and optionally
 -- Odds, Most, Theme (LootTables.Themes), Ignore (moving parts the view may pass), Refill (false: empty until Reset), OnOpen, OnReset.
 function LootService.Register(spec)
@@ -243,7 +266,15 @@ function LootService.Register(spec)
 		kind=spec.Kind,model=anchor,face=face,prompt=prompt,location=spec.Location,title=spec.Title,
 		odds=spec.Odds,most=spec.Most,theme=spec.Theme,ignore=spec.Ignore,refill=spec.Refill,onOpen=spec.OnOpen,onReset=spec.OnReset,
 		reach=spec.Reach or 2.6,front=-anchor.CFrame.UpVector,locked=false,
+		-- Contents: a bag with exactly these things ({Id, Count}); it is never refilled and nobody puts anything in.
+		fixed=spec.Contents~=nil,open=spec.Open,onTake=spec.OnTake,onEmpty=spec.OnEmpty,
 	}
+	if spec.Contents then
+		box.items,box.sizes,box.counts={},{},{}
+		for i,entry in spec.Contents do
+			box.items[i],box.sizes[i],box.counts[i]=entry.Id,Config.Shape(entry.Id),entry.Count
+		end
+	end
 	prompt.Triggered:Connect(function(p) search(p,box) end)
 	return box
 end
@@ -255,6 +286,13 @@ function LootService.SetLocked(box,locked)
 	if locked then
 		for viewer,session in active do if session.box==box then stop(viewer) end end
 	end
+end
+
+-- The container disappears. Whoever is looking into it sees the window close.
+function LootService.Remove(box)
+	box.locked=true
+	for viewer,session in active do if session.box==box then stop(viewer) end end
+	box.prompt.Enabled=false
 end
 
 -- New contents at the next search.

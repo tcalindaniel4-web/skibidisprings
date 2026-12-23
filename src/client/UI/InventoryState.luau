@@ -28,6 +28,7 @@ export type State = {
 	Amounts: { number },
 	Capacity: number,
 	PocketSlots: number,
+	AutoProtect: boolean,
 	Stash: { [string]: number },
 	Recovery: { { Id: string, Count: number, Reason: string } },
 }
@@ -41,6 +42,7 @@ InventoryState.Current = {
 	Recovery = {},
 	Capacity = Config.Inventory.BaseSlots,
 	PocketSlots = Config.Inventory.PocketSlots,
+	AutoProtect = true,
 } :: State
 
 InventoryState.Selected = 1 -- hotbar key 1..5

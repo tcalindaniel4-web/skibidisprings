@@ -9,6 +9,7 @@ local Registry = require(Shared.Items.Registry)
 local Bag = require(Shared.Items.Bag)
 local Kits = require(Shared.Kits)
 local Rules = require(Shared.Rules)
+local Perks = require(Shared.Perks)
 local Build = require(script.Parent.Build)
 local Ops = require(script.Parent.Ops)
 
@@ -139,7 +140,7 @@ function Works.Quote(data: any, land: number, key: any, recipeId: any, now: numb
 			return no("Input", "Missing: " .. Registry.ById[id].Name .. ".")
 		end
 	end
-	return { Ok = true, Seconds = math.floor(recipe.Minutes * 60 / (kit.Speed or 1)), Recipe = recipe.Id }
+	return { Ok = true, Seconds = math.floor(recipe.Minutes * 60 / ((kit.Speed or 1) * Perks.Speed(data))), Recipe = recipe.Id }
 end
 
 local function draw(data: any, id: string, count: number, held: string?): boolean
@@ -174,7 +175,7 @@ end
 
 -- held = the cargo the player carries. Result.UsedHeld tells the caller to remove it from the hands.
 function Works.Start(data: any, land: number, key: any, recipeId: any, now: number, clock: number, op: any, held: string?, roll: () -> number): any
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "work")
 	if seen then
 		return seen
 	end
@@ -191,7 +192,7 @@ function Works.Start(data: any, land: number, key: any, recipeId: any, now: numb
 	entry.J = entry.J or {}
 	-- the outcome is fixed now and saved with the job
 	table.insert(entry.J, { R = recipe.Id, T = clock + quote.Seconds, Out = if recipe.Loot then Works.Open(recipe.Loot, roll) else table.clone(recipe.Out) })
-	Ops.Keep(data, op, { Ok = true, Key = key })
+	Ops.Keep(data, op, { Ok = true, Key = key }, "work")
 	return { Ok = true, Key = key, Seconds = quote.Seconds, UsedHeld = usedHeld }
 end
 

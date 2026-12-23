@@ -7,6 +7,7 @@ local Registry = require(Shared.Items.Registry)
 local Kits = require(Shared.Kits)
 local Rules = require(Shared.Rules)
 local Plot = require(Shared.Plot)
+local Perks = require(Shared.Perks)
 local Ops = require(script.Parent.Ops)
 
 local Build = {}
@@ -104,8 +105,13 @@ function Build.Ready(entry: any, now: number): boolean
 	return (entry.T or 0) <= now
 end
 
+-- How long the building work of a kit takes for this player.
+function Build.Seconds(data: any, kit: any): number
+	return math.ceil(kit.Minutes * 60 / Perks.BuildSpeed(data))
+end
+
 function Build.Place(data: any, land: number, kitKey: any, x: any, y: any, turn: any, now: number, op: any, options: any?): Check
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "place")
 	if seen then
 		return seen
 	end
@@ -122,11 +128,11 @@ function Build.Place(data: any, land: number, kitKey: any, x: any, y: any, turn:
 	local key = tostring(base.Next)
 	base.Next += 1
 	local color = options and options.Color
-	base.Placed[key] = { K = kit.Key, X = x, Y = y, R = turn, T = now + kit.Minutes * 60, C = if whole(color) and color >= 1 and color <= 12 then color else nil }
+	base.Placed[key] = { K = kit.Key, X = x, Y = y, R = turn, T = now + Build.Seconds(data, kit), C = if whole(color) and color >= 1 and color <= 12 then color else nil }
 	if kit.Family == "farm" and base.Tracks and #base.Tracks > 0 then
 		base.Placed[key].Tr = table.remove(base.Tracks)
 	end
-	return Ops.Keep(data, op, { Ok = true, Key = key })
+	return Ops.Keep(data, op, { Ok = true, Key = key }, "place")
 end
 
 function Build.Move(data: any, land: number, key: any, x: any, y: any, turn: any, now: number, raided: boolean?): Check
@@ -247,7 +253,7 @@ function Build.UpgradeQuote(data: any, land: number, key: any, now: number): any
 	local quote: any = {
 		Ok = false, Key = key, From = kit.Key, To = after.Key, Name = item.Name, Level = item.Level,
 		Cost = math.floor((item.Price or 0) * Rules.Build.UpgradeFee), Need = Rules.Build.Packs[math.clamp(math.ceil(after.Stage), 1, #Rules.Build.Packs)],
-		Minutes = after.Minutes,
+		Minutes = Build.Seconds(data, after) / 60,
 	}
 	if after.Kind == "fence" then
 		quote.Cost = math.floor(quote.Cost / 10)
@@ -293,7 +299,7 @@ end
 
 -- cost = the price the player saw.
 function Build.Upgrade(data: any, land: number, key: any, cost: any, now: number, op: any, raided: boolean?): any
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "upgrade")
 	if seen then
 		return seen
 	end
@@ -311,8 +317,8 @@ function Build.Upgrade(data: any, land: number, key: any, cost: any, now: number
 	data.Money -= quote.Cost
 	local entry = data.Base.Placed[key]
 	entry.K = quote.To
-	entry.T = now + quote.Minutes * 60
-	return Ops.Keep(data, op, { Ok = true, Key = key, Cost = quote.Cost, To = quote.To })
+	entry.T = now + math.floor(quote.Minutes * 60 + 0.5)
+	return Ops.Keep(data, op, { Ok = true, Key = key, Cost = quote.Cost, To = quote.To }, "upgrade")
 end
 
 -- Installs a module into the thing it belongs to. Counting modules use the sockets of the station.

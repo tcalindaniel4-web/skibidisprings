@@ -240,6 +240,76 @@ function commands.buildmode(kit, x, y)
 	return if good then result else { Open = false, Error = result }
 end
 
+local drawer = nil
+RS:WaitForChild("SearchDrawer").OnClientEvent:Connect(function(kind, box, values)
+	drawer = if kind == "show" then { Box = box, Items = values } else drawer
+end)
+function commands.lastDrawer()
+	return drawer
+end
+function commands.takeDrawer(box, index, id)
+	RS.SearchDrawer:FireServer("take", box, index, nil, id)
+end
+local city = {}
+RS.Remotes.CityState.OnClientEvent:Connect(function(kind, state)
+	city[kind] = state
+end)
+-- Which card of the city is on the screen, with its texts.
+function commands.card(name)
+	for _, item in gui:GetDescendants() do
+		if item.Name == name and item:IsA("Frame") then
+			return { Open = item.Visible, Texts = wordsOf(item, 20) }
+		end
+	end
+	return { Open = false, Texts = "missing" }
+end
+function commands.city(kind)
+	return city[kind]
+end
+-- Plays the fuse box the way a careful player does: waits for the green zone, then presses.
+function commands.fuse()
+	local state = city.pulse
+	local zones, period, from = state.Zones, state.Period, state.From
+	for round = 1, #zones do
+		local goal = zones[round] * period
+		local stop = os.clock() + 6
+		while os.clock() < stop do
+			local at = (workspace:GetServerTimeNow() - from) % period
+			if math.abs(at - goal) < 0.05 then
+				break
+			end
+			RunService.Heartbeat:Wait()
+		end
+		RS.Remotes.CityAction:FireServer("press", workspace:GetServerTimeNow())
+		task.wait(0.35)
+	end
+	return city.pulse and city.pulse.Why or tostring(city.pulse and city.pulse.Round)
+end
+function commands.act(...)
+	RS.Remotes.CityAction:FireServer(...)
+end
+function commands.desk(action, a, b)
+	RS.Remotes.DeskAction:FireServer(action, a, b)
+	task.wait(0.4)
+	local Desk = require(UI.Desk)
+	local panel = gui.SkibidiWindows:FindFirstChild("Desk")
+	return { State = Desk.State, Open = panel ~= nil and panel:GetAttribute("Open") == true, Texts = panel and wordsOf(panel, 30) }
+end
+function commands.closeDesk()
+	require(UI.Desk).Close()
+end
+function commands.worldmap()
+	local good, result = pcall(function()
+		local panel = gui.SkibidiWindows["World Map"]
+		local seen = { Open = panel:GetAttribute("Open") == true, Texts = wordsOf(panel, 60) }
+		return seen
+	end)
+	return if good then result else { Open = false, Error = result }
+end
+function commands.travel(...)
+	RS.Remotes.Travel:FireServer(...)
+end
+
 tool.OnClientInvoke = function(name, ...)
 	return commands[name](...)
 end

@@ -762,6 +762,14 @@ function CarService.Spawn(player: Player, id: string, modelId: string?)
 	spawnCar(player, id, modelId)
 end
 
+-- Takes a player's car off the map.
+function CarService.Remove(player: Player)
+	local car = cars[player]
+	if car then
+		car:Destroy()
+	end
+end
+
 function CarService.Start()
 	PhysicsService:RegisterCollisionGroup(CAR_GROUP)
 	PhysicsService:RegisterCollisionGroup(RIDER_GROUP)

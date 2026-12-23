@@ -72,16 +72,9 @@ local function until_(seconds, check)
 	return check()
 end
 
-local function main(player)
-	local Services = game:GetService("ServerScriptService"):WaitForChild("Server"):WaitForChild("Services")
-	local Data = require(Services.DataService)
-	local Inventory = require(Services.InventoryService)
-	local Items = require(Services.WorldItemService)
-	local Loot = require(Services.LootService)
-	local Shop = require(Services.BlackMarketService)
-	local World = require(game.ServerScriptService.Server.Core.World)
-	_G.PlotAtStart = require(Services.PlotService).Of(player) ~= nil
-
+-- Every run starts here: the save is loaded, the lobby is left, a character stands in the game.
+local function enter(player)
+	local Data = require(game:GetService("ServerScriptService"):WaitForChild("Server"):WaitForChild("Services").DataService)
 	-- every character of the test wears the Street Kid flag, so the real movement script poses it
 	player.CharacterAdded:Connect(function(character)
 		character:SetAttribute("StreetKidV7", true)
@@ -94,6 +87,18 @@ local function main(player)
 		return player:GetAttribute("Playing") and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	end))
 	task.wait(1.5)
+end
+
+local function main(player)
+	local Services = game:GetService("ServerScriptService"):WaitForChild("Server"):WaitForChild("Services")
+	local Data = require(Services.DataService)
+	local Inventory = require(Services.InventoryService)
+	local Items = require(Services.WorldItemService)
+	local Loot = require(Services.LootService)
+	local Shop = require(Services.BlackMarketService)
+	local World = require(game.ServerScriptService.Server.Core.World)
+	_G.PlotAtStart = require(Services.PlotService).Of(player) ~= nil
+
 	local data = Data.Get(player)
 	local boxes = {}
 	local function client(name, ...)
@@ -608,8 +613,388 @@ local function settlement(player)
 	ok("its model is gone", until_(2, function() return yard.Shown[desk] == nil end))
 end
 
+-- A disposable corner of a city: one home with an alarm, a buyer, a bank desk, a job board and three doors.
+local function night(player)
+	local CollectionService = game:GetService("CollectionService")
+	local Services = game.ServerScriptService.Server.Services
+	local Data = require(Services.DataService)
+	local Inventory = require(Services.InventoryService)
+	local Items = require(Services.WorldItemService)
+	local Loot = require(Services.LootService)
+	local Travel = require(Services.TravelService)
+	local Shift = require(Services.ShiftService)
+	local Alarm = require(Services.AlarmService)
+	local Death = require(Services.DeathService)
+	local Desks = require(Services.DeskService)
+	local Bag = require(RS.Shared.Items.Bag)
+	local Rules = require(RS.Shared.Rules)
+	local data = Data.Get(player)
+	local function client(...)
+		return tool:InvokeClient(player, ...)
+	end
+	local function root()
+		return player.Character.HumanoidRootPart
+	end
+	local function tagged(tag, name, size, at, attributes)
+		local part = block(name, size, at, "8A5CC8")
+		for key, value in attributes or {} do
+			part:SetAttribute(key, value)
+		end
+		CollectionService:AddTag(part, tag)
+		return part
+	end
+	local function stand(x, z)
+		player.Character:PivotTo(CFrame.new(BASE + Vector3.new(x, 3.2, z)))
+		task.wait(0.45)
+	end
+	block("CityFloor", Vector3.new(420, 2, 160), Vector3.new(300, -1, 0), "3A3550")
+	local zone = tagged("AlarmZone", "HomeZone", Vector3.new(16, 12, 16), Vector3.new(140, 6, 0), { Building = "Test Home" })
+	zone.CanCollide, zone.CanQuery, zone.Transparency = false, false, 1
+	local fuse = tagged("AlarmBox", "FuseBox", Vector3.new(1, 1.4, 0.4), Vector3.new(127, 4, 0), { Building = "Test Home", Kind = "home", Title = "Test Home" })
+	tagged("AlarmBox", "BankBox", Vector3.new(1, 1.4, 0.4), Vector3.new(127, 4, 30), { Building = "Skibidi Springs Bank", Kind = "store" })
+	local counter = tagged("FenceStop", "Counter", Vector3.new(4, 3, 1.6), Vector3.new(180, 1.5, 0), { Site = "Sunset" })
+	local receiver = tagged("CargoReceiver", "Receiver", Vector3.new(4, 3, 1.6), Vector3.new(200, 1.5, 0), { Site = "Midnight" })
+	local bank = tagged("BankDesk", "BankDesk", Vector3.new(4, 3, 1.6), Vector3.new(220, 1.5, 0))
+	local board = tagged("JobBoard", "JobBoard", Vector3.new(3, 5, 0.4), Vector3.new(240, 2.5, 0))
+	tagged("CourierDepot", "Depot", Vector3.new(4, 0.6, 4), Vector3.new(250, 0.3, 14), { Title = "Taco Depot" })
+	for index = 1, 3 do
+		tagged("DeliveryPoint", "Door" .. index, Vector3.new(3, 6, 0.4), Vector3.new(370 + index * 32, 3, 12), { Title = "Door " .. index })
+	end
+	local anchor = block("CityCabinet", Vector3.new(3, 2.4, 1.6), Vector3.new(144, 1.2, 4))
+	local face = block("CityLoot", Vector3.new(0.4, 0.2, 0.4), Vector3.new(144, 1.6, 3.1))
+	face.Transparency, face.CanCollide, face.CanQuery = 1, false, false
+	face.CFrame = CFrame.new(face.Position) * CFrame.Angles(math.rad(90), 0, 0)
+	local drawer = Loot.Register({ Kind = "Small", Anchor = face, Title = "Home Drawer", Theme = "Kitchen", Location = "City", Ignore = { anchor } })
+	task.wait(0.5)
+
+	-- ---------------------------------------------------------------- the day
+	eq("an empty city has no shift", workspace:GetAttribute("CityMode"), nil)
+	client("travel", "City", "Solo", "Day", "Citizen")
+	task.wait(0.5)
+	ok("no trip without an exit gate", player:GetAttribute("Location") ~= "City", player:GetAttribute("Location"))
+	local answer = Shift.Ask(player, "Day", "Criminal", 1)
+	eq("no crime in the Day Shift", answer, nil)
+	Travel.Send(player, "City", "Solo", Shift.Ask(player, "Day", "Citizen", 1))
+	eq("Day Shift", workspace:GetAttribute("CityMode"), "Day")
+	eq("a citizen", player:GetAttribute("Role"), "Civil")
+	stand(144, 1)
+	Loot.Search(player, drawer)
+	task.wait(0.4)
+	eq("drawers stay closed by day", client("windows"), 0)
+	eq("no alarm by day", Alarm.State("Test Home"), "Armed")
+	stand(180, -4)
+	Desks.Open(player, "Sell", counter)
+	task.wait(0.4)
+	eq("no buyer by day", client("windows"), 0)
+	eq("players cannot be hurt by day", Shift.CanHurt(player, { GetAttribute = function() return "City" end }), false)
+	-- an accident by day costs nothing
+	Inventory.Give(player, "Bandage", 2)
+	local bandages = data.Inventory.Bandage
+	Death.Settle(player, root().Position, "City", "Combat", "t-day")
+	eq("a Day accident takes nothing", data.Inventory.Bandage, bandages)
+	eq("and uses up nothing", data.Deaths and data.Deaths.Used or 0, 0)
+
+	stand(220, -4)
+	data.Bank = nil
+	Desks.Open(player, "Bank", bank)
+	local seen = client("desk", "open")
+	ok("the bank window opens", seen.Open, seen.Texts)
+	eq("an account", data.Bank, 0)
+	data.Money = 1000
+	client("desk", "deposit", 600, "b1")
+	client("desk", "deposit", 600, "b1")
+	eq("one deposit", data.Bank .. "/" .. data.Money, "600/400")
+	seen = client("desk", "withdraw", 100, "b2")
+	eq("one withdrawal", data.Bank .. "/" .. data.Money, "500/500")
+	note("bank window: " .. tostring(seen.Texts))
+	client("closeDesk")
+
+	stand(240, -4)
+	Desks.Open(player, "Jobs", board)
+	task.wait(0.4)
+	seen = client("desk", "nothing")
+	ok("the job window opens", seen.Open, seen.Texts)
+	note("job window: " .. tostring(seen.Texts))
+	client("desk", "job", "courier")
+	local run_ = Desks.Contract(player)
+	ok("a contract", run_ ~= nil)
+	if run_ then
+		local card = client("card", "JobCard")
+		ok("the job card shows", card.Open, card.Texts)
+		note("job card: " .. card.Texts)
+		local money = data.Money
+		local function carry()
+			local start = run_.From.Position
+			player.Character:PivotTo(CFrame.lookAt(start + Vector3.new(0, 2.9, -4.6), start + Vector3.new(0, 2.9, 0)))
+			task.wait(0.5)
+			local part = run_.From
+			local slot = ((player.UserId % 5) - 2) * 1.8
+			player.Character:PivotTo(CFrame.new(start + Vector3.new(slot, 2.9, -4.2)) * CFrame.Angles(0, math.pi, 0))
+			task.wait(0.5)
+			Items.Use(player, run_.Parcel)
+			return until_(4, function() return Items.Held(player) ~= nil and run_.Contract.Loaded end), part
+		end
+		ok("the parcel is in the hands", carry())
+		local stop = run_.Places[run_.Contract.Stops[1].Key]
+		player.Character:PivotTo(CFrame.new(stop.Position + Vector3.new(0, 0.2, -4)))
+		Desks.Deliver(player, stop)
+		ok("too fast for a delivery", data.Money == money, data.Money)
+		local wrong = nil
+		for _, place in run_.Places do
+			if place ~= stop then
+				wrong = place
+			end
+		end
+		player.Character:PivotTo(CFrame.new(wrong.Position + Vector3.new(0, 0.2, -4)))
+		task.wait(0.3)
+		Desks.Deliver(player, wrong)
+		ok("the wrong door does not pay", data.Money == money, data.Money)
+		player.Character:PivotTo(CFrame.new(stop.Position + Vector3.new(0, 0.2, -4)))
+		task.wait(math.max(0.3, run_.Contract.Stops[1].Distance / Rules.Jobs.MaxSpeed))
+		Desks.Deliver(player, stop)
+		ok("the right door pays", data.Money > money, data.Money)
+		eq("empty hands", Items.Held(player), nil)
+		local after = data.Money
+		Desks.Deliver(player, stop)
+		eq("only once", data.Money, after)
+		client("act", "canceljob")
+		ok("cancelled", until_(2, function() return Desks.Contract(player) == nil end))
+		ok("the card is gone", until_(2, function() return not client("card", "JobCard").Open end))
+	end
+	Travel.Send(player, "Settlement")
+	task.wait(0.4)
+	eq("the city is empty again", workspace:GetAttribute("CityMode"), nil)
+
+	-- ---------------------------------------------------------------- the night
+	Travel.Send(player, "City", "Solo", Shift.Ask(player, "Night", "Criminal", 1))
+	eq("Night Shift", workspace:GetAttribute("CityMode"), "Night")
+	eq("a criminal", player:GetAttribute("Role"), "Criminal")
+	stand(127, -3)
+	Alarm.Work(player, "Skibidi Springs Bank")
+	ok("the bank has no fuse box", fuse:FindFirstChild("FusePrompt") ~= nil and stage.BankBox:FindFirstChild("FusePrompt") == nil)
+end
+local function night2(player)
+	local Services = game.ServerScriptService.Server.Services
+	local Data = require(Services.DataService)
+	local Inventory = require(Services.InventoryService)
+	local Items = require(Services.WorldItemService)
+	local Loot = require(Services.LootService)
+	local Travel = require(Services.TravelService)
+	local Shift = require(Services.ShiftService)
+	local Alarm = require(Services.AlarmService)
+	local Death = require(Services.DeathService)
+	local Desks = require(Services.DeskService)
+	local Rules = require(RS.Shared.Rules)
+	local data = Data.Get(player)
+	local function client(...)
+		return tool:InvokeClient(player, ...)
+	end
+	local function stand(x, z)
+		player.Character:PivotTo(CFrame.new(BASE + Vector3.new(x, 3.2, z)))
+		task.wait(0.45)
+	end
+	stand(127, -3)
+	Alarm.Work(player, "Test Home")
+	task.wait(0.4)
+	local card = client("card", "FuseBox")
+	ok("the fuse box opens", card.Open, card.Texts)
+	ok("the hands are busy", player.Character:GetAttribute("HandsBusy") == "FuseBox")
+	note("fuse box: " .. tostring(client("fuse")))
+	eq("alarm cut before the break-in", Alarm.State("Test Home"), "Off")
+	ok("the hands are free", until_(2, function() return player.Character:GetAttribute("HandsBusy") == nil end))
+	ok("the card closes", not client("card", "FuseBox").Open)
+	stand(140, 0)
+	task.wait(0.6)
+	eq("a quiet visit", Alarm.State("Test Home"), "Off")
+	eq("not wanted", player:GetAttribute("Wanted"), nil)
+	stand(100, 0)
+	Alarm.Reset("Test Home")
+	stand(140, 0)
+	ok("the next break-in starts the clock", until_(2, function() return Alarm.State("Test Home") == "Counting" end), Alarm.State("Test Home"))
+	task.wait(0.3)
+	card = client("card", "AlarmCard")
+	ok("the countdown shows", card.Open, card.Texts)
+	note("alarm card: " .. card.Texts)
+	local first = client("city", "alarm").Until
+	stand(100, 0)
+	stand(140, 0)
+	eq("one countdown for all entries", client("city", "alarm").Until, first)
+	ok("siren after ten seconds", until_(12, function() return Alarm.State("Test Home") == "Ringing" end), Alarm.State("Test Home"))
+	eq("wanted once", player:GetAttribute("Wanted"), 1)
+
+	-- a drawer of the home, at night
+	stand(144, 0.6)
+	client("look", BASE + Vector3.new(144, 1.6, 3.1))
+	local before = client("windows")
+	for _, box in { Loot } do
+		local prompt = stage.CityLoot:FindFirstChild("SearchPrompt", true)
+		ok("the drawer has its prompt", prompt ~= nil and prompt.Enabled)
+	end
+	eq("no window yet", before, 0)
+
+	-- selling
+	data.Inventory.SS001, data.Inventory.Bandage = 2, 4
+	data.Dirty = 0
+	for id in table.clone(data.Inventory) do
+		local item = require(RS.Shared.Items.Registry).ById[id]
+		if item and item.Dirty then
+			data.Inventory[id] = nil
+		end
+	end
+	Inventory.Push(player)
+	stand(180, -4)
+	Desks.Open(player, "Sell", stage.Counter)
+	task.wait(0.4)
+	local seen = client("desk", "quote", { SS001 = 2 })
+	ok("the buyer's window opens", seen.Open, seen.Texts)
+	note("buyer: " .. tostring(seen.Texts))
+	local quote = data.Quote
+	ok("a price", quote ~= nil and quote.Total > 0)
+	if quote then
+		client("desk", "sell", quote.Id, "n1")
+		client("desk", "sell", quote.Id, "n1")
+		eq("the goods are gone", data.Inventory.SS001, nil)
+		local pile = workspace.LostBags:FindFirstChild("DirtyCash")
+		ok("cash on the counter", pile ~= nil and pile:GetAttribute("Amount") == quote.Total)
+		eq("not in the pocket yet", data.Dirty, 0)
+		local count = 0
+		for _, child in workspace.LostBags:GetChildren() do
+			count += if child.Name == "DirtyCash" then 1 else 0
+		end
+		eq("one stack for one sale", count, 1)
+		if pile then
+			local take = Death.TakeCash[pile]
+			take(player)
+			take(player)
+			eq("picked up once", data.Dirty, quote.Total)
+		end
+	end
+	client("closeDesk")
+	-- a crate at the receiver
+	Items.PlaceCargo("SS520", CFrame.new(BASE + Vector3.new(200, 1.2, -9)), { Location = "City" })
+	stand(200, -13)
+	player.Character:PivotTo(CFrame.new(BASE + Vector3.new(200, 3.2, -13)) * CFrame.Angles(0, math.pi, 0))
+	task.wait(0.4)
+	for _, model in workspace.WorldItems:GetChildren() do
+		if model:GetAttribute("Item") == "SS520" and (model:GetPivot().Position - player.Character:GetPivot().Position).Magnitude < 8 then
+			Items.Use(player, model:GetAttribute("ThingId"))
+		end
+	end
+	ok("a crate in the hands", until_(4, function() return Items.Held(player) ~= nil end))
+	player.Character:PivotTo(CFrame.new(BASE + Vector3.new(200, 3.2, -4)))
+	task.wait(1.2)
+	Desks.SellCargo(player, stage.Receiver)
+	eq("the crate is sold", Items.Held(player), nil)
+	local pile = workspace.LostBags:FindFirstChild("DirtyCash")
+	local level = player:GetAttribute("CriminalLevel") or 0
+	eq("its price", pile and pile:GetAttribute("Amount"), math.floor(25000 * 0.4 * (1 + 0.1 + Rules.Sales.Criminal[level]) + 0.5))
+	if pile then
+		pile:Destroy()
+	end
+
+	-- three protected deaths, then a real one
+	local op = 0
+	local function die()
+		op += 1
+		return Death.Settle(player, player.Character:GetPivot().Position, "City", "Combat", "n-death" .. op)
+	end
+	stand(300, -20)
+	data.Inventory = { AssaultRifle = 1, Bandage = 4, SS502 = 1, SS001 = 1, AmmoMedium = 2 }
+	data.Loadout = { Weapon1 = "AssaultRifle", Armor = "SS502", Quick = {}, Pocket = { ["1"] = "Bandage", ["4"] = "SS001" } }
+	data.Mags = { Weapon1 = { Id = "AssaultRifle", Rounds = 12 } }
+	data.VestWear = { SS502 = 20 }
+	data.Deaths = { Used = 0 }
+	data.Dirty = 300
+	Inventory.Push(player)
+	for index = 1, 3 do
+		eq("protected death " .. index, die().Kind, "Protected")
+	end
+	eq("gear is still there", data.Loadout.Weapon1 .. data.Loadout.Armor, "AssaultRifleSS502")
+	task.wait(0.4)
+	card = client("card", "DeathCard")
+	ok("the card explains it", card.Open, card.Texts)
+	note("death card: " .. card.Texts)
+	eq("the fourth is real", die().Kind, "Lost")
+	eq("the green cell stays", data.Inventory.Bandage, 4)
+	eq("the rifle is gone", data.Inventory.AssaultRifle, nil)
+	local bag = workspace.LostBags:FindFirstChild("LostBag")
+	ok("a bag lies there", bag ~= nil)
+	task.wait(0.3)
+	local note_ = client("card", "DeathCard")
+	note("death card: " .. note_.Texts)
+	if bag then
+		local point
+		for _, part in bag:GetChildren() do
+			if part.Name:find("^Lost Bag") then
+				point = part
+			end
+		end
+		local prompt = point:FindFirstChild("SearchPrompt", true)
+		ok("the bag can be opened", prompt ~= nil and prompt.Enabled)
+		player.Character:PivotTo(CFrame.lookAt(point.Position + Vector3.new(0, 2.2, -4), point.Position + Vector3.new(0, 2.2, 0)))
+		task.wait(0.5)
+		_G.LostBag = { Prompt = prompt, Name = point.Name }
+		local opened = Death.Open and Death.Open(player, bag)
+		ok("the bag opens", opened, opened)
+		task.wait(0.5)
+		eq("a window with the lost things", client("windows"), 1)
+		-- everything shows up, then it is taken piece by piece
+		local got = until_(20, function()
+			local state = client("lastDrawer")
+			return state and not table.find(state.Items, "?")
+		end)
+		ok("every item is found", got)
+		local list = client("lastDrawer").Items
+		for index, id in list do
+			if id ~= "-" then
+				client("takeDrawer", point.Name, index, id)
+				task.wait(0.25)
+			end
+		end
+		eq("the rifle is back", data.Inventory.AssaultRifle, 1)
+		eq("both ammo boxes in one move", data.Inventory.AmmoMedium, 2)
+		eq("a worn vest stays worn", data.VestWear and data.VestWear.SS502, 20)
+		eq("twelve rounds came back", (data.Loose.AmmoMedium or 0) >= 12, true)
+		ok("the empty bag disappears", until_(2, function() return bag.Parent == nil end))
+	end
+	-- a ticket, asked
+	data.Inventory.SS645 = 1
+	data.Loadout.Pocket = { ["4"] = "SS001" }
+	data.AutoProtect = false
+	Inventory.Push(player)
+	local asked = die()
+	eq("asks for the ticket", asked.Kind, "Choose")
+	task.wait(0.4)
+	card = client("card", "DeathCard")
+	ok("the question shows", card.Open, card.Texts)
+	note("question: " .. card.Texts)
+	client("act", "ticket", true)
+	ok("the ticket saves the cell", until_(2, function() return data.Inventory.SS001 == 1 and data.Inventory.SS645 == nil end))
+	-- leaving ends the streak
+	Travel.Send(player, "Settlement")
+	task.wait(0.5)
+	eq("no longer wanted", player:GetAttribute("Wanted"), nil)
+	eq("no criminal level outside", player:GetAttribute("CriminalLevel"), nil)
+	card = client("card", "VisitCard")
+	ok("the summary shows", card.Open, card.Texts)
+	note("visit: " .. card.Texts)
+	-- the world map knows the shifts
+	RS.Remotes.OpenWorldMap:FireClient(player, { Current = "Settlement", SettlementUnlocked = true, City = Shift.Info(player) })
+	task.wait(0.6)
+	local map = client("worldmap")
+	ok("the world map opens", map.Open, map.Error or map.Texts)
+	note("world map: " .. tostring(map.Texts))
+end
+
 local function run(player)
-	for _, part in { main, settlement } do
+	-- workspace attribute PlayParts, set in Edit: only these parts ("day night"); nothing means everything
+	local wanted = workspace:GetAttribute("PlayParts")
+	enter(player)
+	for _, entry in { { "main", main }, { "settlement", settlement }, { "day", night }, { "night", night2 } } do
+		local part = entry[2]
+		if typeof(wanted) == "string" and not table.find(string.split(wanted, " "), entry[1]) then
+			continue
+		end
 		local good, err = xpcall(part, debug.traceback, player)
 		if not good then
 			ok("the test itself", false, err)

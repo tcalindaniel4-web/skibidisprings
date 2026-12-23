@@ -206,6 +206,21 @@ function World.Consume(store: Store, user: number): any
 	return { Ok = true, Id = id, Item = thing.Item, Source = thing.Source }
 end
 
+-- Takes a thing out of the game, wherever it is.
+function World.Remove(store: Store, id: string)
+	local thing = store.Things[id]
+	if thing then
+		for user, held in store.Hands do
+			if held == id then
+				store.Hands[user] = nil
+			end
+		end
+		thing.Where, thing.Holder = "Gone", nil
+		clear(thing)
+		thing.Revision += 1
+	end
+end
+
 -- Everything a leaving player was doing: reservations end, carried cargo goes back to the ground.
 function World.Leave(store: Store, user: number): string?
 	for _, thing in store.Things do

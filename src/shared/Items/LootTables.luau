@@ -55,7 +55,7 @@ local function tierOf(odds: { number }, rng: Random): number
 	return 1
 end
 
-function LootTables.Pick(odds: { number }, theme: string?, rng: Random): string
+local function draw(odds: { number }, theme: string?, rng: Random): string
 	if rng:NextNumber() < AMMO then
 		return if rng:NextNumber() < 0.6 then "AmmoLight" else "AmmoMedium"
 	end
@@ -70,6 +70,24 @@ function LootTables.Pick(odds: { number }, theme: string?, rng: Random): string
 	end
 	local pool = pools[tier]
 	return pool[rng:NextInteger(1, #pool)]
+end
+
+local function opens(id: string): boolean
+	local item = Registry.ById[id]
+	return item ~= nil and (item.Role == "key" or item.Decoder ~= nil)
+end
+
+-- luck: 1 for everybody, a little more after a Rebirth. It is a second look at the same shelf that only counts when it
+-- shows a key or a decoder, so the share of keys grows by that factor and nothing else becomes likelier.
+function LootTables.Pick(odds: { number }, theme: string?, rng: Random, luck: number?): string
+	local id = draw(odds, theme, rng)
+	if luck and luck > 1 and not opens(id) and rng:NextNumber() < luck - 1 then
+		local second = draw(odds, theme, rng)
+		if opens(second) then
+			return second
+		end
+	end
+	return id
 end
 
 return LootTables

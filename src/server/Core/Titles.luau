@@ -5,6 +5,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Registry = require(Shared.Items.Registry)
 local Config = require(Shared.Config)
+local Perks = require(Shared.Perks)
 local Ops = require(script.Parent.Ops)
 
 local Titles = {}
@@ -74,7 +75,7 @@ end
 
 -- level: the title the player saw, so a double request can never buy two levels.
 function Titles.Commit(data: any, level: any, op: any, now: number): Quote
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "title")
 	if seen then
 		return seen
 	end
@@ -93,9 +94,9 @@ function Titles.Commit(data: any, level: any, op: any, now: number): Quote
 	data.SettlementLevel = quote.Level
 	local minutes = Titles.Minutes[quote.Level]
 	if minutes > 0 then
-		data.Expansion = { Level = quote.Level, Starts = now, Ends = now + minutes * 60 }
+		data.Expansion = { Level = quote.Level, Starts = now, Ends = now + math.ceil(minutes * 60 / Perks.BuildSpeed(data)) }
 	end
-	return Ops.Keep(data, op, quote)
+	return Ops.Keep(data, op, quote, "title")
 end
 
 return Titles

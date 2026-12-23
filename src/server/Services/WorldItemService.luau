@@ -26,7 +26,7 @@ local CARGO_REACH = 6
 local TRUNK_REACH = 9
 local HEAVY: { [string]: boolean } = { cargosafe = true, pallet = true, goldduck = true }
 
-type Shown = { Model: Model, Size: Vector3, Prompt: ProximityPrompt?, Options: any }
+type Shown = { Model: Model, Size: Vector3, Prompt: ProximityPrompt?, Options: any, By: number? } -- By: who carried it last
 
 local store = World.New()
 local shown: { [string]: Shown } = {}
@@ -326,6 +326,7 @@ local function lift(player: Player, thing: World.Thing, point: Vector3, own: Ins
 				entry.Prompt.Enabled = false
 			end
 			entry.Model:SetAttribute("Carrier", player.UserId)
+			entry.By = player.UserId
 			entry.Model.Parent = folder
 			hook(entry, character:FindFirstChild("HumanoidRootPart") :: BasePart)
 			character:SetAttribute("Cargo", thing.Id)
@@ -447,6 +448,10 @@ function WorldItemService.Use(player: Player, id: string)
 		return
 	end
 	local point = entry.Model:GetPivot().Position
+	if entry.Options.Owner and entry.Options.Owner ~= player.UserId then
+		say(player, "This belongs to somebody else's contract.", "info")
+		return
+	end
 	if refuse(player, point, CARGO_REACH + 0.8, entry.Options.Location, entry.Model) == nil then
 		lift(player, thing, point, entry.Model, CARGO_REACH)
 	end
@@ -471,6 +476,44 @@ function WorldItemService.HandIn(player: Player): (string?, string?)
 		rest(player, character)
 	end
 	return result.Item, result.Source
+end
+
+-- Takes a thing out of the world, wherever it is: a cancelled contract, a cleared scene.
+function WorldItemService.Remove(id: string)
+	local thing = store.Things[id]
+	if not thing or thing.Where == "Gone" then
+		return
+	end
+	local holder = if thing.Where == "Hands" then Players:GetPlayerByUserId(tonumber(thing.Holder) or 0) else nil
+	local trunk = if thing.Where == "Slot" then thing.Holder else nil
+	World.Remove(store, id)
+	hide(id)
+	if holder and holder.Character then
+		unhand(holder.Character:FindFirstChild("HumanoidRootPart"))
+		holder.Character:SetAttribute("Cargo", nil)
+		rest(holder, holder.Character)
+	end
+	if trunk then
+		WorldItemService.CountTrunk(trunk)
+	end
+end
+
+-- Everything this player carried last leaves the world: hands, trunk and ground. Used when a cycle ends.
+function WorldItemService.Forget(player: Player): number
+	local ids = {}
+	for id, entry in shown do
+		if entry.By == player.UserId then
+			table.insert(ids, id)
+		end
+	end
+	for _, id in ids do
+		WorldItemService.Remove(id)
+	end
+	return #ids
+end
+
+function WorldItemService.Where(id: string): string?
+	return if store.Things[id] then store.Things[id].Where else nil
 end
 
 -- ------------------------------------------------------------------ vehicles

@@ -1,7 +1,7 @@
 --!strict
 -- Hotbar: the bottom-center HUD ("Neon Heist" style).
 --   The name of what you hold, health and armor bars, the hotbar keys 1-5
---   (1-2 weapons, 3-5 medical items / thief tools), the pocket patch and the ammo counter.
+--   (1-2 weapons, 3-5 medical items / thief tools) and the ammo counter. The Safe Patch is only in the inventory.
 -- Keys 1-5 (HotbarContext) pick a slot; L1/R1 on a gamepad step through them; on touch you tap.
 -- What sits where comes from InventoryState (the server decides); the selection is local.
 
@@ -21,7 +21,6 @@ local Hotbar = {}
 local player = Players.LocalPlayer
 
 local SLOT = 48
-local POCKET_SLOT = 38
 local HOTBAR_KEYS = 2 + Config.Inventory.QuickSlots
 local EMPTY_HINT = { "Weapon 1", "Weapon 2", "Quick", "Quick", "Quick" }
 
@@ -144,7 +143,7 @@ function Hotbar.Mount(gui: ScreenGui)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
 
-	-- Slots row: hotbar · pocket patch · ammo.
+	-- Slots row: hotbar · ammo.
 	local row = Kit.make("Frame", {
 		Name = "Row",
 		Size = UDim2.fromOffset(0, SLOT + 18),
@@ -173,50 +172,6 @@ function Hotbar.Mount(gui: ScreenGui)
 		slots[index] = slot
 	end
 
-	-- Pocket patch: dark fabric with pink stitching.
-	local patch = Kit.make("Frame", {
-		Name = "Pocket",
-		Size = UDim2.fromOffset(0, SLOT + 16),
-		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundColor3 = Color3.fromRGB(42, 10, 46),
-		BackgroundTransparency = 0.12,
-		LayoutOrder = 2,
-	}, row)
-	Kit.corner(patch, 12)
-	Kit.stroke(patch, Color3.fromRGB(110, 40, 120), 2, 0.2)
-	local stitch = Kit.make("Frame", { -- the stitch line, inset from the edge
-		Name = "Stitch",
-		Position = UDim2.fromOffset(4, 4),
-		Size = UDim2.new(1, -8, 1, -8),
-		BackgroundTransparency = 1,
-	}, patch)
-	Kit.corner(stitch, 9)
-	Kit.stroke(stitch, Theme.Colors.Pocket, 1, 0.45)
-	local patchTitle = Kit.label({
-		Text = "BUZUNAR",
-		FontFace = Theme.Fonts.Black,
-		TextSize = 10,
-		TextColor3 = Theme.Colors.Pocket,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0),
-		Size = UDim2.fromOffset(70, 14),
-		BackgroundColor3 = Color3.fromRGB(42, 10, 46),
-		BackgroundTransparency = 0,
-		ZIndex = 2,
-	}, patch)
-	Kit.corner(patchTitle, 4)
-	local pocketRow = Kit.make("Frame", {
-		Name = "Slots",
-		Position = UDim2.fromOffset(10, 0),
-		Size = UDim2.fromOffset(0, SLOT + 16),
-		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundTransparency = 1,
-	}, patch)
-	Kit.list(pocketRow, 6, true)
-	Kit.make("UIPadding", { PaddingRight = UDim.new(0, 10) }, patch)
-	local pocketSlots: { Kit.Slot } = {}
-
 	-- Ammo.
 	local ammo = Kit.make("Frame", {
 		Name = "Ammo",
@@ -240,12 +195,6 @@ function Hotbar.Mount(gui: ScreenGui)
 		Text = "",
 	}, ammo)
 
-	local function showPocket()
-		patch.Visible = gui:GetAttribute("MenuExpanded")==true and gui.AbsoluteSize.X>850
-	end
-	gui:GetAttributeChangedSignal("MenuExpanded"):Connect(showPocket)
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(showPocket)
-	showPocket()
 	local function render()
 		local state = InventoryState.Current
 		for index, slot in slots do
@@ -257,28 +206,6 @@ function Hotbar.Mount(gui: ScreenGui)
 				slot.Set(nil, nil, nil)
 			end
 			slot.Select(index == InventoryState.Selected)
-		end
-
-		-- Pocket slots: as many as you have.
-		while #pocketSlots < state.PocketSlots do
-			local slot = Kit.slot(POCKET_SLOT, pocketRow, nil, true)
-			slot.Root.LayoutOrder = #pocketSlots + 1
-			slot.Root.Activated:Connect(function()
-				if Hotbar.OpenInventory then
-					Hotbar.OpenInventory()
-				end
-			end)
-			table.insert(pocketSlots, slot)
-		end
-		for index, slot in pocketSlots do
-			slot.Root.Visible = index <= state.PocketSlots
-			local id = state.Loadout.Pocket[tostring(index)]
-			local item = id and Config.BlackMarketById[id]
-			if item and id then
-				slot.Set(Icons.Of(item), math.min(InventoryState.Count(id), item.Stack), rarityColor(id))
-			else
-				slot.Set(nil, nil, nil)
-			end
 		end
 
 		local selectedId = InventoryState.HotbarItem(InventoryState.Selected)

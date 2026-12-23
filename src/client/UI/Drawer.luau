@@ -147,8 +147,15 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 	Kit.corner(pocket,14)
 	Kit.stroke(pocket,C.Pocket,1.3,.35)
 	local pocketTitle=label(pocket,"",14,12,242,22,14,C.Pocket)
-	local pockets={}
-	local note=label(pocket,"Takes no bag space",10,128,248,22,13,C.Muted)
+	local patchRow=require(script.Parent.PatchRow).New(pocket,38,4,function(id)
+		selected=nil
+		describe()
+		inspectItem(id,"SAFE PATCH")
+		name.Text=Config.BlackMarketById[id].Name
+		hint.Text="In your Safe Patch"
+	end)
+	patchRow.Root.Position=UDim2.fromOffset(10,56)
+	local note=label(pocket,"Green cells are always safe",10,112,248,22,13,C.Muted)
 	note.TextXAlignment=Enum.TextXAlignment.Center
 
 	local function worn(key)
@@ -190,30 +197,8 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 	end
 	local function updateEquipment()
 		local state=State.Current
-		local used=0
-		for i=1,state.PocketSlots do
-			local slot=pockets[i]
-			if not slot then
-				slot=Kit.slot(52,pocket,nil,true)
-				pockets[i]=slot
-				slot.Root.Activated:Connect(function()
-					local id=State.Current.Loadout.Pocket[tostring(i)]
-					if not id then return end
-					selected=nil
-					describe()
-					inspectItem(id,"POCKET")
-					name.Text=Config.BlackMarketById[id].Name
-					hint.Text="In your pocket"
-				end)
-			end
-			slot.Root.Visible=true
-			slot.Root.Position=UDim2.fromOffset(134-state.PocketSlots*31+5+(i-1)*62,56)
-			local id=state.Loadout.Pocket[tostring(i)]
-			if id then used+=1 end
-			fill(slot,id,nil)
-		end
-		for i=state.PocketSlots+1,#pockets do pockets[i].Root.Visible=false end
-		pocketTitle.Text="POCKET       "..used.." / "..state.PocketSlots
+		local used=patchRow.Render(state)
+		pocketTitle.Text="SAFE PATCH       "..used.." / "..state.PocketSlots
 		for _,entry in equipment do
 			local key=entry.Slot
 			local id=worn(key)
@@ -276,7 +261,7 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 		end
 		for i=total+1,#bag do bag[i].Root.Visible=false end
 	end
-	local function reveal(box,values,deadline,duration,caption,limit,sizes)
+	local function reveal(box,values,deadline,duration,caption,limit,sizes,counts)
 		if not active or active~=box then
 			selected=nil
 			left.CanvasPosition=Vector2.zero
@@ -332,7 +317,7 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 					progress:Play()
 				end
 			else
-				fill(entry.slot,id,1)
+				fill(entry.slot,id,counts and counts[source or 0] or 1)
 				if not selected and Config.BlackMarketById[id] then selected=source end
 			end
 		end
@@ -353,13 +338,13 @@ return function(iconOf, rarityOf, looseCount, block, equipment)
 		active=nil
 		if progress then progress:Cancel() progress=nil end
 	end)
-	remote.OnClientEvent:Connect(function(action,box,values,deadline,duration,caption,limit,sizes)
+	remote.OnClientEvent:Connect(function(action,box,values,deadline,duration,caption,limit,sizes,counts)
 		if action=="close" then window.Close()
 		elseif action=="error" then hint.Text=box
 		elseif action=="full" then hint.Text="No room in your bag. Free some space first."
 		elseif action=="show" then
 			if gui:GetAttribute("SeasonOpen") or not player:GetAttribute("Playing") then remote:FireServer("close",box) return end
-			reveal(box,values,deadline,duration,caption,limit,sizes)
+			reveal(box,values,deadline,duration,caption,limit,sizes,counts)
 		end
 	end)
 end

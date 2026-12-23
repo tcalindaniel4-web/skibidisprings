@@ -3,7 +3,7 @@
 -- this service checks every request against them, so the client only asks.
 --   Equipment: Weapon1, Weapon2 (hotbar keys 1 and 2), Armor, Mask, Backpack (a sports bag).
 --   Bag: everything else you carry, in stacks. The sports bag you wear sets the size.
---   Pocket: a few cells of their own, one stack each.
+--   Pocket: the Safe Patch, one row of six cells, one stack per item.
 --   Quick: hotbar keys 3-5 point at medical items and tools.
 --   Stash: kits and modules for the plot. Vehicles: owned cars. Neither takes bag space.
 
@@ -15,10 +15,11 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
 local Migration = require(script.Parent.Parent.Core.Migration)
+local Deaths = require(script.Parent.Parent.Core.Deaths)
 
 local InventoryService = {}
 
-InventoryService.FullText = "Your bag is full. Drop something, use the pocket or wear a bigger sports bag."
+InventoryService.FullText = "Your bag is full. Drop something, use the Safe Patch or wear a bigger sports bag."
 
 local function stateFor(data: any)
 	local loadout = Bag.Loadout(data)
@@ -30,6 +31,8 @@ local function stateFor(data: any)
 		Amounts = amounts,
 		Capacity = Bag.Capacity(loadout),
 		PocketSlots = Bag.PocketSize(data),
+		AutoProtect = data.AutoProtect ~= false,
+		Protected = Deaths.Left(data),
 		Stash = data.Stash,
 		Recovery = data.Recovery,
 	}
@@ -85,9 +88,9 @@ local function placesItself(id: string, fromLoot: boolean?): boolean
 end
 
 -- True if one more of this item would still fit.
-function InventoryService.CanAdd(player: Player, id: string, fromLoot: boolean?): boolean
+function InventoryService.CanAdd(player: Player, id: string, fromLoot: boolean?, count: number?): boolean
 	local data = DataService.Get(player)
-	return data ~= nil and Registry.ById[id] ~= nil and Bag.TryAdd(data, id, 1, placesItself(id, fromLoot)) ~= nil
+	return data ~= nil and Registry.ById[id] ~= nil and Bag.TryAdd(data, id, count or 1, placesItself(id, fromLoot)) ~= nil
 end
 
 -- Adds items if they fit. The only way loot, pickups and grants enter the bag.
@@ -224,24 +227,28 @@ local function onAction(player: Player, action: unknown, a: unknown, b: unknown)
 		end
 		trial[a] = nil
 	elseif action == "pocket" then
-		if typeof(a) ~= "string" or not Bag.Carried(a) or Bag.Area(a) > 1 or Bag.PocketKey(trial, a) then
+		if typeof(a) ~= "string" or not Bag.Carried(a) then
 			return
 		end
 		if (inventory[a] or 0) - Bag.Equipped(trial, a) <= 0 then
 			return
 		end
-		local free: string? = nil
-		for index = 1, Bag.PocketSize(data) do
-			if not trial.Pocket[tostring(index)] then
-				free = tostring(index)
-				break
-			end
-		end
-		if not free then
-			Remotes.Notify:FireClient(player, "Your pocket is full.", "error")
+		-- (id, cell?): a second request with a cell moves the item along the row.
+		local cell = if typeof(b) == "number" and b % 1 == 0 then b else nil
+		local before = Bag.PocketKey(trial, a)
+		if before and not cell then
 			return
 		end
-		trial.Pocket[free] = a
+		if before then
+			trial.Pocket[before] = nil
+		end
+		local reason = Bag.PatchRefuses(a)
+		local spot = if reason then nil else Bag.PatchSpot(trial, a, cell)
+		if not spot then
+			Remotes.Notify:FireClient(player, reason or "There is no room for this in your Safe Patch.", "error")
+			return
+		end
+		trial.Pocket[tostring(spot)] = a
 	elseif action == "unpocket" then
 		local key = if typeof(a) == "string" then Bag.PocketKey(trial, a) else nil
 		if not key then

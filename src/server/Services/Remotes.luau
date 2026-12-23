@@ -34,6 +34,14 @@ local Remotes = {
 	OpenStation = makeEvent("OpenStation"), -- server -> client: (state) open the window of a station on your plot
 	StationState = makeEvent("StationState"), -- server -> client: (state) the open station changed
 	StationAction = makeEvent("StationAction"), -- client -> server: (action, key, ...) what to do at a station
+	CityState = makeEvent("CityState"), -- server -> client: (kind, payload) alarm/pulse/death/visit/job
+	CityAction = makeEvent("CityAction"), -- client -> server: (action, value) press/leave/ticket/autoprotect/canceljob
+	OpenDesk = makeEvent("OpenDesk"), -- server -> client: (state) a buyer, the bank desk or the job board
+	DeskAction = makeEvent("DeskAction"), -- client -> server: (action, a, b) quote/sell/open/deposit/withdraw/job
+	LayoutState = makeEvent("LayoutState"), -- server -> client: (state) saved plans, a quote for one of them
+	LayoutAction = makeEvent("LayoutAction"), -- client -> server: (action, slot, ...) save/rename/copy/delete/show/build/code/import
+	RebirthState = makeEvent("RebirthState"), -- server -> client: (state) what a Rebirth takes and gives, the token tree
+	RebirthAction = makeEvent("RebirthAction"), -- client -> server: (action, a, b, c) open/commit/spend
 	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my car next to me (CarService; optional car Id, default Supercar)
 }
 

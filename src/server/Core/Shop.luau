@@ -118,7 +118,7 @@ end
 
 -- cost: the price the player saw. A different price today cancels instead of charging.
 function Shop.Commit(data: any, action: any, id: any, slot: any?, cost: any, op: any): Quote
-	local seen = Ops.Seen(data, op)
+	local seen = Ops.Seen(data, op, "shop")
 	if seen then
 		return seen
 	end
@@ -161,7 +161,7 @@ function Shop.Commit(data: any, action: any, id: any, slot: any?, cost: any, op:
 		Bag.Tidy(data, loadout)
 	end
 	data.Money -= quote.Cost
-	return Ops.Keep(data, op, quote)
+	return Ops.Keep(data, op, quote, "shop")
 end
 
 return Shop

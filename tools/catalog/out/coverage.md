@@ -103,8 +103,9 @@ Every link an item can have, what consumes it and where the player sees it. `liv
 | stolen | §05 | Night receivers only | Sale window | live | 7: SS520, SS521, SS522, SS523 … |
 | sealed | §10 | Sold sealed at night | Sale window | live | 7: SS520, SS521, SS522, SS523 … |
 | process | §10 | Opened at a Cargo Bench for a higher value | Cargo Bench | live | 5: SS520, SS521, SS522, SS524 … |
-| legal | §04 | Belongs to a Day contract | Contracts | data | 4: SS516, SS517, SS518, SS519 |
-| job | §04 | Belongs to a Day or Night contract | Contracts | data | 5: SS516, SS517, SS518, SS519 … |
+| legal | §04 | Belongs to a Day contract | Contracts | live | 4: SS516, SS517, SS518, SS519 |
+| job | §04 | Belongs to a Day or Night contract | Contracts | live | 4: SS516, SS517, SS518, SS644 |
+| job:any | §04 | Lists the stops of the current contract | Contracts | data | 1: SS519 |
 | dirty | §10 | Becomes money at a Counting Desk or a bank fee | Money Launder | live | 5: SS076, SS265, SS566, SS567 … |
 | return | §04 | Returned by Day for a reward | Contracts | planned | 1: SS265 |
 | evid | §08 | Logged at the police station | Police station | planned | 3: SS149, SS337, SS629 |
@@ -114,7 +115,7 @@ Every link an item can have, what consumes it and where the player sees it. `liv
 | patch | §05 | Unlocks Safe Patch cells | Inventory | data | 1: SS510 |
 | layout | §09 | Extra layout slot | Building | data | 2: SS624, SS625 |
 | contracts | §04 | Extra contract slot | Contracts | data | 1: SS646 |
-| ticket | §05 | Recovery of a lost bag | Death screen | data | 1: SS645 |
+| ticket | §05 | Recovery of a lost bag | Death screen | live | 1: SS645 |
 | season | §14 | Season reward | Battle Pass | planned | 2: SS647, SS648 |
 | utility | §09 | Plot service | Building | data | 1: SS579 |
 | legacy | §06 | Found in the city only, never sold | - | live | 16: SS028, SS039, SS193, SS220 … |

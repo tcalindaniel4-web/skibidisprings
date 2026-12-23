@@ -8,8 +8,8 @@ local Bag = {}
 
 Bag.Columns = 6
 Bag.BaseSlots = 18
-Bag.PocketSlots = 2
-Bag.PocketBonus = 2
+Bag.PocketSlots = 6 -- the Safe Patch: one row of six cells below the equipment
+Bag.PatchFree = 2 -- its first cells are kept at every loss; the others need a Recovery Ticket
 Bag.EquipSlots = { Weapon1 = "Weapon", Weapon2 = "Weapon", Armor = "Armor", Mask = "Mask", Backpack = "Backpack" }
 
 export type Loadout = {
@@ -127,8 +127,70 @@ function Bag.Capacity(loadout: Loadout): number
 	return if bag and bag.Slots then bag.Slots else Bag.BaseSlots
 end
 
-function Bag.PocketSize(data: any): number
-	return Bag.PocketSlots + (if (data.Inventory.PocketPatch or 0) > 0 then Bag.PocketBonus else 0)
+function Bag.PocketSize(_data: any): number
+	return Bag.PocketSlots
+end
+
+-- Cells an item takes in the Safe Patch: one row high, so tall items lie down and 2 × 2 items never fit.
+function Bag.PatchWidth(id: string): number?
+	local shape = Bag.Shape(id)
+	local w, h = shape // 10, shape % 10
+	return if h == 1 then w elseif w == 1 then h else nil
+end
+
+-- Why an item may not go into the Safe Patch, or nil.
+function Bag.PatchRefuses(id: string): string?
+	local item = Registry.ById[id]
+	if not item or item.Place ~= "Bag" then
+		return "This does not go into your bag."
+	elseif item.Dirty then
+		return "Dirty Cash is never protected."
+	elseif item.Rarity == 5 and (item.Role == "valuable" or item.Role == "collectible") then
+		return "Exotic treasures are never protected."
+	elseif not Bag.PatchWidth(id) then
+		return "Too tall for the Safe Patch. It has one row of six cells."
+	end
+	return nil
+end
+
+-- Which item covers each of the six cells, and whether everything really fits.
+function Bag.Patch(loadout: Loadout): ({ [number]: string }, boolean)
+	local cells: { [number]: string } = {}
+	local fits = true
+	for key, id in loadout.Pocket do
+		local start = tonumber(key) or 0
+		local width = Bag.PatchWidth(id)
+		if not width or start < 1 or start % 1 ~= 0 or start + width - 1 > Bag.PocketSlots or Bag.PatchRefuses(id) then
+			fits = false
+			continue
+		end
+		for cell = start, start + width - 1 do
+			if cells[cell] then
+				fits = false
+			end
+			cells[cell] = id
+		end
+	end
+	return cells, fits
+end
+
+-- First place in the patch where this item fits, or the wanted one if it is free there.
+function Bag.PatchSpot(loadout: Loadout, id: string, wanted: number?): number?
+	local width = Bag.PatchWidth(id)
+	if not width or Bag.PatchRefuses(id) then
+		return nil
+	end
+	local cells = Bag.Patch(loadout)
+	for start = wanted or 1, wanted or (Bag.PocketSlots - width + 1) do
+		local free = start >= 1 and start + width - 1 <= Bag.PocketSlots
+		for cell = start, start + width - 1 do
+			free = free and cells[cell] == nil
+		end
+		if free then
+			return start
+		end
+	end
+	return nil
 end
 
 -- Every place taken in the bag, in catalogue order: one entry per full or started stack.
@@ -160,11 +222,8 @@ function Bag.Stacks(data: any, loadout: Loadout): ({ string }, { number })
 end
 
 function Bag.Fits(data: any, loadout: Loadout): boolean
-	local pocket = 0
-	for _ in loadout.Pocket do
-		pocket += 1
-	end
-	if pocket > Bag.PocketSize(data) then
+	local _, patch = Bag.Patch(loadout)
+	if not patch then
 		return false
 	end
 	local list = Bag.Stacks(data, loadout)
@@ -207,7 +266,7 @@ function Bag.Tidy(data: any, loadout: Loadout)
 		end
 	end
 	for key, id in loadout.Pocket do
-		if (inventory[id] or 0) - Bag.Equipped(loadout, id) <= 0 then
+		if (inventory[id] or 0) - Bag.Equipped(loadout, id) <= 0 or Bag.PatchRefuses(id) then
 			loadout.Pocket[key] = nil
 		end
 	end

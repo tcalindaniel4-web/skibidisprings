@@ -98,8 +98,9 @@ lab|12|Fusion catalyst or instrument|Fusion Machine|data
 stolen|05|Night receivers only|Sale window|live
 sealed|10|Sold sealed at night|Sale window|live
 process|10|Opened at a Cargo Bench for a higher value|Cargo Bench|live
-legal|04|Belongs to a Day contract|Contracts|data
-job|04|Belongs to a Day or Night contract|Contracts|data
+legal|04|Belongs to a Day contract|Contracts|live
+job|04|Belongs to a Day or Night contract|Contracts|live
+job:any|04|Lists the stops of the current contract|Contracts|data
 dirty|10|Becomes money at a Counting Desk or a bank fee|Money Launder|live
 return|04|Returned by Day for a reward|Contracts|planned
 evid|08|Logged at the police station|Police station|planned
@@ -109,7 +110,7 @@ permit|09|Shortens a running expansion|Title Office|data
 patch|05|Unlocks Safe Patch cells|Inventory|data
 layout|09|Extra layout slot|Building|data
 contracts|04|Extra contract slot|Contracts|data
-ticket|05|Recovery of a lost bag|Death screen|data
+ticket|05|Recovery of a lost bag|Death screen|live
 season|14|Season reward|Battle Pass|planned
 utility|09|Plot service|Building|data
 legacy|06|Found in the city only, never sold|-|live

@@ -75,7 +75,7 @@ function TitleService.Start()
 				return
 			end
 			local result = Titles.Commit(data, level, op, os.time())
-			if result.Ok then
+			if result.Ok and not result.Again then
 				DataService.Refresh(player)
 				InventoryService.Push(player)
 				DataService.Save(player)

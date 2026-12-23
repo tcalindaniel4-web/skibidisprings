@@ -98,7 +98,6 @@ Config.BlackMarket = {
 Config.Inventory = {
 	BaseSlots = Bag.BaseSlots, -- places without a sports bag
 	PocketSlots = Bag.PocketSlots,
-	PocketBonus = Bag.PocketBonus,
 	QuickSlots = 3, -- hotbar keys 3, 4, 5
 	BulletsPerAmmo = 30, -- one ammo item = this many rounds
 }

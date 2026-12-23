@@ -2,7 +2,7 @@
 -- Inventory: the inventory window (G), "Neon Heist" style.
 --   Header: title, tabs (All / Weapons / Tools / Medical / Loot), money.
 --   Left: Equipment around a block silhouette (Mask, Armor, Weapon 1, Weapon 2, Sports Bag) and
---   the pocket patch. Middle: the backpack card and grid (one place per stack). Right: details of
+--   the Safe Patch. Middle: the backpack card and grid (one place per stack). Right: details of
 --   the picked item, its stats and what you can do with it. Bottom: the hotbar.
 -- Pick an item, then an action. The server (InventoryService) checks every move.
 
@@ -13,8 +13,10 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Icons = require(ReplicatedStorage.Shared.Icons)
 local Guns = require(ReplicatedStorage.Shared.Items.Guns)
+local Bag = require(ReplicatedStorage.Shared.Items.Bag)
 local InventoryState = require(script.Parent.InventoryState)
 local Kit = require(script.Parent.Kit)
+local PatchRow = require(script.Parent.PatchRow)
 local Theme = require(script.Parent.Theme)
 
 local Inventory = {}
@@ -364,29 +366,41 @@ function Inventory.Mount()
 	Kit.corner(stitch, 10)
 	Kit.stroke(stitch, Theme.Colors.Pocket, 1.3, 0.35)
 	Kit.title({
-		Text = "Pocket",
+		Text = "Safe Patch",
 		TextSize = 13,
 		TextColor3 = Theme.Colors.Pocket,
 		Position = UDim2.fromOffset(16, 12),
 		Size = UDim2.fromOffset(180, 16),
 	}, patch)
 	local pocketCount = headingRight(patch, 180, 11, 104)
-	local pocketRow = Kit.make("Frame", {
-		Position = UDim2.fromOffset(16, 34),
-		Size = UDim2.new(1, -32, 0, 54),
-		BackgroundTransparency = 1,
-	}, patch)
-	local pocketLayout = Kit.list(pocketRow, 8, true)
-	pocketLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	local patchRow = PatchRow.New(patch, 41, 4, function(id: string)
+		selectedId = id
+		render()
+	end)
+	patchRow.Root.Position = UDim2.fromOffset(17, 34)
 	Kit.label({
-		Text = "Items in the pocket take no bag space",
+		Text = "Green cells are always safe",
 		TextSize = 12,
-		TextColor3 = Theme.Colors.Muted,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Position = UDim2.fromOffset(10, 92),
-		Size = UDim2.new(1, -20, 0, 16),
+		TextColor3 = Theme.Colors.Success,
+		Position = UDim2.fromOffset(16, 82),
+		Size = UDim2.new(0, 150, 0, 22),
 	}, patch)
-	local pocketSlots: { Kit.Slot } = {}
+	local protect = Kit.make("TextButton", {
+		Name = "AutoProtect",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -14, 0, 82),
+		Size = UDim2.fromOffset(126, 22),
+		BackgroundColor3 = Theme.Colors.Slot,
+		AutoButtonColor = false,
+		FontFace = Theme.Fonts.Bold,
+		TextSize = 12,
+		TextColor3 = Theme.Colors.Text,
+		Text = "",
+	}, patch)
+	Kit.corner(protect, 8)
+	protect.Activated:Connect(function()
+		(ReplicatedStorage.Remotes.CityAction :: RemoteEvent):FireServer("autoprotect", not InventoryState.Current.AutoProtect)
+	end)
 
 	-- Column 2: backpack --------------------------------------------------------------
 	heading(body, "Sports Bag", 316, 0, 200)
@@ -712,11 +726,11 @@ function Inventory.Mount()
 		end
 		if kind ~= "Upgrade" and (loose > 0 or pocketHas(id)) then
 			if pocketHas(id) then
-				add("Out of pocket", function()
+				add("Out of patch", function()
 					act("unpocket", id)
 				end)
-			elseif Config.Area(id)==1 then
-				add("To pocket", function()
+			elseif not Bag.PatchRefuses(id) then
+				add("Protect", function()
 					act("pocket", id)
 				end)
 			end
@@ -830,25 +844,10 @@ function Inventory.Mount()
 		end
 
 		-- Pocket.
-		while #pocketSlots < state.PocketSlots do
-			local index = #pocketSlots + 1
-			local slot = Kit.slot(54, pocketRow, nil, true)
-			slot.Root.LayoutOrder = index
-			slot.Root.Activated:Connect(function()
-				selectedId = InventoryState.Current.Loadout.Pocket[tostring(index)]
-				render()
-			end)
-			table.insert(pocketSlots, slot)
-		end
-		local used = 0
-		for index, slot in pocketSlots do
-			slot.Root.Visible = index <= state.PocketSlots
-			local id = state.Loadout.Pocket[tostring(index)]
-			if id then
-				used += 1
-			end
-			fillSlot(slot, id, if id then math.min(looseCount(id), Config.BlackMarketById[id].Stack) else nil)
-		end
+		local used = patchRow.Render(state)
+		local tickets = InventoryState.Count("SS645")
+		protect.Text = if state.AutoProtect then "Auto Protect: ON  ·  " .. tickets else "Auto Protect: OFF  ·  " .. tickets
+		protect.TextColor3 = if state.AutoProtect then Theme.Colors.Success else Theme.Colors.Muted
 		pocketCount.Text = used .. " / " .. state.PocketSlots
 		pocketCount.TextColor3 = Theme.Colors.Pocket
 
@@ -953,7 +952,7 @@ function Inventory.Mount()
 			nameLabel.Text = "NOTHING CHOSEN"
 			kindTag.Visible = false
 			rarityTop.Visible = false
-			description.Text = "Choose an item in your bag, pocket or equipment."
+			description.Text = "Choose an item in your bag, Safe Patch or equipment."
 			clearActions()
 		end
 	end

@@ -12,7 +12,7 @@ SS506|Equipment|Epic|Ceramic Plate • Crunchy Coco|consumable|armorfix:60;buy:3
 SS507|Medical|Common|Bandage • Tomcat|consumable|heal:25/5;buy:0/200@0|1x1|10|200|Wrap for small bruises. Restores 25 health over five seconds.|bandage;roll
 SS508|Medical|Epic|Revive Kit • Uncle Buff|consumable|revive:1;buy:30000/3500@2|2x1|2|3500|Gets a downed squad mate back up in half the time.|medkit;revive
 SS509|Tools|Uncommon|Skibidi Mask • Night Shift|gear|mask:1;buy:0/300@0|1x1||300|Heist mask of the city. Worn in the Mask slot.|mask;night
-SS510|Equipment|Uncommon|Safe Patch • Backstreet Rizz|entitlement|patch:2;buy:0/2500@1|1x1||2500|Adds two safe cells below your equipment. Bought once per cycle.|patch;zip
+SS510|Equipment|Uncommon|Safe Patch • Backstreet Rizz|entitlement|patch:2;buy:0/2500@1|1x1||2500|Old proof of purchase. Every Street Kid now wears a Safe Patch for free.|patch;zip
 SS511|Tools|Exotic|Exotic Decoder • Pixel Bubu|tool|decoder:20|2x1||950000|Removes 20 defense from one building. Major heists only.|decoder;t4
 SS512|Access|Exotic|Exotic Key • Cosmic Crown|key|key:exotic|1x1|1|88000|Opens one metal cage in a legendary vault. Used up when it opens.|exokey;cage
 SS513|Property|Exotic|Exotic Deed • Sun Crest|deed|deed:Exotic|2x2||1500000|The only deed accepted for Brainrot Empire, level 10.|deed;exotic

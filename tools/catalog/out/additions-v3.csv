@@ -13,15 +13,15 @@ SS506,SS506,,Crunchy Coco • Ceramic Plate,Equipment,Medical,consumable,Epic,1x
 SS507,Bandage,,Bandage • Tomcat,Medical,Medical,consumable,Common,1x1,10,200,Bag,heal:25/5; buy:0/200@0,0,200,0,Wrap for small bruises. Restores 25 health over five seconds.,bandage;roll,live,not drawn,new
 SS508,SS508,,Uncle Buff • Revive Kit,Medical,Medical,consumable,Epic,2x1,2,3500,Bag,revive:1; buy:30000/3500@2,30000,3500,2,Gets a downed squad mate back up in half the time.,medkit;revive,planned,not drawn,new
 SS509,Mask,,Skibidi Mask • Night Shift,Tools,Masks,gear,Uncommon,1x1,1,300,Bag,mask:1; buy:0/300@0,0,300,0,Heist mask of the city. Worn in the Mask slot.,mask;night,live,not drawn,new
-SS510,PocketPatch,,Backstreet Rizz • Safe Patch,Equipment,Unlocks,entitlement,Uncommon,1x1,1,2500,Account,patch:2; buy:0/2500@1,0,2500,1,Adds two safe cells below your equipment. Bought once per cycle.,patch;zip,data,not drawn,new
+SS510,PocketPatch,,Backstreet Rizz • Safe Patch,Equipment,Unlocks,entitlement,Uncommon,1x1,1,2500,Account,patch:2; buy:0/2500@1,0,2500,1,Old proof of purchase. Every Street Kid now wears a Safe Patch for free.,patch;zip,data,not drawn,new
 SS511,SS511,,Pixel Bubu • Exotic Decoder,Tools,Tools,tool,Exotic,2x1,1,950000,Bag,decoder:20,,,,Removes 20 defense from one building. Major heists only.,decoder;t4,data,not drawn,new
 SS512,SS512,,Exotic Key • Cosmic Crown,Access,Keys,key,Exotic,1x1,1,88000,Bag,key:exotic,,,,Opens one metal cage in a legendary vault. Used up when it opens.,exokey;cage,data,not drawn,new
 SS513,SS513,,Exotic Deed • Sun Crest,Property,Property,deed,Exotic,2x2,1,1500000,Bag,deed:Exotic,,,,"The only deed accepted for Brainrot Empire, level 10.",deed;exotic,live,not drawn,new
 SS514,SS514,,Turbo Kitty • Green Hinge Oil,Tools,Tools,consumable,Uncommon,1x1,3,700,Bag,quiet:door,,,,Opens one door without the squeak. Lasts one minute.,polish;oil,planned,not drawn,new
 SS515,SS515,,Bonbon Bison • Cargo Straps,Equipment,Tools,tool,Epic,1x1,1,6000,Bag,carry:10; buy:22000/6000@2,22000,6000,2,Wear on your belt. Carry cargo ten percent faster.,straps;pair,data,not drawn,new
-SS516,SS516,,Tactical Taco • Sealed Parcel,Cargo,Cargo,cargo,Common,cargo,1,0,World,legal; job:courier,,,,"Sealed day-shift parcel. Belongs to the contract, never to your bag.",parcel;sealed,data,not drawn,new
-SS517,SS517,,Goose.exe • Fragile Parcel,Cargo,Cargo,cargo,Uncommon,cargo,1,0,World,legal; job:courier,,,,Handle with care. Pays more when it arrives unbumped.,parcel;fragile,data,not drawn,new
-SS518,SS518,,Croco Loco • Freight Pallet,Cargo,Cargo,cargo,Uncommon,cargo,1,0,World,legal; job:freight,,,,Strapped pallet for the harbor freight contract.,pallet;boxes,data,not drawn,new
+SS516,SS516,,Tactical Taco • Sealed Parcel,Cargo,Cargo,cargo,Common,cargo,1,0,World,legal; job:courier,,,,"Sealed day-shift parcel. Belongs to the contract, never to your bag.",parcel;sealed,live,not drawn,new
+SS517,SS517,,Goose.exe • Fragile Parcel,Cargo,Cargo,cargo,Uncommon,cargo,1,0,World,legal; job:courier,,,,Handle with care. Pays more when it arrives unbumped.,parcel;fragile,live,not drawn,new
+SS518,SS518,,Croco Loco • Freight Pallet,Cargo,Cargo,cargo,Uncommon,cargo,1,0,World,legal; job:freight,,,,Strapped pallet for the harbor freight contract.,pallet;boxes,live,not drawn,new
 SS519,SS519,,Mister Ping • Route Manifest,Cargo,Records,record,Common,1x1,1,0,Bag,legal; job:any,,,,Lists the stops of your current contract. Leaves your bag when the job ends.,paper;route,data,not drawn,new
 SS520,SS520,,Laser Milk • Electronics Crate,Cargo,Cargo,cargo,Epic,cargo,1,25000,World,stolen; sealed:25000; process:75000/30,,,,Humming crate. Sell sealed at night or open it at a Cargo Bench.,crate;tech,live,not drawn,new
 SS521,SS521,,Royal Rizz • Bank Bag,Cargo,Cargo,cargo,Epic,cargo,1,60000,World,stolen; sealed:60000; process:180000/30,,,,Heavy sealed bag from the bank vault.,bankbag;tied,live,not drawn,new
@@ -147,8 +147,8 @@ SS640,SS640,,Brainrot Hourglass,Collection,Collectibles,collectible,Exotic,1x2,1
 SS641,SS641,,Field Dressing Bag • Tomcat,Medical,Medical,consumable,Uncommon,2x1,3,900,Bag,heal:50/4; buy:9000/900@1,9000,900,1,Compact first aid. Restores 50 health over four seconds.,medkit;green,live,not drawn,new
 SS642,SS642,,Berry Soda,Snacks,Snacks,snack,Common,1x1,5,120,Bag,stam:15,,,,"Cold and fizzy, straight from somebody's fridge.",bottle;berry,data,not drawn,new
 SS643,SS643,,Banana Boost,Snacks,Snacks,snack,Uncommon,1x1,3,900,Bag,stam:45; buy:4000/900@1,4000,900,1,Crafted snack. Restores 45 stamina and makes you hum.,bottle;boost,data,not drawn,new
-SS644,SS644,,Contract Slip • Fence,Contracts,Records,record,Uncommon,1x1,1,0,Bag,job:fence,,,,Names one item the night receiver wants tonight.,paper;contract,data,not drawn,new
-SS645,SS645,,Recovery Ticket,Contracts,Property,permit,Epic,1x1,10,0,Bag,ticket:recovery,,,,Opens four Safe Patch cells for one lost bag.,ticket;recovery,data,not drawn,new
+SS644,SS644,,Contract Slip • Fence,Contracts,Records,record,Uncommon,1x1,1,0,Bag,job:fence,,,,Names one item the night receiver wants tonight.,paper;contract,live,not drawn,new
+SS645,SS645,,Recovery Ticket,Contracts,Property,permit,Epic,1x1,10,0,Bag,ticket:recovery,,,,Opens four Safe Patch cells for one lost bag.,ticket;recovery,live,not drawn,new
 SS646,SS646,,Extra Contract Slot,Contracts,Unlocks,entitlement,Epic,1x1,1,45000,Account,contracts:1; buy:0/45000@4,0,45000,4,Keeps one more daily contract open.,paper;plus,data,not drawn,new
 SS647,SS647,,Season Layout Plate,Season,Unlocks,entitlement,Legendary,1x1,1,0,Account,season:layout,,,,Season reward. Applies a seasonal style to one layout.,blueprint;season,planned,not drawn,new
 SS648,SS648,,Season Neon Pack,Season,Unlocks,cosmetic,Epic,1x1,1,0,Bag,season:neon,,,,Season reward. Three neon colours for signs and fences.,sign;pack,planned,not drawn,new

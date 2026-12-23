@@ -6,6 +6,7 @@ local Data = require(script.Parent.Services.DataService)
 local Inventory = require(script.Parent.Services.InventoryService)
 local WorldItems = require(script.Parent.Services.WorldItemService)
 local Guns = require(RS.Shared.Items.Guns)
+local Shift = require(script.Parent.Services.ShiftService)
 local event = Instance.new("RemoteEvent")
 event.Name = "StreetRifle"
 local states = {}
@@ -123,7 +124,7 @@ local function fire(p,s,d,mag,gun,origin,dir)
 		while model and not model:FindFirstChildOfClass("Humanoid") do model=model:FindFirstAncestorOfClass("Model") end
 		local victim=model and model:FindFirstChildOfClass("Humanoid")
 		local target=model and Players:GetPlayerFromCharacter(model)
-		if victim and not (target and s.test) and victim.Health>0 and model~=c and not model:FindFirstChildOfClass("ForceField")
+		if victim and not (target and (s.test or not Shift.CanHurt(p,target))) and victim.Health>0 and model~=c and not model:FindFirstChildOfClass("ForceField")
 			and not (target and p.Team and not p.Neutral and not target.Neutral and target.Team==p.Team) then
 			local amount=Guns.Damage(gun,hit.Instance.Name=="Head",(point-start).Magnitude)
 			if target then
