@@ -215,7 +215,7 @@ function commands.open(key)
 		local windows = gui.SkibidiWindows
 		local panel = windows.Station
 		local seen = { Open = panel:GetAttribute("Open") == true, Texts = wordsOf(panel, 40) }
-		RS.Remotes.StationAction:FireServer("close")
+		require(UI.Station).Close()
 		return seen
 	end)
 	return if good then result else { Open = false, Error = result }

@@ -664,7 +664,7 @@ local function showDetails()
 	local button: TextButton = ui.Upgrade
 	if quote and quote.To then
 		ui.Next.Text = "Next: " .. quote.Name
-		ui.Need.Text = Format.Money(quote.Cost) .. (if next(quote.Need) then "  ·  " .. needText(quote.Need) else "") .. (if quote.Minutes > 0 then "  ·  " .. quote.Minutes .. " min" else "")
+		ui.Need.Text = Format.Money(quote.Cost) .. (if next(quote.Need) then "  ·  " .. needText(quote.Need) else "") .. (if quote.Minutes >= 1 then "  ·  " .. quote.Minutes .. " min" else "")
 		ui.Why.Text = if quote.Ok then "" else (if quote.Why == "Level" then "Needs Settlement level " .. quote.Level else quote.Reason)
 		Kit.setEnabled(button, quote.Ok)
 		button.Visible = true
@@ -761,7 +761,7 @@ local function build()
 	ui.Colors = Kit.make("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 174), Size = UDim2.new(1, -32, 0, 54) }, details)
 	Kit.make("UIGridLayout", { CellSize = UDim2.fromOffset(24, 24), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, ui.Colors)
 	for index = 0, #KitModels.Colors do
-		local swatch = Kit.make("TextButton", { Text = if index == 0 then "–" else "", TextColor3 = Theme.Colors.Text, BackgroundColor3 = if index == 0 then Theme.Colors.PanelLighter else KitModels.Colors[index], AutoButtonColor = false, LayoutOrder = index }, ui.Colors)
+		local swatch = Kit.make("TextButton", { Text = if index == 0 then "–" else "", TextColor3 = Theme.Colors.Text, BackgroundColor3 = if index == 0 then Theme.Colors.PanelLighter else Color3.fromHex(KitModels.Colors[index]), AutoButtonColor = false, LayoutOrder = index }, ui.Colors)
 		Kit.corner(swatch, 6)
 		swatch.Activated:Connect(function()
 			if chosen then

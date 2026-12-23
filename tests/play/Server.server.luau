@@ -80,6 +80,7 @@ local function main(player)
 	local Loot = require(Services.LootService)
 	local Shop = require(Services.BlackMarketService)
 	local World = require(game.ServerScriptService.Server.Core.World)
+	_G.PlotAtStart = require(Services.PlotService).Of(player) ~= nil
 
 	-- every character of the test wears the Street Kid flag, so the real movement script poses it
 	player.CharacterAdded:Connect(function(character)
@@ -331,11 +332,12 @@ local function main(player)
 	client("press")
 	ok("unloaded into the hands", until_(2.5, function() return crate.Where == "Hands" end))
 	until_(1.5, function() return character:GetAttribute("Act") == "Carry" end)
+	until_(2, function() return client("prompt") == "Load Cargo • Trunk  0 / 1" end)
 	client("press")
-	until_(2, function() return crate.Where == "Slot" end)
+	ok("loaded again", until_(2, function() return crate.Where == "Slot" end), crate.Where .. " " .. client("prompt"))
 	until_(1.5, function() return character:GetAttribute("HandsBusy") == nil end)
 	car:Destroy()
-	ok("a removed vehicle leaves its cargo on the ground", until_(1.5, function() return crate.Where == "World" and crateModel() ~= nil end))
+	ok("a removed vehicle leaves its cargo on the ground", until_(1.5, function() return crate.Where == "World" and crateModel() ~= nil end), crate.Where)
 	eq("once", (function()
 		local count = 0
 		for _, model in workspace.WorldItems:GetChildren() do
@@ -436,8 +438,7 @@ local function settlement(player)
 		return tool:InvokeClient(player, ...)
 	end
 	local data = Data.Get(player)
-	eq("no plot before the first title", Plots.Of(player), nil)
-	data.SettlementLevel = 0
+	eq("no plot before the first title", _G.PlotAtStart, false)
 	Data.Set(player, "SettlementLevel", 1)
 	ok("the first title gives a plot", until_(3, function() return Plots.Of(player) ~= nil end))
 	local yard = Plots.Of(player)
@@ -560,7 +561,8 @@ local function settlement(player)
 
 	-- storage and an upgrade
 	data.Stash.SS615 = 1
-	client("build", "place", "storage0", first, 1, 0, "s1")
+	client("build", "place", "storage0", first, 1, 0, "s0")
+	client("build", "place", "storage0", first, 1, 2, "s1")
 	local chest
 	until_(2, function()
 		for name, entry in data.Base.Placed do
@@ -571,8 +573,9 @@ local function settlement(player)
 		return chest ~= nil
 	end)
 	ok("the starter stash", chest ~= nil)
+	eq("not with its front against the edge", chest and data.Base.Placed[chest].R, 2)
 	if chest then
-		root.CFrame = yard.Frame * PlotGrid.Offset(Kits.ByKey.storage0, first, 1, 0) * CFrame.new(0, 4, 7)
+		root.CFrame = yard.Frame * PlotGrid.Offset(Kits.ByKey.storage0, first, 1, 2) * CFrame.new(0, 4, -7)
 		task.wait(0.4)
 		data.Inventory.Bandage = 3
 		client("station", "deposit", chest, "Bandage", 2)

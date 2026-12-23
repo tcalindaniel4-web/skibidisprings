@@ -343,7 +343,7 @@ local function stationState(player: Player, yard: Yard, data: any, key: string):
 	for _, item in Registry.Items do
 		local module = Kits.ByItem[item.Id]
 		local fits = (item.Socket and kit.Family == "counting") or (module and module.Kind == "module" and module.Host == kit.Family)
-		if fits then
+		if fits and (item.State == "live" or data.Stash[item.Id] or data.Inventory[item.Id]) then
 			local socket = item.Socket or (module :: any).Family
 			table.insert(state.Modules, {
 				Id = item.Id, Socket = socket, Installed = entry.M ~= nil and entry.M[socket] == item.Id,

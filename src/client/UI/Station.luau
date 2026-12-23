@@ -132,7 +132,7 @@ local function upgradeCard(parent: Instance, order: number)
 		table.insert(need, string.format("%s %d/%d", BuildMode.Materials[name] or name, math.min(state.Materials[name] or 0, count), count))
 	end
 	table.sort(need)
-	Kit.label({ Text = Format.Money(quote.Cost) .. (if #need > 0 then "  ·  " .. table.concat(need, "  ·  ") else "") .. "  ·  " .. quote.Minutes .. " min", TextSize = 13, TextColor3 = Theme.Colors.Money, TextWrapped = true, Position = UDim2.fromOffset(12, 28), Size = UDim2.new(1, -24, 0, 34) }, frame)
+	Kit.label({ Text = Format.Money(quote.Cost) .. (if #need > 0 then "  ·  " .. table.concat(need, "  ·  ") else "") .. "  ·  " .. time(quote.Minutes * 60), TextSize = 13, TextColor3 = Theme.Colors.Money, TextWrapped = true, Position = UDim2.fromOffset(12, 28), Size = UDim2.new(1, -24, 0, 34) }, frame)
 	if not quote.Ok then
 		Kit.label({ Text = if quote.Why == "Level" then "Needs Settlement level " .. quote.Level else quote.Reason, TextSize = 13, TextColor3 = Theme.Colors.RedLight, Position = UDim2.fromOffset(12, 88), Size = UDim2.new(1, -150, 0, 20), TextWrapped = true }, frame)
 	end
@@ -454,7 +454,8 @@ function Station.Show()
 	end
 	shownKey = state.Key
 	table.clear(clocks)
-	(window.Header:FindFirstChild("Title") :: TextLabel).Text = Kit.upper(Registry.ById[Kits.ByKey[state.Kit].Item].Name)
+	local title = window.Header:FindFirstChild("Title") :: TextLabel
+	title.Text = Kit.upper(Registry.ById[Kits.ByKey[state.Kit].Item].Name)
 	VIEWS[state.Kind](body)
 	for name, place in places do
 		local child = body:FindFirstChild(name)
@@ -494,6 +495,10 @@ local function got(result: any)
 	elseif result.Pay and not result.Amount then
 		Toasts.Show("+ " .. Format.Money(result.Pay), "money")
 	end
+end
+
+function Station.Close()
+	window.Close()
 end
 
 function Station.Mount()
