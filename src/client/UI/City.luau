@@ -224,26 +224,38 @@ function City.Mount(gui: Instance)
 	cancel.Activated:Connect(function()
 		action:FireServer("canceljob")
 	end)
-	local anchor = Instance.new("Part")
-	anchor.Name = "JobMarker"
-	anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch = true, false, false, false
-	anchor.Transparency = 1
-	anchor.Size = Vector3.one
-	local marker = Kit.make("BillboardGui", { Name = "JobMarker", Size = UDim2.fromOffset(150, 54), StudsOffsetWorldSpace = Vector3.new(0, 5, 0), AlwaysOnTop = true, MaxDistance = 4000, LightInfluence = 0, Enabled = false, ResetOnSpawn = false }, player.PlayerGui)
-	marker.Adornee = anchor
-	local markerText = Kit.label({ FontFace = Theme.Fonts.Black, TextSize = 15, TextColor3 = Theme.Colors.Cyan, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 40), Text = "" }, marker)
-	Kit.textStroke(markerText, 2)
+	local jobMarker = Parts.marker("JobMarker", Theme.Colors.Cyan)
 	local jobState: any = nil
 	local function showJob(state: any)
-		jobState = state
 		job.Visible = state ~= nil
-		marker.Enabled = state ~= nil
-		anchor.Parent = if state then workspace else nil
+		jobState = state
+		if not state then
+			jobMarker.Set(nil)
+		end
 		if state then
 			jobTitle.Text = state.Name
 			jobStep.Text = (if state.Loaded then "Deliver to " else "Pick up at ") .. state.Title .. "  ·  " .. state.At .. " / " .. state.Total
 			jobPay.Text = Format.Money(state.Pay) .. " for this stop" .. (if state.Damage > 0 then "  ·  " .. math.floor(state.Damage * 100 + 0.5) .. "% damaged" else "")
-			anchor.Position = state.Target
+		end
+	end
+
+	-- Heist ------------------------------------------------------------------------------
+	local heist = panel(gui, "HeistCard", Vector2.new(270, 112), Vector2.new(1, 0), UDim2.new(1, -18, 0, 250), Theme.Colors.Gold)
+	local heistTitle = text(heist, "", 15, Theme.Colors.Text, 14, 8, 242, 20)
+	local heistStep = text(heist, "", 13, Theme.Colors.Gold, 14, 28, 242, 18)
+	local heistText = text(heist, "", 13, Theme.Colors.Muted, 14, 48, 242, 54)
+	heistText.TextYAlignment = Enum.TextYAlignment.Top
+	local heistMarker = Parts.marker("HeistMarker", Theme.Colors.Gold)
+	local heistState: any = nil
+	local function showHeist(state: any)
+		heistState = state
+		heist.Visible = state ~= nil
+		if not state or not state.Target then
+			heistMarker.Set(nil)
+		end
+		if state then
+			heistTitle.Text = state.Name
+			heistText.Text = state.Text .. (if state.Alerted then "  The SSPD knows." else "")
 		end
 	end
 
@@ -291,6 +303,8 @@ function City.Mount(gui: Instance)
 			showDeath(state)
 		elseif kind == "job" then
 			showJob(state)
+		elseif kind == "heist" then
+			showHeist(state)
 		elseif kind == "visit" then
 			showVisit(state)
 		end
@@ -320,10 +334,14 @@ function City.Mount(gui: Instance)
 			letGo.Text = "Leave them  ·  " .. math.max(0, math.ceil(deathState.Until - now))
 		end
 		if jobState then
-			local own = player.Character and player.Character:GetPivot().Position
-			if own then
-				markerText.Text = jobState.Title .. "\n" .. math.floor((jobState.Target - own).Magnitude * 0.28) .. " m"
+			jobMarker.Set(jobState.Target, jobState.Title .. "\n" .. Parts.metres(jobState.Target) .. " m")
+		end
+		if heistState then
+			if heistState.Target then
+				heistMarker.Set(heistState.Target, heistState.Name .. "\n" .. Parts.metres(heistState.Target) .. " m")
 			end
+			local left = math.max(0, math.ceil(heistState.Until - now))
+			heistStep.Text = string.format("Step %d of %d  ·  %d:%02d", heistState.Step, heistState.Total, left // 60, left % 60)
 		end
 	end)
 	player:GetAttributeChangedSignal("Location"):Connect(function()

@@ -49,7 +49,7 @@ return function(t: any)
 
 	-- Places ---------------------------------------------------------------------------
 	local known = {
-		BankDesk = true, Atm = true, HeistConsole = true, HeistPanel = true, HeistBox = true, HeistCash = true, PoliceDesk = true, EvidenceDesk = true,
+		BankDesk = true, Atm = true, HeistConsole = true, HeistPanel = true, HeistBox = true, HeistCash = true, HeistCargo = true, HeistClue = true, Lift = true, PoliceDesk = true, EvidenceDesk = true,
 		FenceStop = true, CargoReceiver = true, JobBoard = true, ExitGate = true, Arrival = true,
 	}
 	for _, job in Rules.Jobs.List do
@@ -79,14 +79,56 @@ return function(t: any)
 	for tag in known do
 		t.ok("the city has a " .. tag, places[tag] and #places[tag] > 0)
 	end
-	local ids, cash = {}, 0
-	for _, pile in places.HeistCash do
-		t.ok("cash pile " .. pile.Id, not ids[pile.Id] and pile.Heist == "bank" and tonumber(pile.Amount))
-		ids[pile.Id] = true
-		cash += tonumber(pile.Amount) :: number
+	-- every major place: one terminal, what its puzzle needs, and a reward worth more than the ticket
+	local function of(tag: string, kind: string): { any }
+		local list = {}
+		for _, entry in places[tag] do
+			if entry.Heist == kind then
+				table.insert(list, entry)
+			end
+		end
+		return list
 	end
-	t.ok("the bank pays more than its ticket", cash > 2 * Registry.ById[Rules.Heists.bank.Needs].Price)
+	for kind, rules in Rules.Heists do
+		t.eq("one terminal: " .. kind, #of("HeistConsole", kind), 1)
+		local panels, notes = 0, 0
+		for _, stage in rules.Stages do
+			panels += if stage[1] == "Colours" then 2 elseif stage[2] == "Panel" then 1 else 0
+			notes += if stage[1] == "Code" then 4 else 0
+		end
+		t.eq("panels: " .. kind, #of("HeistPanel", kind), panels)
+		t.eq("notes: " .. kind, #of("HeistClue", kind), notes)
+		t.eq("names of the notes: " .. kind, if rules.Notes then #rules.Notes else 0, notes)
+		local ids, cash, cargo = {}, 0, 0
+		for _, pile in of("HeistCash", kind) do
+			t.ok("cash pile " .. kind .. " " .. pile.Id, not ids[pile.Id] and tonumber(pile.Amount))
+			ids[pile.Id] = true
+			cash += tonumber(pile.Amount) :: number
+		end
+		for _, thing in of("HeistCargo", kind) do
+			local item = Registry.ById[thing.Item]
+			t.ok("cargo " .. kind .. " " .. thing.Id, item and item.Place == "World" and item.Cargo == "Stolen" and not ids["c" .. thing.Id])
+			ids["c" .. thing.Id] = true
+			cargo += item.Sealed or item.Value
+		end
+		t.ok("boxes: " .. kind, #of("HeistBox", kind) >= 2)
+		-- cash is dirty, cargo sells for its share at the fence; the boxes come on top
+		local dirty = cash + cargo * Rules.Sales.Valuable
+		local ticket = Registry.ById[rules.Needs].Price
+		t.note(string.format("%s: $%d cash, $%d cargo at base value; $%d dirty without the boxes, ticket $%d", kind, cash, cargo, dirty, ticket))
+		t.ok("the heist pays more than its ticket: " .. kind, dirty * (1 - Rules.Counting.Fee[1]) > ticket)
+	end
 	t.ok("both colour panels", places.HeistPanel[1].Panel == "A" and places.HeistPanel[2].Panel == "B")
+	local lines: { [string]: { [string]: boolean } } = {}
+	for _, stop in places.Lift do
+		lines[stop.Line] = lines[stop.Line] or {}
+		t.ok("one stop per floor: " .. stop.Line .. stop.Index, not lines[stop.Line][stop.Index])
+		lines[stop.Line][stop.Index] = true
+		t.ok("a floor of a known heist", stop.Heist == nil or Rules.Heists[stop.Heist])
+	end
+	for name, line in lines do
+		t.ok("two stops at least: " .. name, line["1"] and line["2"])
+	end
 	local buildings, zones = {}, 0
 	for line in Anchors.Zones:gmatch("[^\n]+") do
 		local v = line:split(",")
@@ -106,12 +148,12 @@ return function(t: any)
 	-- The ticket of a heist is only sold where the heist is -----------------------------------
 	local rich: any = { Money = 1e7, SettlementLevel = 10, Rebirths = 0, Inventory = {}, Unlocked = {}, Vehicles = {}, Loadout = { Quick = {}, Pocket = {} } }
 	local storage = game:GetService("ReplicatedStorage")
-	local before = storage:GetAttribute("BankHeist")
-	storage:SetAttribute("BankHeist", nil)
+	local before = storage:GetAttribute("MajorHeist")
+	storage:SetAttribute("MajorHeist", nil)
 	t.eq("no bank, no ticket", Shop.Quote(rich, "research", "DecoderRare").Why, "NotReady")
-	storage:SetAttribute("BankHeist", true)
+	storage:SetAttribute("MajorHeist", true)
 	t.ok("with the bank it is sold", Shop.Quote(rich, "research", "DecoderRare").Ok)
-	storage:SetAttribute("BankHeist", before)
+	storage:SetAttribute("MajorHeist", before)
 
 	-- What an hour of honest work brings, with the distances of the map ---------------------------
 	local rng = Random.new(37)

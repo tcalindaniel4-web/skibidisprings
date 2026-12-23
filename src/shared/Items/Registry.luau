@@ -168,7 +168,7 @@ end
 
 -- Some items only make sense where the city has the place for them. The service of that place sets the attribute on
 -- ReplicatedStorage; until then the item is not sold.
-Registry.Gates = { DecoderRare = "BankHeist" } :: { [string]: string }
+Registry.Gates = { DecoderRare = "MajorHeist" } :: { [string]: string }
 function Registry.Open(id: string): boolean
 	return Registry.Gates[id] == nil or script.Parent.Parent.Parent:GetAttribute(Registry.Gates[id]) == true
 end

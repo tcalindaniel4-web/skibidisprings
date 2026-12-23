@@ -1,6 +1,7 @@
 --!strict
--- Terminal: the screens of a heist. Symbols first, then the colour panels, then the vault clock. The server knows the
--- right answers; this only sends what was pressed. Colours always carry their name too.
+-- Terminal: the screens of a heist. The bank has symbols and colour panels, every other place its own puzzle
+-- (PuzzleScreens); then comes the clock of the vault. The server knows the right answers; this only sends what was
+-- pressed. Colours always carry their name too.
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,12 +9,13 @@ local RunService = game:GetService("RunService")
 
 local Kit = require(script.Parent.Kit)
 local Parts = require(script.Parent.Parts)
+local PuzzleScreens = require(script.Parent.PuzzleScreens)
 local Theme = require(script.Parent.Theme)
 
 local Terminal = {}
 Terminal.State = nil :: any
 
-local SYMBOLS = { Donut = "🍩", Crown = "👑", Palm = "🌴", Shark = "🦈", Goose = "🪿", Bolt = "⚡", Moon = "🌙", Dice = "🎲", Star = "⭐", Cactus = "🌵", Key = "🔑", Rocket = "🚀" }
+local SYMBOLS = PuzzleScreens.Symbols
 local COLOURS = { { "Pink", Color3.fromHex("FF3D9A") }, { "Cyan", Color3.fromHex("22D3EE") }, { "Gold", Color3.fromHex("F6C445") }, { "Purple", Color3.fromHex("A855F7") } }
 local TINT: { [string]: Color3 } = {}
 for _, entry in COLOURS do
@@ -84,26 +86,30 @@ function Terminal.Render()
 		symbols(state)
 	elseif state.State == "Colours" and state.View then
 		colours(state)
+	elseif state.Puzzle then
+		PuzzleScreens.Draw(window.Body, state, function(input: any)
+			action:FireServer("solve", input)
+		end)
 	elseif state.State == "Available" and not state.Panel then
-		message(state.Name, "Four terminals, a colour pattern and a vault wheel. A mistake calls the SSPD. Uses one " .. state.Needs .. ".")
+		message(state.Name, state.Intro .. " A mistake calls the SSPD. Uses one " .. state.Needs .. ".")
 		Parts.button(window.Body, "Start the heist", true, true, UDim2.fromOffset(240, 52), UDim2.fromOffset(176, 210), function()
 			action:FireServer("start", HttpService:GenerateGUID(false))
 		end)
-	elseif state.State == "Colours" then
-		message("Go to the colour panels", if state.Crew then "They are next to the vault." else "Another crew is at work.")
+	elseif state.Where and (not state.Crew or state.Where ~= (if state.Panel then "Panel" else "Console")) then
+		message(if state.Crew then "The heist is on" else "Another crew is at work", if not state.Crew then "Come back later." elseif state.Panel then "The terminal comes first." else state.Go)
 	elseif state.State == "Wheel" then
-		message("The vault wheel is turning", "Stay close.")
+		message("The way in is opening", "Stay close.")
 		clock = center("", 40, Theme.Colors.Gold, 190, 50)
 	elseif state.State == "Open" then
-		message("The vault is open", "Every box pays once. Leave before it locks again.")
+		message("It is open", "Everything pays once. Leave before it locks again.")
 		clock = center("", 40, Theme.Colors.Gold, 190, 50)
 	elseif state.State == "Cooldown" then
-		message("Locked", "The bank reset its terminal.")
+		message("Locked", state.Name .. " reset its terminal.")
 		clock = center("", 40, Theme.Colors.Muted, 190, 50)
 	else
-		message("This screen is off", if state.State == "Symbols" then "The terminal comes first." else "Nothing to do here yet.")
+		message("This screen is off", if state.Panel then "The heist starts at the front." else "Nothing to do here yet.")
 	end
-	if state.Alerted and (state.State == "Symbols" or state.State == "Colours") then
+	if state.Alerted and state.Where then
 		center("★  The SSPD is on the way", 15, Theme.Colors.Danger, 356, 22)
 	end
 end
@@ -111,7 +117,7 @@ end
 function Terminal.Mount()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	action = remotes:WaitForChild("HeistAction") :: RemoteEvent
-	window = Kit.window("🏦  Terminal", Theme.Colors.Purple, Vector2.new(640, 490));
+	window = Kit.window("🎭  Terminal", Theme.Colors.Purple, Vector2.new(640, 490));
 	(remotes:WaitForChild("HeistState") :: RemoteEvent).OnClientEvent:Connect(function(state: any)
 		Terminal.State = state
 		Terminal.Render()

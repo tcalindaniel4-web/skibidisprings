@@ -88,6 +88,67 @@ FreightDrop,40.7,-115.2,4.1,3.14,2.02,Parcel,Title=Loot District Stockroom
 FreightDrop,199.1,272.5,6.18,1.57,3.58,Parcel,Title=Casino Service Door
 ExitGate,-503.18,-537.63,8.96,0,6.36,,Side=South
 ExitGate,-603.87,591.99,8.96,0,6.36,,Side=North
+HeistConsole,-108,-124.9,5.28,-1.57,2.08,,Heist=station
+HeistBox,-164.4,-116.8,4.68,-1.57,2.08,,Heist=station;Title=Sealed Evidence A;Theme=Weapons;Outside=1
+HeistBox,-164.4,-124.2,4.68,-1.57,2.08,,Heist=station;Title=Sealed Evidence B;Theme=Office;Outside=1
+HeistBox,-157.6,-142.7,12.68,3.14,10.08,,Heist=station;Title=Armoury Crate;Theme=Weapons
+HeistCash,-157,-145.7,11.7,3.14,10.08,,Heist=station;Id=Seized;Amount=60000
+HeistCargo,-164.6,-147.6,10.08,0,10.08,,Heist=station;Id=Seized;Item=SS520
+HeistConsole,226.6,96,5.28,3.14,2.08,,Heist=club
+HeistCash,188.6,88.4,13.09,0,10.58,,Heist=club;Id=PileA;Amount=25000
+HeistCash,188.4,86.8,13.09,0,10.58,,Heist=club;Id=PileB;Amount=25000
+HeistBox,190.3,80.4,13.18,1.82,10.58,,Heist=club;Title=Manager Safe;Theme=Safe
+HeistBox,186,80.4,13.18,1.33,10.58,,Heist=club;Title=VIP Crate;Theme=Jewelry
+HeistCargo,187.2,92.2,10.58,-1.57,10.58,,Heist=club;Id=Safe;Item=SS522
+HeistConsole,-5,111.3,5.68,-1.57,2.48,,Heist=exchange
+HeistPanel,8.2,101,6.08,-1.33,2.48,Screen,Heist=exchange;Panel=A
+HeistCash,9,107,3.44,-1.57,2.48,,Heist=exchange;Id=GoldA;Amount=30000
+HeistCash,9,111.6,3.44,-1.57,2.48,,Heist=exchange;Id=GoldB;Amount=30000
+HeistCash,13.6,113,3.44,-1.57,2.48,,Heist=exchange;Id=GoldC;Amount=30000
+HeistBox,17,109.6,5.08,3.14,2.48,,Heist=exchange;Title=Game Drive Safe;Theme=Office
+HeistCargo,13.6,107,2.48,3.14,2.48,,Heist=exchange;Id=DriveA;Item=SS520
+HeistCargo,12.4,109.6,2.48,3.14,2.48,,Heist=exchange;Id=DriveB;Item=SS520
+HeistBox,-8.8,90.2,69.38,3.14,66.78,,Heist=exchange;Title=Executive Safe;Theme=Safe;Outside=1
+HeistBox,-17,106.4,78.28,-1.57,75.68,,Heist=exchange;Title=Hidden Safe;Theme=Safe;Outside=1
+HeistBox,-13,95.2,69.38,-1.57,66.78,,Heist=exchange;Title=Cold Wallet;Theme=Jewelry;Outside=1
+HeistConsole,204.3,250.4,5.58,3.14,2.38,,Heist=casino
+HeistPanel,204.8,261.2,5.98,3.14,2.38,Screen,Heist=casino;Panel=A
+HeistCash,211,266.2,4.6,3.14,2.38,,Heist=casino;Id=GoldChips;Amount=30000
+HeistCash,208.9,270.2,3.34,-1.53,2.38,,Heist=casino;Id=GoldPile;Amount=25000
+HeistCash,211.5,257.2,4.89,-1.57,2.38,,Heist=casino;Id=Count;Amount=20000;Outside=1
+HeistBox,213.5,270.2,4.98,-1.57,2.38,,Heist=casino;Title=Chip Deposit Boxes;Theme=Jewelry
+HeistBox,210.4,263.6,4.98,2.03,2.38,,Heist=casino;Title=Display Safe;Theme=Safe
+HeistCargo,215,268.2,2.38,3.14,2.38,,Heist=casino;Id=Case;Item=SS522
+HeistConsole,318.6,30,5.7,0,2.5,,Heist=hotel
+HeistPanel,320.9,30,13.08,3.14,9.48,Screen,Heist=hotel;Panel=A
+HeistClue,322.4,38.5,5.5,-1.76,2.62,Note,Heist=hotel;Index=1
+HeistClue,318.4,-23.2,5.64,0,2.5,Note,Heist=hotel;Index=2
+HeistClue,324.75,-2.8,12.48,3.14,9.48,Note,Heist=hotel;Index=3
+HeistClue,325.2,34.4,12.2,-2.96,9.48,Note,Heist=hotel;Index=4
+HeistCash,325,28.3,10.44,-2.84,9.48,,Heist=hotel;Id=GoldGuest;Amount=30000
+HeistBox,324.9,30.2,12.08,-2.27,9.48,,Heist=hotel;Title=Grand Safe;Theme=Safe
+HeistBox,324.6,24.8,12.08,3.03,9.48,,Heist=hotel;Title=Guest Deposit Boxes;Theme=Jewelry
+HeistCargo,318.6,14.8,44.3,1.06,44.3,,Heist=hotel;Id=Crown;Item=SS524
+HeistBox,320.8,28.2,47.02,3.14,44.42,,Heist=hotel;Title=Suite Jewelry;Theme=Jewelry
+HeistConsole,392.4,-36.4,6.28,1.82,3.08,,Heist=museum
+HeistPanel,396.8,-33,6.68,1.45,3.08,Screen,Heist=museum;Panel=A
+HeistCargo,400.6,-37,3.08,2.45,3.08,,Heist=museum;Id=Duck;Item=SS523
+HeistCargo,401,-30.4,3.08,-3.04,3.08,,Heist=museum;Id=Crate;Item=SS525;Outside=1
+HeistBox,401.2,-35.8,5.68,3,3.08,,Heist=museum;Title=Curator Safe;Theme=Safe
+HeistBox,398.9,-37.6,5.68,1.23,3.08,,Heist=museum;Title=Artifact Safe;Theme=Jewelry
+HeistCash,402.2,-38.7,4.24,2.68,3.08,,Heist=museum;Id=GoldLeaf;Amount=20000
+Lift,-23.1,101.52,5.08,-1.57,2.48,,Line=Exchange 1;Index=1;Floor=Trading Floor;Out=1.17
+Lift,-19,101.52,5.08,-1.57,2.48,,Line=Exchange 2;Index=1;Floor=Trading Floor;Out=1.17
+Lift,-23.1,101.52,12.48,-1.57,9.88,,Line=Exchange 1;Index=2;Floor=Offices;Out=1.17
+Lift,-19,101.52,12.48,-1.57,9.88,,Line=Exchange 2;Index=2;Floor=Offices;Out=1.17
+Lift,-14.5,105.82,69.38,-1.57,66.78,,Line=Exchange 1;Index=3;Floor=Executive Floor;Out=1.17;Heist=exchange
+Lift,-10,105.82,69.38,-1.57,66.78,,Line=Exchange Crown;Index=1;Floor=Executive Floor;Out=2.73
+Lift,-10,105.82,78.28,-1.57,75.68,,Line=Exchange Crown;Index=2;Floor=Director Floor;Out=1.17;Heist=exchange
+Lift,143.8,259.92,4.98,-1.57,2.38,,Line=Casino;Index=1;Floor=Bar;Out=1.17
+Lift,143.8,259.92,17.78,-1.57,15.18,,Line=Casino;Index=2;Floor=VIP Lounge;Out=1.17;Heist=casino
+Lift,316.85,21.83,5.1,1.57,2.5,,Line=Resort;Index=1;Floor=Lobby;Out=1.17
+Lift,316.75,21.83,12.08,1.57,9.48,,Line=Resort;Index=2;Floor=First Floor;Out=1.17
+Lift,316.75,21.83,46.9,1.57,44.3,,Line=Resort;Index=3;Floor=Penthouse Suite;Out=1.17;Heist=hotel
 ]],
 	-- inside of the buildings with an alarm box: building, x, y, z of the floor, width, depth, height, turn (degrees)
 	Zones = [[

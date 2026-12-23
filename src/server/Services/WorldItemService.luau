@@ -5,7 +5,7 @@
 --   Place(itemId, cframe, options)       a loose item on a shelf, table or floor
 --   PlaceCargo(itemId, cframe, options)  a crate, bank bag or safe
 --   AddTrunk(vehicle, point, capacity)   a vehicle that takes cargo
--- Options: Count, Parent, Location (zone the player must be in), Source (where it was stolen), OnTaken(player, thing)
+-- Options: Ground (the cframe of cargo is a spot on the floor), Count, Parent, Location (zone the player must be in), Source (where it was stolen), OnTaken(player, thing)
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -442,6 +442,9 @@ function WorldItemService.PlaceCargo(id: string, where: CFrame, options: any?): 
 	assert(Registry.ById[id] and Registry.ById[id].Place == "World", id .. " is not cargo")
 	local thing = World.Add(store, "Cargo", id, 1, settings.Source)
 	local entry = show(thing, where, settings)
+	if settings.Ground then
+		entry.Model:PivotTo(where + Vector3.yAxis * (entry.Size.Y / 2 + 0.05)) -- where is a spot on the floor
+	end
 	solid(entry.Model, true)
 	local prompt = promptFor(thing.Id, "Carry", CARGO_REACH, entry.Size)
 	prompt.ObjectText = label(thing)

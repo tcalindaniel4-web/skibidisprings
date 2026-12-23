@@ -1,11 +1,13 @@
 --!strict
 -- HeistService: runs Core.Heist in the city. A place is found by its tags; without them nothing starts.
---   HeistConsole [Heist]                the terminal with the symbols; also the place where a heist starts
---   HeistPanel [Heist, Panel = A or B]  the colour panels
+--   HeistConsole [Heist]                the place where a heist starts; at some places also its puzzle
+--   HeistPanel [Heist, Panel = A or B]  the colour panels of the bank, the puzzle screen of the other places
+--   HeistClue [Heist, Index]            a note with one digit of the guest code (hotel)
 --   HeistVault [Heist, Angle?]          the vault door, a part or a model; it turns around its pivot. A door of the
 --                                       Blender map has the attribute swing instead: radians around its own Z axis
 --   HeistBox [Heist, Title, Theme]      a compartment with loot; every box is filled once per heist
 --   HeistCash [Heist, Id, Amount]       a stack of Dirty Cash; the first hand gets it
+--   HeistCargo [Heist, Id, Item]        a spot on the floor for sealed cargo that is carried out by hand
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -20,6 +22,7 @@ local Rules = require(Shared.Rules)
 local Core = script.Parent.Parent.Core
 local Heist = require(Core.Heist)
 local Police = require(Core.Police)
+local Puzzles = require(Core.Puzzles)
 local Wallet = require(Core.Wallet)
 local AlarmService = require(script.Parent.AlarmService)
 local DataService = require(script.Parent.DataService)
@@ -30,6 +33,7 @@ local PoliceService = require(script.Parent.PoliceService)
 local Remotes = require(script.Parent.Remotes)
 local ShiftService = require(script.Parent.ShiftService)
 local SquadService = require(script.Parent.SquadService)
+local WorldItemService = require(script.Parent.WorldItemService)
 
 local HeistService = {}
 
@@ -43,12 +47,13 @@ local heists: { [string]: any } = {}
 local looking: { [Player]: { Kind: string, Part: BasePart, Panel: string? } } = {}
 local shut: { [string]: { [PVInstance]: CFrame } } = {}
 local boxes: { [string]: { any } } = {}
+local cargo: { [string]: { string } } = {} -- ids of the sealed cargo of the running heist
 local moving: { [PVInstance]: Tween } = {}
 local closing: { [string]: number } = {} -- the vault waits for the last people inside
 HeistService.Changed = {} :: { (string) -> () } -- a heist began a new state
 for kind in Rules.Heists do
 	heists[kind] = Heist.New(kind)
-	shut[kind], boxes[kind] = {}, {}
+	shut[kind], boxes[kind], cargo[kind] = {}, {}, {}
 end
 HeistService.State = heists
 
@@ -88,16 +93,58 @@ local function show(player: Player, note: string?)
 		return
 	end
 	local heist = heists[spot.Kind]
+	local rules = Rules.Heists[spot.Kind]
 	local state: any = {
-		Name = Rules.Heists[spot.Kind].Name, State = heist.State, Panel = spot.Panel, Note = note, Errors = heist.Errors, Alerted = heist.Alerted, Until = heist.Until,
+		Kind = spot.Kind, Name = rules.Name, Intro = rules.Intro, Go = rules.Go, Notes = rules.Notes, Where = Heist.Where(heist), State = heist.State, Panel = spot.Panel, Note = note, Errors = heist.Errors, Alerted = heist.Alerted, Until = heist.Until,
 		Needs = Registry.ById[Rules.Heists[spot.Kind].Needs].Name, Crew = heist.Crew[player.UserId] == true,
 	}
 	if heist.State == "Symbols" and not spot.Panel then
 		state.Round, state.Rounds, state.Tiles, state.Target = heist.Round, Rules.Heists[spot.Kind].Symbols, heist.Tiles, heist.Target
 	elseif heist.State == "Colours" and spot.Panel then
 		state.View = Heist.View(heist, spot.Panel)
+	elseif heist.Puzzle and state.Crew and Heist.Where(heist) == (if spot.Panel then "Panel" else "Console") then
+		state.Puzzle = Puzzles.View(heist.Puzzle)
 	end
 	Remotes.HeistState:FireClient(player, state)
+end
+
+-- The card of the crew: which step, what to do, how much time, and where.
+local function progress(kind: string)
+	local heist, rules = heists[kind], Rules.Heists[kind]
+	local stages = #rules.Stages
+	local step, words, spots = 0, "", nil :: { BasePart }?
+	local prize = tagged("HeistCash", kind)
+	prize = if #prize > 0 then prize else tagged("HeistCargo", kind)
+	if Heist.Working(heist) then
+		step = heist.Stage
+		words = if heist.State == "Symbols" then "Find the symbols on the terminal." else rules.Go
+		spots = tagged(if Heist.Where(heist) == "Console" then "HeistConsole" else "HeistPanel", kind)
+		if heist.State == "Code" then
+			local found = 0
+			for _, digit in heist.Puzzle.Found do
+				found += if digit then 1 else 0
+			end
+			words = if found < 4 then "Notes found: " .. found .. " of 4. " .. rules.Go else "Enter the code at the grand safe."
+		end
+	elseif heist.State == "Wheel" then
+		step, words, spots = stages + 1, "The way in is opening. Stay close.", prize
+	elseif heist.State == "Open" then
+		step, words, spots = stages + 2, "Take what you can, then leave by any exit.", prize
+	end
+	for user in heist.Crew do
+		local member = Players:GetPlayerByUserId(user)
+		local root = member and alive(member)
+		if member then
+			local target, best = nil, math.huge
+			for _, part in spots or {} do
+				local away = if root then (part.Position - root.Position).Magnitude else 0
+				if away < best then
+					target, best = part.Position, away
+				end
+			end
+			Remotes.CityState:FireClient(member, "heist", if step > 0 then { Name = rules.Name, Step = step, Total = stages + 2, Text = words, Until = heist.Until, Alerted = heist.Alerted, Target = target } else nil)
+		end
+	end
 end
 
 local function showAll(kind: string)
@@ -134,7 +181,7 @@ local function alert(kind: string)
 			table.insert(crew, member)
 		end
 	end
-	crewSay(kind, "The bank called the SSPD. Keep going!", "warning")
+	crewSay(kind, Rules.Heists[kind].Name .. " called the SSPD. Keep going!", "warning")
 	for _, listener in AlarmService.Dispatched do
 		task.spawn(listener, Rules.Heists[kind].Name, if consoles[1] then consoles[1].Position else Vector3.zero, crew)
 	end
@@ -185,9 +232,21 @@ end
 -- Nobody is ever locked in: the door waits for the people in the vault, and after a while the guard shows them out.
 local PATIENCE = 45
 local function clear(kind: string, force: boolean): boolean
+	local gate = false
+	for _, part in CollectionService:GetTagged("HeistVault") do
+		gate = gate or (part:GetAttribute("Heist") == kind and part:IsDescendantOf(workspace))
+	end
+	if not gate then
+		return true -- an ordinary door: CityService lets the people inside out again
+	end
 	local consoles = tagged("HeistConsole", kind)
 	local spots = tagged("HeistCash", kind)
 	table.move(tagged("HeistBox", kind), 1, 99, #spots + 1, spots)
+	for index = #spots, 1, -1 do
+		if spots[index]:GetAttribute("Outside") then
+			table.remove(spots, index) -- not behind the vault door
+		end
+	end
 	for _, player in Players:GetPlayers() do
 		local root = alive(player)
 		if not root or player:GetAttribute("Location") ~= "City" then
@@ -215,6 +274,12 @@ local function fill(kind: string)
 			Theme = if typeof(theme) == "string" and LootTables.Themes[theme] then theme else "Jewelry", Refill = false, Reach = 4, Ignore = { part },
 		}))
 	end
+	for _, part in tagged("HeistCargo", kind) do
+		local item = part:GetAttribute("Item") :: any
+		if Registry.ById[item] and Heist.Claim(heists[kind], 0, "cargo-" .. tostring(part:GetAttribute("Id"))).Ok then
+			table.insert(cargo[kind], WorldItemService.PlaceCargo(item, part.CFrame, { Location = "City", Source = "heist", Ground = true }).Id)
+		end
+	end
 end
 
 local function empty(kind: string)
@@ -222,6 +287,13 @@ local function empty(kind: string)
 		LootService.Remove(box)
 	end
 	table.clear(boxes[kind])
+	-- cargo that nobody touched goes back; what somebody carried away is out of the building's hands
+	for _, id in cargo[kind] do
+		if WorldItemService.Where(id) == "World" and WorldItemService.CarrierBefore(id) == nil then
+			WorldItemService.Remove(id)
+		end
+	end
+	table.clear(cargo[kind])
 end
 
 local function enabled(kind: string)
@@ -237,9 +309,16 @@ local function enabled(kind: string)
 	for _, part in tagged("HeistPanel", kind) do
 		local prompt = part:FindFirstChild("PanelPrompt") :: ProximityPrompt?
 		if prompt then
-			prompt.Enabled = state == "Colours"
+			prompt.Enabled = Heist.Where(heists[kind]) == "Panel"
 		end
 	end
+	for _, part in tagged("HeistClue", kind) do
+		local prompt = part:FindFirstChild("CluePrompt") :: ProximityPrompt?
+		if prompt then
+			prompt.Enabled = state == "Code" and heists[kind].Puzzle.Found[part:GetAttribute("Index")] == false
+		end
+	end
+	progress(kind)
 	for _, listener in HeistService.Changed do
 		task.spawn(listener, kind)
 	end
@@ -268,7 +347,7 @@ local function begin(player: Player, kind: string)
 	if Heist.Start(heist, player.UserId, crew, now(), luck).Ok then
 		InventoryService.Take(player, rules.Needs)
 		DataService.Save(player)
-		crewSay(kind, rules.Name .. ": find the symbols on the terminal.", "info")
+		crewSay(kind, rules.Name .. ": " .. (if heist.State == "Symbols" then "find the symbols on the terminal." else rules.Go), "info")
 		enabled(kind)
 	end
 end
@@ -280,7 +359,7 @@ function HeistService.Use(player: Player, part: BasePart)
 	if not heist or not character or not near(player, part, REACH) or player:GetAttribute("Location") ~= "City" or DownService.Is(player) or character:GetAttribute("HandsBusy") then
 		return
 	elseif not ShiftService.Allows("Robbery") then
-		Remotes.Notify:FireClient(player, "The bank works normally during the Day Shift.", "info")
+		Remotes.Notify:FireClient(player, Rules.Heists[kind].Name .. " works normally during the Day Shift.", "info")
 		return
 	end
 	if player:GetAttribute("Role") == "Police" then
@@ -319,6 +398,25 @@ function HeistService.Stop(player: Player, kind: string, part: BasePart): boolea
 	return true
 end
 
+-- A note with one digit of the code.
+function HeistService.Clue(player: Player, part: BasePart)
+	local kind = part:GetAttribute("Heist") :: any
+	local character = player.Character
+	if not heists[kind] or not character or character:GetAttribute("HandsBusy") or not near(player, part, REACH) or player:GetAttribute("Location") ~= "City" or DownService.Is(player) then
+		return
+	end
+	local index = part:GetAttribute("Index")
+	local answer = Heist.Clue(heists[kind], player.UserId, index)
+	if answer.Ok then
+		crewSay(kind, ((Rules.Heists[kind].Notes or {})[index] or "Note") .. ": digit " .. index .. " is " .. answer.Digit .. ".", "success")
+		enabled(kind)
+		showAll(kind)
+	else
+		Remotes.Notify:FireClient(player, answer.Reason, "info")
+	end
+end
+
+local last: { [Player]: number } = {}
 function HeistService.Act(player: Player, action: any, a: any, b: any)
 	local spot = looking[player]
 	if not spot then
@@ -336,9 +434,15 @@ function HeistService.Act(player: Player, action: any, a: any, b: any)
 	if action == "start" and not spot.Panel then
 		begin(player, spot.Kind)
 	elseif action == "pick" and not spot.Panel then
-		answer = Heist.Pick(heist, player.UserId, a, b, luck)
+		answer = Heist.Pick(heist, player.UserId, a, b, luck, now())
 	elseif action == "press" and spot.Panel then
-		answer = Heist.Press(heist, player.UserId, spot.Panel, a, now())
+		answer = Heist.Press(heist, player.UserId, spot.Panel, a, now(), luck)
+	elseif action == "solve" and Heist.Where(heist) == (if spot.Panel then "Panel" else "Console") then
+		if os.clock() - (last[player] or 0) < 0.12 then
+			return
+		end
+		last[player] = os.clock()
+		answer = Heist.Solve(heist, player.UserId, a, now(), luck)
 	else
 		return
 	end
@@ -348,7 +452,7 @@ function HeistService.Act(player: Player, action: any, a: any, b: any)
 	if answer and answer.Ok and heist.State == "Colours" and action == "pick" then
 		crewSay(spot.Kind, if heist.Pair then "Two colour panels. Each one shows the other one's colours: talk to each other." else "Repeat the colours on a panel.", "info")
 	elseif heist.State == "Wheel" then
-		crewSay(spot.Kind, "The vault wheel is turning.", "info")
+		crewSay(spot.Kind, "That was right. The way in is opening.", "info")
 	end
 	enabled(spot.Kind)
 	showAll(spot.Kind)
@@ -380,7 +484,7 @@ local function step()
 			door(kind, true)
 			fill(kind)
 			alert(kind)
-			crewSay(kind, "The vault is open. Take what you can and leave by any exit.", "success")
+			crewSay(kind, "It is open. Take what you can and leave by any exit.", "success")
 			for user in heist.Crew do
 				local member = Players:GetPlayerByUserId(user)
 				if member then
@@ -388,7 +492,7 @@ local function step()
 				end
 			end
 		elseif new == "Cooldown" then
-			crewSay(kind, if heist.Why == "Done" then "The bank is locking the vault again." else "The heist took too long. The terminal is locked.", "warning")
+			crewSay(kind, if heist.Why == "Done" then Rules.Heists[kind].Name .. " is locking up again." elseif heist.Why == "Time" then "The heist took too long. The terminal is locked." else "The heist is over.", "warning")
 			empty(kind)
 			closing[kind] = now() + PATIENCE
 		end
@@ -411,6 +515,9 @@ end
 local function leave(player: Player)
 	close(player)
 	for kind, heist in heists do
+		if heist.Crew[player.UserId] and player.Parent == Players then
+			Remotes.CityState:FireClient(player, "heist", nil)
+		end
 		if Heist.Leave(heist, player.UserId, now(), luck) then
 			enabled(kind)
 			showAll(kind)
@@ -441,7 +548,7 @@ function HeistService.Start()
 				run(player, part)
 			end)
 			if tag == "HeistConsole" then
-				ReplicatedStorage:SetAttribute(kind:sub(1, 1):upper() .. kind:sub(2) .. "Heist", true) -- the shop sells its ticket
+				ReplicatedStorage:SetAttribute("MajorHeist", true) -- the shop sells the ticket
 			end
 			enabled(kind)
 		end
@@ -453,7 +560,8 @@ function HeistService.Start()
 		end
 	end
 	setup("HeistConsole", "ConsolePrompt", "Use the terminal", HeistService.Use)
-	setup("HeistPanel", "PanelPrompt", "Use the colour panel", HeistService.Use)
+	setup("HeistPanel", "PanelPrompt", "Use the panel", HeistService.Use)
+	setup("HeistClue", "CluePrompt", "Read the note", HeistService.Clue)
 	setup("HeistCash", "CashPrompt", "Take the cash", HeistService.Grab)
 	Remotes.HeistAction.OnServerEvent:Connect(HeistService.Act)
 	table.insert(ShiftService.Left, leave)
@@ -467,7 +575,7 @@ function HeistService.Start()
 		watch(player)
 	end
 	Players.PlayerRemoving:Connect(function(player: Player)
-		looking[player] = nil
+		looking[player], last[player] = nil, nil
 	end)
 	task.spawn(function()
 		while true do

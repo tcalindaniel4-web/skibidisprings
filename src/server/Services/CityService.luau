@@ -42,6 +42,11 @@ local function world(x: number, y: number, z: number): CFrame
 	return target * CFrame.new(x * scale, y * scale, z * scale)
 end
 
+-- A point of the map file in the world, for tests.
+function CityService.At(x: number, y: number, z: number): Vector3
+	return world(x, y, z).Position
+end
+
 -- ------------------------------------------------------------------ small things the map does not have
 
 local PURPLE, DARK, WOOD, STEEL = Color3.fromRGB(150, 70, 240), Color3.fromRGB(36, 32, 52), Color3.fromRGB(150, 108, 66), Color3.fromRGB(120, 124, 140)
@@ -126,6 +131,15 @@ local PROPS: { [string]: (Build, string) -> () } = {
 		piece(b, "Top", Vector3.new(3.2, 0.25, 3.2), Vector3.new(0, 2.6, 0), WOOD, Enum.Material.Wood)
 		piece(b, "Leg", Vector3.new(0.5, 2.5, 0.5), Vector3.new(0, 1.25, 0), DARK, Enum.Material.Metal)
 	end,
+	Screen = function(b)
+		piece(b, "Post", Vector3.new(0.25, 3.4, 0.25), Vector3.new(0, 1.7, 0.15), STEEL, Enum.Material.Metal)
+		piece(b, "Case", Vector3.new(2, 1.4, 0.25), Vector3.new(0, 4, 0.1), DARK, Enum.Material.Metal)
+		write(piece(b, "Glass", Vector3.new(1.8, 1.2, 0.06), Vector3.new(0, 4, -0.05), Color3.fromRGB(20, 60, 90), Enum.Material.Glass), "ACCESS", Color3.fromRGB(110, 230, 255))
+	end,
+	Note = function(b)
+		piece(b, "Clip", Vector3.new(0.9, 1.2, 0.08), Vector3.zero, WOOD, Enum.Material.Wood)
+		piece(b, "Paper", Vector3.new(0.75, 1, 0.05), Vector3.new(0, -0.05, -0.06), Color3.fromRGB(255, 244, 200))
+	end,
 	Panel = function(b)
 		piece(b, "Case", Vector3.new(1.5, 1.5, 0.3), Vector3.new(0, 4.2, 0.1), DARK, Enum.Material.Metal)
 		for index, color in { Color3.fromRGB(255, 110, 200), Color3.fromRGB(70, 220, 255), Color3.fromRGB(255, 205, 70), Color3.fromRGB(170, 90, 255) } do
@@ -183,7 +197,7 @@ local function place(line: string)
 	if prop ~= "" then
 		local model = Instance.new("Model")
 		model.Name = tag .. " " .. prop
-		PROPS[prop]({ Model = model, At = CFrame.lookAlong(ground, facing) }, title)
+		PROPS[prop]({ Model = model, At = CFrame.lookAlong(if prop == "Note" then at else ground, facing) }, title)
 		model.Parent = folder
 		if TOP[prop] then
 			part.CFrame = CFrame.lookAlong(ground + Vector3.new(0, TOP[prop], 0), facing)
@@ -274,7 +288,10 @@ end
 
 -- ------------------------------------------------------------------ doors
 
-local HEISTS: { [string]: string } = { ["Skibidi Springs Bank"] = "bank" }
+local HEISTS: { [string]: string } = {
+	["Skibidi Springs Bank"] = "bank", ["Skibidi PD"] = "station", ["Sigma Exchange"] = "exchange", ["Lagoon Grand Resort"] = "hotel",
+	["Pixel Crown Casino"] = "casino", ["Luna Rizz"] = "club", ["Museum of Modern Art"] = "museum",
+}
 local MAJOR: { [string]: boolean } = {
 	["Skibidi PD"] = true, ["Luna Rizz"] = true, ["Sigma Exchange"] = true, ["Skibidi Springs Bank"] = true,
 	["Pixel Crown Casino"] = true, ["Lagoon Grand Resort"] = true, ["Museum of Modern Art"] = true,

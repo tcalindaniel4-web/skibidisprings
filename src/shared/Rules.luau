@@ -172,12 +172,23 @@ Rules.Police = {
 -- The city map of Blender. Homes: the nine homes with keyed safes; they open once their lock rules are decided.
 Rules.City = { Homes = false }
 
-Rules.Heists = {
-	bank = {
-		Name = "Bank of Skibidi Springs", Needs = "DecoderRare", -- one decoder, taken only when the start is accepted
-		Symbols = 4, Choices = 9, Solo = 7, Crew = 5, -- rounds, tiles per round, length of the colour pattern
+-- Stages: what has to be solved and where, at the Console that starts the heist or at a Panel deeper inside.
+-- Every start takes one Rare Decoder; it is on sale only while the city has a place for it.
+local function major(name: string, stages: { { string } }, intro: string, go: string, notes: { string }?): any
+	return {
+		Name = name, Needs = "DecoderRare", Stages = stages, Intro = intro, Go = go, Notes = notes,
+		Symbols = 4, Choices = 9, Solo = 7, Crew = 5, -- bank: rounds, tiles per round, length of the colour pattern
 		Wheel = 8, Time = 900, Open = 240, Cooldown = 900, Left = 60, -- seconds
-	},
+	}
+end
+Rules.Heists = {
+	bank = major("Bank of Skibidi Springs", { { "Symbols", "Console" }, { "Colours", "Panel" } }, "Four terminals, a colour pattern and a vault wheel.", "The colour panels are next to the vault."),
+	station = major("Skibidi PD", { { "Labels", "Console" } }, "Find the case number of four pieces of evidence. The armoury opens.", "Work at the clerk's computer."),
+	exchange = major("Sigma Exchange", { { "Mosaic", "Panel" } }, "Line up the data mosaic inside. The gold reserve opens.", "The data mosaic is next to the gold reserve."),
+	hotel = major("Lagoon Grand Resort", { { "Code", "Panel" } }, "Four notes around the hotel hide the guest code of the grand safe.", "Read the four notes, then enter the code at the grand safe upstairs.", { "Luggage tag", "Bar receipt", "Laundry ticket", "Night desk memo" }),
+	casino = major("Pixel Crown Casino", { { "Pairs", "Panel" } }, "Match the exhibit symbols at the count room. The vault opens.", "The exhibit panel is behind the cashier, next to the vault."),
+	club = major("Luna Rizz", { { "Rhythm", "Console" } }, "Repeat the light pattern at the DJ desk. The cash room opens.", "Stay at the DJ desk."),
+	museum = major("Museum of Modern Art", { { "Plaques", "Panel" } }, "Pick the authentic exhibit three times. The museum vault opens.", "The restorer's screen is in the storage room, next to the vault."),
 }
 
 Rules.Wanted = { home = 1, store = 2, officer = 2, cargo = 3, heist = 4, repeated = 5 }

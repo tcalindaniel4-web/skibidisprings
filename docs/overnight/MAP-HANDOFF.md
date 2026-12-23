@@ -36,13 +36,31 @@ Check alone: open a local copy, put one part with the tag `MotelCounter` near th
 | `KitchenCounter`, `CustomerTable` | `Title` | restaurant |
 | `PalletRow`, `FreightBay`, `FreightDrop` | `Title` | warehouse and freight |
 | `PoliceDesk`, `EvidenceDesk` | – | end of a patrol; stolen cargo handed in |
-| `HeistConsole` | `Heist` = bank | terminal that starts the heist |
-| `HeistPanel` | `Heist`, `Panel` A or B | the two colour panels |
-| `HeistVault` | `Heist`, `Angle` | door that opens; its pivot must be the hinge |
+| `HeistConsole` | `Heist` = bank, station, exchange, hotel, casino, club or museum | terminal that starts the heist, one per place |
+| `HeistPanel` | `Heist`, `Panel` A or B | the two colour panels of the bank; panel A alone for the exchange, hotel, casino and museum |
+| `HeistClue` | `Heist` = hotel, `Index` 1 to 4 | a note with one digit of the guest code |
+| `HeistVault` | `Heist`, `Angle` | door that opens; its pivot must be the hinge. Without one, the inner doors of the building are the lock |
 | `HeistBox` | `Heist`, `Title`, `Theme` | vault container |
-| `HeistCash` | `Heist`, `Id` (unique), `Amount` | cash pile |
+| `HeistCash` | `Heist`, `Id` (unique in its heist), `Amount` | cash pile |
+| `HeistCargo` | `Heist`, `Id`, `Item` (a stolen cargo id) | spot on the floor where the cargo stands once the heist is open |
+| `Lift` | `Line`, `Index` 1, 2, …, `Floor`, `Heist` (optional) | E brings a player to the next open floor; a floor with `Heist` opens only while that heist runs |
 
-The bank heist needs one Rare Decoder. It is on sale only while the place has a `HeistConsole` (attribute `BankHeist` on ReplicatedStorage), so nobody buys a ticket for a bank that is not there.
+Every major heist needs one Rare Decoder. It is on sale only while the place has a `HeistConsole` (attribute `MajorHeist` on ReplicatedStorage), so nobody buys a ticket for a bank that is not there.
+
+### The seven major places in map v37
+
+All positions come from `src/server/Core/CityAnchors.luau`. Every place was played from the ticket to the exit in the private copy of the map. The objects marked "stand-in" work, but use a general model.
+
+| Place | Puzzle | Reward besides the boxes | Still missing as an own object |
+|---|---|---|---|
+| Bank of Skibidi Springs | colour panels, then the wheel | $125,000 cash | – |
+| Skibidi PD | put six things on their evidence shelves | $60,000 cash, 1 Electronics Crate | evidence shelf with labels (stand-in: screen) |
+| Sigma Exchange | turn nine data tiles | $90,000 cash, 2 Electronics Crates | game drive (stand-in: Electronics Crate) |
+| Lagoon Grand Resort | four notes with one digit each | $30,000 cash, Penguin Crown safe | luggage, notes as paper models (stand-in: card) |
+| Pixel Crown Casino | six pairs of tiles | $75,000 cash, 1 Portable Safe | chip rack |
+| Luna Rizz | repeat a light pattern, three rounds | $50,000 cash, 1 Portable Safe | mixing desk with four lit pads (stand-in: screen) |
+| Museum of Modern Art | find the authentic picture, three rounds | $20,000 gold leaf, Golden Duck Statue, Last Brain Cell crate | separate paintings and sculptures as cargo |
+
 CityService also uses what map v37 brings itself:
 
 | In the map | What it becomes |
@@ -57,4 +75,4 @@ CityService also uses what map v37 brings itself:
 
 ## Merge checklist
 
-1. Save a backup of the shared place. 2. Import the motel of the teammate. 3. Add the motel anchors above and check them in a local copy (PlaceId 0). 4. Import city map v37 from `blender/overhaul37/roblox`, with the box colliders. 5. The city tags come by themselves; the server prints `[CityService] 249 doors, 409 containers, 16 alarms, 39 job places`. 6. Run `tests` and the play test; in a copy with the map the part `city` of the play test walks to every place. 7. Only then sync with `tools/team-sync.ps1` after a review.
+1. Save a backup of the shared place. 2. Import the motel of the teammate. 3. Add the motel anchors above and check them in a local copy (PlaceId 0). 4. Import city map v37 from `blender/overhaul37/roblox`, with the box colliders. 5. The city tags come by themselves; the server prints `[CityService] 249 doors, 409 containers, 16 alarms, …`. 6. Run `tests` and the play test; in a copy with the map the part `city` of the play test walks to every place. 7. Only then sync with `tools/team-sync.ps1` after a review.

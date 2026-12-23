@@ -133,6 +133,9 @@
 			"PlayTestCrew": {
 				"$path": "tests/play/Crew.luau"
 			},
+			"PlayTestHeists": {
+				"$path": "tests/play/Heists.luau"
+			},
 			"PlayTestCity": {
 				"$path": "tests/play/City.luau"
 			}

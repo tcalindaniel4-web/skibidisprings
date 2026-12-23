@@ -1,10 +1,12 @@
 --!strict
--- Heist: the steps of a major robbery on the server. Available -> Symbols -> Colours -> Wheel -> Open -> Cooldown ->
--- Available. One accepted start owns the place until the reset. A mistake calls the police, it never blocks the job.
+-- Heist: the steps of a major robbery on the server. Available -> the stages of the place -> Wheel -> Open -> Cooldown
+-- -> Available. The bank has the stages Symbols and Colours, every other place one puzzle of its own (Core.Puzzles).
+-- One accepted start owns the place until the reset. A mistake calls the police, it never blocks the job.
 -- Alone the colour pattern is longer; with friends every panel only shows the colours the other panel needs.
 -- Pure: users are numbers, time and luck come from outside.
 
 local Rules = require(game:GetService("ReplicatedStorage").Shared.Rules)
+local Puzzles = require(script.Parent.Puzzles)
 
 local Heist = {}
 
@@ -34,6 +36,42 @@ local function draw(heist: any, random: () -> number)
 	heist.Target = tiles[math.floor(random() * #tiles) + 1]
 end
 
+-- The state is one of the stages: somebody is working on the way in.
+function Heist.Working(heist: any): boolean
+	for _, stage in rules(heist).Stages do
+		if stage[1] == heist.State then
+			return true
+		end
+	end
+	return false
+end
+
+-- Where the current stage is solved: "Console" or "Panel".
+function Heist.Where(heist: any): string?
+	local stage = rules(heist).Stages[heist.Stage or 0]
+	return if stage and stage[1] == heist.State then stage[2] else nil
+end
+
+-- The next stage, or the wheel after the last one.
+local function advance(heist: any, now: number, random: () -> number)
+	heist.Stage += 1
+	local stage = rules(heist).Stages[heist.Stage]
+	heist.Puzzle = nil
+	if not stage then
+		heist.State, heist.Until = "Wheel", now + rules(heist).Wheel
+		return
+	end
+	heist.State = stage[1]
+	if stage[1] == "Symbols" then
+		heist.Round = 1
+		draw(heist, random)
+	elseif stage[1] == "Colours" then
+		Heist.Pattern(heist, random)
+	else
+		heist.Puzzle = Puzzles.New(stage[1], random)
+	end
+end
+
 function Heist.Size(heist: any): number
 	local count = 0
 	for _ in heist.Crew do
@@ -58,12 +96,12 @@ function Heist.Start(heist: any, user: number, crew: { number }, now: number, ra
 		return check
 	end
 	heist.Serial += 1
-	heist.State, heist.At, heist.Until = "Symbols", now, now + rules(heist).Time
-	heist.Crew, heist.Claims, heist.Errors, heist.Alerted, heist.Round = { [user] = true }, {}, 0, false, 1
+	heist.Stage, heist.At, heist.Until = 0, now, now + rules(heist).Time
+	heist.Crew, heist.Claims, heist.Errors, heist.Alerted = { [user] = true }, {}, 0, false
 	for _, mate in crew do
 		heist.Crew[mate] = true
 	end
-	draw(heist, random)
+	advance(heist, now, random)
 	return { Ok = true, Id = heist.Kind .. "-" .. heist.Serial }
 end
 
@@ -75,7 +113,7 @@ local function mistake(heist: any): any
 end
 
 -- The first terminal: find the asked symbol, four times.
-function Heist.Pick(heist: any, user: number, round: any, tile: any, random: () -> number): any
+function Heist.Pick(heist: any, user: number, round: any, tile: any, random: () -> number, now: number?): any
 	if heist.State ~= "Symbols" or not heist.Crew[user] then
 		return no("State", "This terminal is off.")
 	elseif round ~= heist.Round then
@@ -86,8 +124,7 @@ function Heist.Pick(heist: any, user: number, round: any, tile: any, random: () 
 	if right then
 		heist.Round += 1
 		if heist.Round > rules(heist).Symbols then
-			heist.State = "Colours"
-			Heist.Pattern(heist, random)
+			advance(heist, now or 0, random)
 			return answer
 		end
 	end
@@ -116,7 +153,7 @@ function Heist.View(heist: any, panel: string): any
 	return { Pair = heist.Pair, Step = heist.Step, Total = #(heist.Steps or {}), Shown = list }
 end
 
-function Heist.Press(heist: any, user: number, panel: any, colour: any, now: number): any
+function Heist.Press(heist: any, user: number, panel: any, colour: any, now: number, random: (() -> number)?): any
 	if heist.State ~= "Colours" or not heist.Crew[user] then
 		return no("State", "This panel is off.")
 	end
@@ -127,9 +164,34 @@ function Heist.Press(heist: any, user: number, panel: any, colour: any, now: num
 	end
 	heist.Step += 1
 	if heist.Step > #heist.Steps then
-		heist.State, heist.Until = "Wheel", now + rules(heist).Wheel
+		advance(heist, now, random or math.random)
 	end
 	return { Ok = true, Right = true }
+end
+
+-- One input for the puzzle of the place.
+function Heist.Solve(heist: any, user: number, input: any, now: number, random: () -> number): any
+	if not heist.Puzzle or not heist.Crew[user] or not Heist.Working(heist) then
+		return no("State", "This screen is off.")
+	end
+	local answer = Puzzles.Act(heist.Puzzle, input, random)
+	if answer == "None" then
+		return no("Input", "That does not work here.")
+	elseif answer == "Wrong" then
+		return mistake(heist)
+	elseif answer == "Done" then
+		advance(heist, now, random)
+	end
+	return { Ok = true, Right = true, Done = answer == "Done" }
+end
+
+-- A note of the guest code. The whole crew sees it from then on.
+function Heist.Clue(heist: any, user: number, index: any): any
+	if heist.State ~= "Code" or not heist.Crew[user] then
+		return no("State", "Nothing to read here.")
+	end
+	local digit = Puzzles.Clue(heist.Puzzle, index)
+	return if digit then { Ok = true, Digit = digit } else no("Known", "You know this one already.")
 end
 
 -- One crew mate left: the pattern changes to the version one player can do.
@@ -145,7 +207,7 @@ function Heist.Leave(heist: any, user: number, now: number, random: () -> number
 		return false
 	end
 	heist.Crew[user] = nil
-	if next(heist.Crew) == nil and (heist.State == "Symbols" or heist.State == "Colours") then
+	if next(heist.Crew) == nil and Heist.Working(heist) then
 		heist.State, heist.Until, heist.Why = "Cooldown", now + rules(heist).Left, "Left"
 	else
 		alone(heist, random)
@@ -155,7 +217,7 @@ end
 
 -- Police reached the place before the vault opened.
 function Heist.Stop(heist: any, now: number): boolean
-	if heist.State ~= "Symbols" and heist.State ~= "Colours" and heist.State ~= "Wheel" then
+	if not Heist.Working(heist) and heist.State ~= "Wheel" then
 		return false
 	end
 	heist.State, heist.Until, heist.Why = "Cooldown", now + rules(heist).Cooldown, "Stopped"
@@ -184,6 +246,7 @@ function Heist.Tick(heist: any, now: number): string?
 		heist.State, heist.Until, heist.Why = "Cooldown", now + rules(heist).Cooldown, "Done"
 	elseif heist.State == "Cooldown" then
 		heist.State, heist.Crew, heist.Claims, heist.Steps, heist.Tiles, heist.Target, heist.Why = "Available", {}, {}, nil, nil, nil, nil
+		heist.Puzzle, heist.Stage = nil, 0
 	else
 		heist.State, heist.Until, heist.Why = "Cooldown", now + rules(heist).Cooldown, "Time"
 	end

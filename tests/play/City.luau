@@ -65,9 +65,10 @@ return function(kit)
 			task.wait(0.4)
 			return true
 		end
+		-- the first place with that tag; the heist places belong to the bank unless Heist says otherwise
 		local function one(tag, key, value)
 			for _, part in CollectionService:GetTagged(tag) do
-				if part:IsDescendantOf(map) and (key == nil or part:GetAttribute(key) == value) then
+				if part:IsDescendantOf(map) and (key == nil or part:GetAttribute(key) == value) and (key == "Heist" or (part:GetAttribute("Heist") or "bank") == "bank") then
 					return part
 				end
 			end
@@ -83,7 +84,7 @@ return function(kit)
 		local spots, bad = {}, {}
 		for _, part in anchors:GetChildren() do
 			if part:IsA("BasePart") and (#part:GetTags() > 0 or part.Name == "ExitGate") and not part:HasTag("AlarmZone") and not part:HasTag("AimPrompt") then
-				local at = spot(part)
+				local at = spot(part, if part:HasTag("HeistBox") then 1.4 else nil)
 				if at then
 					table.insert(spots, { Part = part, At = at })
 				else
@@ -117,11 +118,89 @@ return function(kit)
 		task.wait(3)
 		player:SetAttribute("Role", "Civil")
 		local start = Travel.Arrivals.City(player).Position
-		local lost, reached, longest = {}, 0, 0
+		-- stairs and narrow rooms: the path finder is stricter than a real character, so somebody walks there
+		local ROUTES = {
+			{ "stairs of the police station", { { -122.6, -136.5, 2.1 }, { -122.6, -140, 2.1 }, { -120, -140.4, 2.6 }, { -120, -149.6, 9.3 }, { -120.4, -150.9, 10 }, { -122.9, -151, 10 }, { -122.9, -144, 10 }, { -122.6, -137, 10 }, { -158, -136.6, 10 }, { -161, -136.6, 10 }, { -161, -141.5, 10 } } },
+			{ "east stairs of the hotel", { { 316.6, 35.2, 2.5 }, { 316.6, 45.4, 9.4 }, { 319.2, 45.8, 9.4 }, { 319.2, 38, 9.4 }, { 319, 33, 9.4 }, { 318.5, 28, 9.5 } } },
+			{ "west stairs of the hotel", { { 316.6, -15, 2.5 }, { 316.6, -3.9, 9.4 }, { 319.2, -3.4, 9.4 }, { 319.4, -10, 9.4 } } },
+			{ "cash room of the club, right", { { 190.4, 92, 10.6 }, { 190.6, 88, 10.6 }, { 190, 85.4, 10.6 }, { 189, 82.4, 10.6 } } },
+			{ "cash room of the club, left", { { 190.4, 92, 10.6 }, { 186.4, 91.5, 10.6 }, { 186.4, 85.4, 10.6 }, { 186.6, 82.4, 10.6 } } },
+			{ "suite of the hotel", { { 319, 24, 44.4 }, { 322, 24, 44.4 }, { 322, 19.3, 44.4 }, { 320.3, 18, 44.4 }, { 320, 16, 44.4 }, { 319.2, 15, 44.4 } } },
+		}
+		local ends, open = {}, #ROUTES
+		for _, route in ROUTES do
+			task.spawn(function()
+				local good, last, stopped = false, nil, ""
+				-- six characters start at once: one may stumble over the physics, so a second try counts, and is noted
+				for try = 1, 2 do
+					local walker = Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+					walker.Name = "Walker"
+					walker.Parent = workspace
+					walker.PrimaryPart:SetNetworkOwner(nil)
+					walker.Humanoid.WalkSpeed = 14
+					good = true
+					for index, p in route[2] do
+						last = City.At(p[1], p[2], p[3])
+						if index == 1 then
+							walker:PivotTo(CFrame.new(last + Vector3.new(0, 3.2, 0)))
+							task.wait(0.6)
+						else
+							walker.Humanoid:MoveTo(last)
+							local function off()
+								return ((walker.PrimaryPart.Position - last) * Vector3.new(1, 0, 1)).Magnitude
+							end
+							until_(4, function() return off() < 1.2 end)
+							local high = walker.PrimaryPart.Position.Y - 3.2 - last.Y
+							if off() >= 2 or math.abs(high) >= 2.4 then
+								good = false
+								stopped = string.format("try %d, point %d, %.1f studs off, %.1f studs too high", try, index, off(), high)
+								break
+							end
+						end
+					end
+					walker:Destroy()
+					if good then
+						break
+					end
+				end
+				if good and stopped ~= "" then
+					note("the walker needed a second try: " .. route[1] .. ", " .. stopped)
+				end
+				ok("a person walks the " .. route[1], good, stopped)
+				if good then
+					table.insert(ends, last)
+				end
+				open -= 1
+			end)
+		end
+		until_(70, function() return open == 0 end)
+		local lost, reached, longest, lifted = {}, 0, 0, 0
 		for _, goal in spots do
 			local path = PathfindingService:CreatePath({ AgentRadius = 1.1, AgentHeight = 4.8, AgentCanJump = true, AgentCanClimb = false, WaypointSpacing = 12 })
 			local good, err = pcall(path.ComputeAsync, path, start, goal.At + Vector3.new(0, 1, 0))
-			if good and path.Status == Enum.PathStatus.Success then
+			-- a high floor: from its lift or from the end of a walk above
+			local arrived = false
+			if not good or path.Status ~= Enum.PathStatus.Success then
+				local from = table.clone(ends)
+				for _, other in spots do
+					if other.Part:HasTag("Lift") and other.Part:GetAttribute("Index") > 1 then
+						table.insert(from, other.At) -- the lift brings people here, see the test of the lifts
+					end
+				end
+				for _, at in from do
+					if ((at - goal.At) * Vector3.new(1, 0, 1)).Magnitude < 60 and math.abs(at.Y - goal.At.Y) < 3 then
+						good, err = pcall(path.ComputeAsync, path, at + Vector3.new(0, 1, 0), goal.At + Vector3.new(0, 1, 0))
+						if (at - goal.At).Magnitude < 5 or good and path.Status == Enum.PathStatus.Success then
+							arrived = true
+							lifted += 1
+							break
+						end
+					end
+				end
+			end
+			if arrived then
+				reached += 1
+			elseif good and path.Status == Enum.PathStatus.Success then
 				reached += 1
 				local points, length = path:GetWaypoints(), 0
 				for index = 2, #points do
@@ -135,7 +214,7 @@ return function(kit)
 		for _, part in parts do
 			part.CanCollide = true
 		end
-		note(string.format("%d of %d places reached on foot from a checkpoint, the longest way is %d studs", reached, #spots, longest))
+		note(string.format("%d of %d places reached on foot from a checkpoint, the longest way is %d studs, %d of them from a lift or the stairs above", reached, #spots, longest, lifted))
 		ok("every place can be walked to", #lost == 0, table.concat(lost, "; "))
 		if workspace:GetAttribute("CityOnly") == "places" then
 			return
@@ -296,8 +375,8 @@ return function(kit)
 		-- the bank --------------------------------------------------------------------------
 		local bank = Heist.State.bank
 		bank.State, bank.Until = "Available", 0
-		eq("the shop sells the ticket now", RS:GetAttribute("BankHeist"), true)
-		local vault = CollectionService:GetTagged("HeistVault")[1]
+		eq("the shop sells the ticket now", RS:GetAttribute("MajorHeist"), true)
+		local vault = one("HeistVault", "Heist", "bank")
 		ok("the round door is a model", vault and vault:IsA("Model"))
 		local closed = vault:GetPivot()
 		local solids = 0
@@ -329,7 +408,7 @@ return function(kit)
 		eq("nobody bumps into it", solids, 0)
 		local dirty, piles = data.Dirty, 0
 		for _, cash in CollectionService:GetTagged("HeistCash") do
-			if cash:IsDescendantOf(map) then
+			if cash:IsDescendantOf(map) and cash:GetAttribute("Heist") == "bank" then
 				ok("at " .. cash:GetAttribute("Id"), stand(cash, 2))
 				Heist.Grab(player, cash)
 				piles += 1
@@ -338,7 +417,7 @@ return function(kit)
 		ok("every pile pays", data.Dirty - dirty > 100000, data.Dirty - dirty)
 		note(piles .. " piles in the vault: $" .. (data.Dirty - dirty) .. " dirty")
 		for _, box in CollectionService:GetTagged("HeistBox") do
-			if box:IsDescendantOf(map) then
+			if box:IsDescendantOf(map) and box:GetAttribute("Heist") == "bank" then
 				ok("at the vault box " .. tostring(box:GetAttribute("Title")), stand(box, 2))
 				ok("it can be searched", box:FindFirstChild("SearchPrompt", true) ~= nil)
 			end
@@ -352,6 +431,12 @@ return function(kit)
 		stand(one("HeistConsole"))
 		ok("then it closes", until_(5, function() return vault:GetPivot().RightVector:Dot(closed.RightVector) > 0.98 end))
 		Alarm.Clear(player)
+
+		-- the other six and the lifts ------------------------------------------------------------
+		for _, kind in { "station", "exchange", "hotel", "casino", "club", "museum" } do
+			kit.heists.Run(player, kind, stand)
+		end
+		kit.heists.Lifts(player, stand)
 
 		-- home ----------------------------------------------------------------------------------
 		local gate = anchors.ExitGate
