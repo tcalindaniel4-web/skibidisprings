@@ -34,6 +34,8 @@ Lucrată în folderul `ssr-overnight`, pornind de la `7ca1f76`. Este doar local�
 - Fiecare cerere care mută bani sau obiecte are un id unic (`Ops.Seen`, `Ops.Keep`). Un câmp nou salvat trebuie numit în `Rebirth.Keep` sau `Rebirth.Wipe`.
 - Funcțiile din oraș apar prin etichete CollectionService. Fără etichetă, funcția lipsește.
 - Teste: `tests.project.json` (reguli), `play.project.json` (joc real, unul sau doi jucători), `demo.project.json` (două platforme de încercat cu mâna).
+- Evenimentele jucătorului trec prin `ShiftService.Note(player, cheie, cât, ce)`. Misiunile, realizările și primii pași ascultă acolo; o misiune nouă se scrie doar în `Rules.Missions`.
+- Paginile din fereastra lobby-ului (Missions, Outfits, Settings, Battle Pass) se deschid cu atributul `LobbyPage` pe PlayerGui, apoi `SeasonOpen = true`.
 - Oprite până la o decizie: jefuirea bazelor, Rebirth și clanurile pe servere publice, partea plătită a sezonului.
 - Secțiunile de mai jos despre catalogul V2, prețuri și Black Market descriu starea dinainte.
 

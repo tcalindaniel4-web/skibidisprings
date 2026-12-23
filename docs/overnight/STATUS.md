@@ -7,7 +7,7 @@
 | Baseline | `7ca1f76` (`test/unire-masini-adrian`): the newest local systems; its merge base with `origin/main` is `cb5caf4`, which is `origin/main` itself |
 | Test places | built with Rojo into the scratch folder, PlaceId 0, no data store, temporary profiles |
 | Shared place | not opened, not changed. Nothing pushed, merged, published, uploaded or bought |
-| Next runnable task | put the city tags of `MAP-HANDOFF.md` into a private copy of map v37 and walk the first loop: job, bank, title, plot |
+| Next runnable task | the remaining day jobs (mechanic and towing, taxi or bus, crane, fishing), then the phone with a small map |
 
 States: VERIFIED_IN_LOCAL_STUDIO (real Play session), VERIFIED_OFFLINE (rule tests), IMPLEMENTED_UNTESTED, BLOCKED, NOT_STARTED, WAITING_FOR_TEAMMATE_MAP.
 "Look not seen": the screen was locked all night, so windows, poses and models were checked by numbers, never by eye. No key was pressed by a hand: the tests call what the key calls.
@@ -21,7 +21,8 @@ States: VERIFIED_IN_LOCAL_STUDIO (real Play session), VERIFIED_OFFLINE (rule tes
 | Pictures | 661 drawn (652 items, 9 vehicles), 11 atlas pages, not uploaded |
 | On sale now | 112. An item is only sold or found when it does something |
 | New animation clips | 0; 7 hand pickups, 5 cargo poses and 5 body poses are drawn in code |
-| City locations connected | 0 of the real map: tags are listed in `MAP-HANDOFF.md` |
+| City locations connected | 157 places of map v37, placed by `CityService` from `Core/CityAnchors`, all reachable on foot or by lift in a private copy. The shared place has none of it |
+| Saved per account | missions, achievements, collection, settings, five outfits, first steps; all of it survives a Rebirth |
 
 ## Milestones
 
@@ -36,19 +37,24 @@ States: VERIFIED_IN_LOCAL_STUDIO (real Play session), VERIFIED_OFFLINE (rule tes
 | Farms, machines, counting | VERIFIED_IN_LOCAL_STUDIO | `Core/Farm`, `Works`, `Counting`, `UI/Station` | collection table, medstation, workbench functions |
 | Counting machine at the motel | VERIFIED_IN_LOCAL_STUDIO | tag `MotelCounter`, `DeskService` | WAITING_FOR_TEAMMATE_MAP |
 | Day and Night, no exit delay | VERIFIED_IN_LOCAL_STUDIO | `ShiftService`, `TravelService` | travel between servers (needs an approved place) |
-| Alarms and wanted level | VERIFIED_IN_LOCAL_STUDIO | `AlarmService` | city tags, siren |
+| Alarms and wanted level | VERIFIED_IN_LOCAL_STUDIO, also on map v37 | `AlarmService` | siren sound |
 | First three deaths, tickets, Safe Patch | VERIFIED_IN_LOCAL_STUDIO | `Core/Deaths`, `DeathService` | – |
-| Night buyers, cash on the counter, bank | VERIFIED_IN_LOCAL_STUDIO | `Core/Fence`, `Wallet`, `DeskService` | city tags |
-| Day jobs: courier, recycling, restaurant, fragile, warehouse, freight | VERIFIED_IN_LOCAL_STUDIO (courier), the others VERIFIED_OFFLINE | `Core/Jobs` | city tags; mechanic, towing, crane, fishing, bus, taxi NOT_STARTED |
+| Night buyers, cash on the counter, bank | VERIFIED_IN_LOCAL_STUDIO | `Core/Fence`, `Wallet`, `DeskService` | – |
+| Day jobs: courier, recycling, restaurant, fragile, warehouse, freight | VERIFIED_IN_LOCAL_STUDIO (courier), the others VERIFIED_OFFLINE | `Core/Jobs` | mechanic, towing, crane, fishing, bus, taxi NOT_STARTED |
 | Rebirth, token tree | VERIFIED_IN_LOCAL_STUDIO, closed on public servers | `Core/Rebirth` | owner review |
 | Police, wanted, arrest | VERIFIED_IN_LOCAL_STUDIO, two clients | `Core/Police`, `PoliceService` | patrol car, taser, badges, road equipment, abuse reports |
 | Squads, revive, joint travel | VERIFIED_IN_LOCAL_STUDIO, two clients | `Core/Squads`, `Downs` | three and four players |
 | Clans | VERIFIED_IN_LOCAL_STUDIO, records only in memory, closed on public servers | `Core/Clans` | shared store, HQ, leaderboard, territories |
-| Bank heist | VERIFIED_IN_LOCAL_STUDIO, one and two players | `Core/Heist` | city tags; other heists NOT_STARTED |
+| Bank heist and the six other major heists | VERIFIED_IN_LOCAL_STUDIO, all seven also on map v37 | `Core/Heist`, `Puzzles`, `HeistService`, `PuzzleScreens` | look of the terminals, real props |
+| Lifts in the tall buildings | VERIFIED_IN_LOCAL_STUDIO, also on map v37 | `Core/Lifts`, `LiftService` | – |
 | Season, 50 levels | VERIFIED_IN_LOCAL_STUDIO, paid lane closed | `Core/Season`, `SeasonPage` | cosmetic art |
+| Daily and weekly missions, achievements, collection | VERIFIED_IN_LOCAL_STUDIO | `Core/Missions`, `MissionService`, `UI/MissionsPage` | look not seen |
+| Settings: view, mouse, shoulder, interface size, reduced motion | VERIFIED_IN_LOCAL_STUDIO | `Shared/Preferences`, `PersonalService`, `UI/SettingsPage` | sound groups come with the first sounds; keys cannot be changed yet; feel of the mouse not tried by a hand |
+| Five saved outfits, buying what is missing | VERIFIED_IN_LOCAL_STUDIO | `Core/Presets`, `UI/PresetsPage` | a purchase through the page at a real trailer: only the rule is tested |
+| First steps for a new player | VERIFIED_IN_LOCAL_STUDIO | `Core/Guide`, `UI/GuideCard` | opening a home with a Green Key is left out while the locks are blocked |
 | Raids on bases | rules VERIFIED_OFFLINE, `Rules.Raid.Open = false`, no service | `Core/Raid` | one owner per base across servers |
 | Home locks that use up a key, one Mini Drill per large safe | BLOCKED | `Core/Locks` is ready and tested | the edit of the home robbery script was refused by the permission check twice; it needs a yes from the owner. Homes are not connected in the game, Green Key and Mini Drill are off sale |
-| Bounties, trading, phone, minimap, loadout templates, tutorial, daily missions, settings page, showcase | NOT_STARTED | – | – |
+| Bounties, trading, phone, minimap, showcase | NOT_STARTED | – | – |
 | Motel scene, menu camera, full trip through the real hub | WAITING_FOR_TEAMMATE_MAP | `MAP-HANDOFF.md` | – |
 
 ## Evidence
@@ -72,9 +78,10 @@ Last results, 23 December 2026:
 
 | Check | Result |
 |---|---|
-| Rule tests, 17 files | 1909 passed, 0 failed |
-| Full play test, one real client | 319 passed, 0 failed |
+| Rule tests, 20 files | 3157 passed, 0 failed |
+| Full play test, one real client | 503 of 504 passed; the last one was a mistake in the test, its part was repeated after the fix with 100 of 100 |
 | Play test `duo`, two real clients | 72 passed, 0 failed |
+| Play test `city` in a private copy of map v37 | 258 passed, 0 failed; 157 of 157 places reached |
 | Map v37 home robbery, two real clients | 89 passed, 0 failed |
 | `node tools/check.cjs`, three Rojo builds | pass |
 | Demo floor, walked by a script | every booth reachable; pickups, crate, title, research, plot, courier parcel, alarm, fuse box, buyer, heist start |
@@ -86,7 +93,7 @@ Balance, simulated with the real rules: courier $48,000 clean an hour; a beginne
 1. `node tools/check.cjs`
 2. Try it by hand: `rojo build demo.project.json -o demo/Demo.rbxl`, open it, press Play.
 3. `rojo build tests.project.json -o <scratch>/Tests.rbxl`, open it, command bar: `print((require(game.ServerStorage.Tests.Spec).Run(game.ServerStorage.Tests)))`
-4. `rojo build play.project.json -o <scratch>/Play.rbxl`, open it, press Play, read `ReplicatedStorage.PlayReport` after about three minutes. Two clients: set the workspace attribute `PlayParts` to `duo`, then `game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, "duo")`.
+4. `rojo build play.project.json -o <scratch>/Play.rbxl`, open it, press Play, read `ReplicatedStorage.PlayReport` after about five minutes. Only some parts: workspace attribute `PlayParts`, names with a space between them (`pages crew`). Two clients: set the workspace attribute `PlayParts` to `duo`, then `game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, "duo")`.
 
 ## Decisions taken, all in one place each
 

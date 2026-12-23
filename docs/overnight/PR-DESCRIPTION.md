@@ -7,7 +7,8 @@ Branch `feature/economy-v3` → `main`. Not pushed. Needs one teammate review, a
 - **Items.** One registry for 652 items (495 revised, 157 new), built from text files in `tools/catalog/v3`. Old ids and saves keep working through `Core/Migration`. An item is sold or found only when it does something.
 - **Hands.** Loose items are picked up with E and no window. Cargo is carried in both hands and goes into trunks. The search window for containers is unchanged.
 - **Base.** Plots, Build Mode, saved layouts, farms, machines, counting Dirty Cash, Rebirth.
-- **City.** Day Shift with honest jobs and a bank. Night Shift with alarms, buyers, deaths, wanted level, SSPD patrol, squads, clans, the bank heist.
+- **City.** Day Shift with honest jobs and a bank. Night Shift with alarms, buyers, deaths, wanted level, SSPD patrol, squads, clans, seven major heists with puzzles, lifts.
+- **Account.** Daily and weekly missions, achievements, a collection of found items, settings, five saved outfits, first steps for new players.
 - **Season.** 50 levels, free lane. The paid lane is closed.
 - **English.** All player texts that were still Romanian are translated.
 

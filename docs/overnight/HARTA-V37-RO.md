@@ -31,11 +31,15 @@ Doi jucători reali, într-o copie locală: 89 din 89. Fără cheie, cu cheia gr
 
 Dimensiune față de v36: 1.481 de modele în loc de 1.433 și 2.404.324 de triunghiuri în loc de 2.394.479. Trei case se încarcă în Studio în 6,3 secunde.
 
+## Cutiile de coliziune au fost corectate
+
+Pe 23 decembrie la 10:07 am refăcut `blender/overhaul37/roblox/Solids.luau` (16.578 de cutii). Dacă ai copiat fișierul înainte de ora asta, ia-l pe cel nou: cu cel vechi, unele locuri nu se puteau atinge pe jos.
+
 ## Neverificat
 
 - Importul real al fișierelor în Roblox, condusul pe hartă și viteza jocului cu orașul întreg.
 - Fereastra de jaf lângă modelele adevărate.
-- În branch-ul nou, casele nu sunt încă legate de joc. Jaful lor a fost testat separat, cu fișierele din `overhaul37/roblox`.
+- În branch-ul nou, restul orașului v37 e legat de joc într-o copie privată, dar casele încă nu. Jaful lor a fost testat separat, cu fișierele din `overhaul37/roblox`.
 
 ## Lucruri existente pe care le-am schimbat
 
