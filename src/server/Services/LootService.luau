@@ -39,7 +39,7 @@ local function valid(p,box)
 	local c=p.Character
 	local h=c and c:FindFirstChildOfClass("Humanoid")
 	local head=c and c:FindFirstChild("Head")
-	if not head or not h or h.Health<=0 or h.SeatPart or not Data.Get(p) then return false end
+	if not head or not h or h.Health<=0 or h.SeatPart or c:GetAttribute("HandsBusy") or not Data.Get(p) then return false end
 	local delta=box.face.WorldPosition-head.Position
 	if delta.Magnitude>9 or p:GetAttribute("Location")~=box.location then return false end
 	local params=RaycastParams.new()
@@ -158,6 +158,13 @@ remote.OnServerEvent:Connect(function(p,action,boxName,index,target,expected)
 end)
 Players.PlayerRemoving:Connect(function(p) active[p]=nil end)
 
+-- One prompt at a time: the client shows the one the camera points at.
+local function aimed(prompt)
+	prompt:SetAttribute("Reach",8)
+	prompt:SetAttribute("NeedsFree",true)
+	game:GetService("CollectionService"):AddTag(prompt,"AimPrompt")
+end
+
 local function cabinet(name,location,pos,angle,kind)
 	local model=Instance.new("Model")
 	model.Name=name
@@ -203,6 +210,7 @@ local function cabinet(name,location,pos,angle,kind)
 	prompt.MaxActivationDistance=8
 	prompt.HoldDuration=.24
 	prompt.RequiresLineOfSight=false
+	aimed(prompt)
 	prompt.Parent=face
 	local box={kind=kind,model=model,face=face,prompt=prompt,location=location}
 	prompt.Triggered:Connect(function(p) search(p,box) end)
@@ -228,6 +236,7 @@ function LootService.Register(spec)
 	prompt.MaxActivationDistance=8
 	prompt.HoldDuration=.24
 	prompt.RequiresLineOfSight=false
+	aimed(prompt)
 	prompt.Parent=face
 	anchor:SetAttribute("LootCapacity",types[spec.Kind][2])
 	local box={

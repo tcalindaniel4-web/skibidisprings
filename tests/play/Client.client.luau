@@ -1,0 +1,194 @@
+--!nocheck
+-- Play test, client side: does what a player does (looks, presses E, uses the shop) and answers what it sees.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local gui = player:WaitForChild("PlayerGui")
+local tool = RS:WaitForChild("PlayTool", 20)
+if not tool then
+	return
+end
+local UI = player:WaitForChild("PlayerScripts"):WaitForChild("Client"):WaitForChild("UI")
+
+local target: Vector3? = nil
+RunService:BindToRenderStep("PlayTestLook", Enum.RenderPriority.Last.Value + 5, function()
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head")
+	if target and head then
+		local flat = (target - head.Position) * Vector3.new(1, 0, 1)
+		local back = if flat.Magnitude > 0.1 then flat.Unit else Vector3.zAxis
+		workspace.CurrentCamera.CFrame = CFrame.lookAt(head.Position - back * 4 + Vector3.new(0, 1.3, 0), target)
+	end
+end)
+
+local received = {}
+RS:WaitForChild("Remotes"):WaitForChild("PickedUp").OnClientEvent:Connect(function(id, count)
+	table.insert(received, { id, count })
+end)
+
+local function active()
+	local list = {}
+	for _, prompt in CollectionService:GetTagged("AimPrompt") do
+		if prompt.Enabled and prompt.MaxActivationDistance > 0 then
+			table.insert(list, prompt)
+		end
+	end
+	return list
+end
+local function hand(name)
+	return player.Character and player.Character:FindFirstChild(name)
+end
+
+local commands = {}
+function commands.hello()
+	return "hi"
+end
+function commands.play()
+	RS:WaitForChild("SeasonLobby"):FireServer("play")
+end
+function commands.look(at)
+	target = at
+end
+function commands.prompt()
+	local one = active()[1]
+	return if one then one.ActionText .. " • " .. one.ObjectText else "none"
+end
+function commands.count()
+	return #active()
+end
+function commands.press(hold)
+	local prompt = active()[1]
+	if prompt then
+		prompt:InputHoldBegin()
+		task.wait(hold or 0.08)
+		prompt:InputHoldEnd()
+	end
+	return prompt ~= nil
+end
+function commands.reach(_, point)
+	local closest = 1e9
+	local stop = os.clock() + 0.5
+	while os.clock() < stop do
+		for _, name in { "LeftHand", "RightHand" } do
+			local part = hand(name)
+			if part then
+				closest = math.min(closest, (part.Position - point).Magnitude)
+			end
+		end
+		RunService.PostSimulation:Wait()
+	end
+	return math.round(closest * 100) / 100
+end
+function commands.hold()
+	local root = player.Character.HumanoidRootPart
+	local weld = root:FindFirstChild("CargoWeld")
+	if not weld then
+		return "no weld"
+	end
+	local frame, size = root.CFrame * weld.C0, weld:GetAttribute("Size")
+	local text = {}
+	for name, side in { LeftHand = -1, RightHand = 1 } do
+		local part = hand(name)
+		table.insert(text, string.format("%s %.2f", name, (part.Position - (frame * CFrame.new(side * math.min(size.X / 2, 1.25), -size.Y * 0.2, 0.1)).Position).Magnitude))
+	end
+	return table.concat(text, ", ")
+end
+function commands.rig()
+	local kinds = {}
+	for _, item in player.Character:GetDescendants() do
+		if item:IsA("Motor6D") or item:IsA("AnimationConstraint") then
+			kinds[item.ClassName] = (kinds[item.ClassName] or 0) + 1
+		end
+	end
+	return game:GetService("HttpService"):JSONEncode(kinds)
+end
+function commands.received()
+	local last = table.remove(received)
+	local row = gui.SkibidiHands.Received:FindFirstChild("Received")
+	local label = row and row:FindFirstChildWhichIsA("TextLabel")
+	return if last and label then label.Text else "nothing"
+end
+function commands.proxies()
+	local count = 0
+	for _, model in workspace:GetChildren() do
+		if model:IsA("Model") and model.Name == "Berry Soda" then
+			count += 1
+		end
+	end
+	return count
+end
+function commands.windows()
+	local count = 0
+	local windows = gui:FindFirstChild("SkibidiWindows")
+	for _, panel in if windows then windows:GetChildren() else {} do
+		if panel:IsA("GuiObject") and panel.Visible then
+			count += 1
+		end
+	end
+	return count
+end
+function commands.closeDrawer()
+	RS.SearchDrawer:FireServer("close", "Drawer")
+end
+function commands.putdown()
+	RS.Remotes.HandsAction:FireServer("putdown")
+end
+function commands.speed()
+	return player.Character.Humanoid.WalkSpeed
+end
+function commands.canJump()
+	return player.Character.Humanoid:GetStateEnabled(Enum.HumanoidStateType.Jumping)
+end
+function commands.slot(index)
+	require(UI.InventoryState).Select(if index == 0 then 3 else index)
+	RS.StreetRifle:FireServer("slot", index)
+end
+function commands.reload()
+	RS.StreetRifle:FireServer("reload")
+end
+function commands.shop(action, id, cost, op)
+	RS.Remotes.BlackMarketAction:FireServer(action, id, cost, op)
+end
+function commands.equip(id, slot)
+	require(UI.InventoryState).Act("equip", slot, id)
+end
+function commands.window(name)
+	local good, result = pcall(function()
+		local module = require(UI[name])
+		module.Toggle()
+		task.wait(0.8)
+		local open = commands.windows() > 0
+		local words = {}
+		for _, item in gui.SkibidiWindows:GetDescendants() do
+			if (item:IsA("TextLabel") or item:IsA("TextButton")) and item.Text ~= "" and #words < 14 then
+				local shown, at = true, item
+				while at and at:IsA("GuiObject") do
+					shown = shown and at.Visible
+					at = at.Parent
+				end
+				if shown then
+					table.insert(words, item.Text)
+				end
+			end
+		end
+		module.Toggle()
+		task.wait(0.4)
+		return { Open = open, Texts = table.concat(words, " | ") }
+	end)
+	return if good then result else { Open = false, Error = result }
+end
+function commands.words()
+	local found = {}
+	for _, item in gui:GetDescendants() do
+		if (item:IsA("TextLabel") or item:IsA("TextButton")) and item.Text:find("[\196\197\200][\128-\191]") then
+			table.insert(found, item.Text)
+		end
+	end
+	return table.concat(found, " | ")
+end
+
+tool.OnClientInvoke = function(name, ...)
+	return commands[name](...)
+end

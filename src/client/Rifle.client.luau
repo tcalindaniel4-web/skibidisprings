@@ -182,13 +182,13 @@ Run:BindToRenderStep("StreetAK",Enum.RenderPriority.Camera.Value+3,function()
 	local cam=workspace.CurrentCamera
 	if not cam then return end
 	for c,gun in models do
-		if not c.Parent or not c:GetAttribute("AKEquipped") then gun:Destroy() models[c]=nil end
+		if not c.Parent or not c:GetAttribute("AKEquipped") or c:GetAttribute("HandsBusy") then gun:Destroy() models[c]=nil end
 	end
 	for _,user in Players:GetPlayers() do
 		local c=user.Character
 		local hand=c and c:FindFirstChild("RightHand")
 		local root=c and c:FindFirstChild("HumanoidRootPart")
-		if hand and root and c:GetAttribute("AKEquipped") then
+		if hand and root and c:GetAttribute("AKEquipped") and not c:GetAttribute("HandsBusy") then
 			local gun=models[c]
 			if not gun then
 				gun=template:Clone()

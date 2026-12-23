@@ -1,0 +1,178 @@
+{
+	"name": "SkibidiSpringsPlayTest",
+	"servePlaceIds": [
+		0
+	],
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"StreetAK": {
+				"$path": "assets/StreetAK.rbxmx"
+			},
+			"$ignoreUnknownInstances": true,
+			"Shared": {
+				"$path": "src/shared"
+			},
+			"Inputs": {
+				"$className": "Folder",
+				"MenuContext": {
+					"$className": "InputContext",
+					"Inventar": {
+						"$className": "InputAction",
+						"Key": {
+							"$className": "InputBinding",
+							"$properties": {
+								"KeyCode": {
+									"Enum": 103
+								}
+							}
+						}
+					},
+					"BlackMarket": {
+						"$className": "InputAction",
+						"Key": {
+							"$className": "InputBinding",
+							"$properties": {
+								"KeyCode": {
+									"Enum": 98
+								}
+							}
+						}
+					},
+					"Settlement": {
+						"$className": "InputAction",
+						"Key": {
+							"$className": "InputBinding",
+							"$properties": {
+								"KeyCode": {
+									"Enum": 104
+								}
+							}
+						}
+					},
+					"Masina": {
+						"$className": "InputAction",
+						"Key": {
+							"$className": "InputBinding",
+							"$properties": {
+								"KeyCode": {
+									"Enum": 118
+								}
+							}
+						}
+					}
+				},
+				"HotbarContext": {
+					"$className": "InputContext",
+					"Slot1": {
+						"$className": "InputAction",
+						"Key": {
+							"$className": "InputBinding",
+							"$properties": {
+								"KeyCode": {
+									"Enum": 49
+								}
+							}
+						}
+					},
+					"Slot2": {
+						"$className": "InputAction",
+						"Key": {
+							"$className": "InputBinding",
+							"$properties": {
+								"KeyCode": {
+									"Enum": 50
+								}
+							}
+						}
+					},
+					"Slot3": {
+						"$className": "InputAction",
+						"Key": {
+							"$className": "InputBinding",
+							"$properties": {
+								"KeyCode": {
+									"Enum": 51
+								}
+							}
+						}
+					},
+					"Slot4": {
+						"$className": "InputAction",
+						"Key": {
+							"$className": "InputBinding",
+							"$properties": {
+								"KeyCode": {
+									"Enum": 52
+								}
+							}
+						}
+					},
+					"Slot5": {
+						"$className": "InputAction",
+						"Key": {
+							"$className": "InputBinding",
+							"$properties": {
+								"KeyCode": {
+									"Enum": 53
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"ServerScriptService": {
+			"$ignoreUnknownInstances": true,
+			"Server": {
+				"$path": "src/server"
+			},
+			"PlayTest": {
+				"$path": "tests/play/Server.server.luau"
+			}
+		},
+		"StarterPlayer": {
+			"$ignoreUnknownInstances": true,
+			"StarterPlayerScripts": {
+				"$ignoreUnknownInstances": true,
+				"Client": {
+					"$path": "src/client"
+				},
+				"PlayTest": {
+					"$path": "tests/play/Client.client.luau"
+				}
+			}
+		},
+		"ServerStorage": {
+			"$ignoreUnknownInstances": true,
+			"AdminCars": {
+				"$className": "Folder",
+				"$ignoreUnknownInstances": true,
+				"Cayenne": {
+					"$path": "assets/Cayenne.rbxmx"
+				}
+			},
+			"MotelBlender": {
+				"$path": "assets/MotelBlender.rbxmx"
+			},
+			"Supercar": {
+				"$path": "assets/Supercar.rbxm"
+			},
+			"PalmTree": {
+				"$path": "assets/PalmTree.rbxm"
+			},
+			"Vehicles": {
+				"$className": "Folder",
+				"CorvetteC8": {
+					"$path": "assets/CorvetteC8.rbxm"
+				},
+				"GWagon": {
+					"$path": "assets/GWagon.rbxm"
+				},
+				"Corolla": {
+					"$path": "assets/Corolla.rbxm"
+				}
+			}
+		}
+	}
+}

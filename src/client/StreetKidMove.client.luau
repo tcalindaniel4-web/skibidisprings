@@ -171,13 +171,13 @@ Input.InputBegan:Connect(function(input,used)
 			s.manualLow=s.mode=="Cover" or not tall
 			setMode(s,if s.manualLow then "LowCover" else "Cover")
 		elseif s.mode then setMode(s,nil)
-		elseif Input:IsKeyDown(Enum.KeyCode.LeftShift) and s.root.AssemblyLinearVelocity:Dot(forward)>14
+		elseif Input:IsKeyDown(Enum.KeyCode.LeftShift) and not s.root.Parent:GetAttribute("HandsBusy") and s.root.AssemblyLinearVelocity:Dot(forward)>14
 			and os.clock() >= (s.nextSlide or 0) then
 			s.slideDir = s.hum.MoveDirection.Magnitude>.5 and s.hum.MoveDirection.Unit or forward
 			s.nextSlide = os.clock()+1.45
 			setMode(s,"Slide")
 		else setMode(s,"Crouch") end
-	elseif key==Enum.KeyCode.Q then
+	elseif key==Enum.KeyCode.Q and not s.root.Parent:GetAttribute("HandsBusy") then
 		if inCover(s.mode) then setMode(s,nil) return end
 		local hit,tall = wall(s,forward,3.8)
 		if hit then
@@ -339,9 +339,11 @@ local function control(s,dt)
 	if not enabled then
 		setMode(s,nil)
 		if s.rotate ~= nil then h.AutoRotate = s.rotate s.rotate = nil end
+		local cap = root.Parent:GetAttribute("SpeedCap")
 		if s.applied and h.WalkSpeed == s.applied then h.WalkSpeed = 16 end
-		s.yaw,s.pitch,s.turn = 0,0,nil
 		s.applied = nil
+		if cap and h.WalkSpeed == 16 then h.WalkSpeed = 16*cap s.applied = h.WalkSpeed end
+		s.yaw,s.pitch,s.turn = 0,0,nil
 		return
 	end
 	if s.rotate == nil then s.rotate = h.AutoRotate end
@@ -368,6 +370,9 @@ local function control(s,dt)
 		speed = 24
 	end
 	speed = stanceSpeed(s,dt,locked) or speed
+	-- busy hands: no sprint, and slower with something heavy
+	local cap = root.Parent:GetAttribute("SpeedCap")
+	if cap then speed = math.min(speed,16)*cap end
 	if h.WalkSpeed ~= speed then h.WalkSpeed = speed end
 	s.applied = h.WalkSpeed
 end
@@ -523,6 +528,9 @@ local function crouchMotion(s,dt,speed,rest)
 	return CFrame.fromOrientation(pitch*scale,yaw*scale,roll*scale)
 end
 
+local handPose = require(script.Parent:WaitForChild("HandPose"))
+local handKit = {childFrame=childFrame,grip=grip,align=align,low=clips.RestLow[1]}
+
 local function update(c,s,dt)
 	local h,root = s.hum,s.root
 	if not root.Parent or h.Health <= 0 then return end
@@ -647,7 +655,8 @@ local function update(c,s,dt)
 			joint.Transform = joint.Transform * CFrame.fromOrientation(x,y,0)
 		end
 	end
-	if c:GetAttribute("AKEquipped") then
+	local occupied = handPose.Apply(c,s,speed,handKit)
+	if c:GetAttribute("AKEquipped") and not occupied and not c:GetAttribute("HandsBusy") then
 		holdAK(c,s,dt,speed,ground and not key)
 	elseif s.shoulder then
 		s.shoulder=nil

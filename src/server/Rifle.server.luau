@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Data = require(script.Parent.Services.DataService)
 local Inventory = require(script.Parent.Services.InventoryService)
+local WorldItems = require(script.Parent.Services.WorldItemService)
 local Guns = require(RS.Shared.Items.Guns)
 local event = Instance.new("RemoteEvent")
 event.Name = "StreetRifle"
@@ -168,6 +169,8 @@ event.OnServerEvent:Connect(function(p,action,a,b)
 			p.Character:SetAttribute("AKPitch",b)
 		end
 	elseif action=="slot" and (a==0 or a==1 or a==2) then
+		-- drawing a weapon with cargo in the hands puts the cargo down first; without room it stays
+		if a~=0 and a~=s.slot and WorldItems.Held(p) then WorldItems.PutDown(p) end
 		s.slot=a
 		refresh(p,s)
 	elseif action=="fire" or action=="reload" then

@@ -22,11 +22,13 @@ local Remotes = {
 	BuyTitle = makeEvent("BuyTitle"), -- client -> server: buy the next Settlement title (only right after the office was opened)
 	OpenBlackMarket = makeEvent("OpenBlackMarket"), -- server -> client: (state) open the Black Market window
 	BlackMarketState = makeEvent("BlackMarketState"), -- server -> client: (state) unlocks/inventory changed
-	BlackMarketAction = makeEvent("BlackMarketAction"), -- client -> server: ("research" | "buy", itemId)
+	BlackMarketAction = makeEvent("BlackMarketAction"), -- client -> server: (action, item id, price seen, request id, slot)
 	RequestBlackMarket = makeEvent("RequestBlackMarket"), -- client -> server: side-menu button asks for the window
 	Catapult = makeEvent("Catapult"), -- client -> server: (pad) asks to launch; server -> client: (pad) go
 	InventoryState = makeEvent("InventoryState"), -- server -> client: (state) what you carry and where it sits
 	InventoryAction = makeEvent("InventoryAction"), -- client -> server: (action, a, b) equip/unequip/pocket/unpocket/quick/unquick/sync
+	PickedUp = makeEvent("PickedUp"), -- server -> client: (item id, count, left) picked up by hand
+	HandsAction = makeEvent("HandsAction"), -- client -> server: ("putdown") what the hands should do
 	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my car next to me (CarService; optional car Id, default Supercar)
 }
 

@@ -25,6 +25,7 @@
 --     A third argument spawns another model with that car's tuning (Studio only), e.g. to feel the SUV
 --     tuning before its model exists: .Spawn(game.Players.<you>, "GWagon", "Supercar")
 
+local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,8 +34,10 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local CarPhysics = require(ReplicatedStorage.Shared.CarPhysics)
 local VehicleTuning = require(ReplicatedStorage.Shared.VehicleTuning)
+local Registry = require(ReplicatedStorage.Shared.Items.Registry)
 local DataService = require(script.Parent.DataService)
 local Remotes = require(script.Parent.Remotes)
+local WorldItemService = require(script.Parent.WorldItemService)
 
 local CarService = {}
 
@@ -444,6 +447,12 @@ local function owns(player: Player, id: string): boolean
 	return data ~= nil and data.Vehicles[id] == true
 end
 
+-- Crates a vehicle can take.
+local function trunkOf(id: string): number
+	local item = Registry.ById[id]
+	return if item and item.Trunk then item.Trunk else 6
+end
+
 local function forget(car: Model)
 	physics[car] = nil
 	settled[car] = nil
@@ -611,20 +620,27 @@ local function spawnCar(player: Player, id: string, modelId: string?)
 		onSeatChanged(car, seat, player)
 	end)
 
+	WorldItemService.AddTrunk(car, trunkOf(id), function(who: Player): boolean
+		return who == player
+	end)
+
 	-- get back in: E next to the car (the seat itself is inside the collision box)
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Conduce"
+	prompt.ActionText = "Drive"
 	prompt.ObjectText = labelOf(id)
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 14
 	prompt.RequiresLineOfSight = false
+	prompt:SetAttribute("Reach", 14)
+	prompt:SetAttribute("NeedsFree", true) -- nobody drives with a crate in their hands
+	CollectionService:AddTag(prompt, "AimPrompt")
 	prompt.Parent = chassis
 	prompt.Triggered:Connect(function(who: Player)
 		local h = who.Character and who.Character:FindFirstChildOfClass("Humanoid")
 		if who ~= player then
 			Remotes.Notify:FireClient(who, "This car belongs to " .. player.DisplayName .. ".", "error")
-		elseif h and h.Health > 0 and not seat.Occupant then
+		elseif h and h.Health > 0 and not seat.Occupant and not (h.Parent :: Instance):GetAttribute("HandsBusy") then
 			setGroup(who.Character :: Model, RIDER_GROUP)
 			seat:Sit(h)
 		end
