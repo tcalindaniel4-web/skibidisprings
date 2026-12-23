@@ -11,6 +11,7 @@ local Icons = require(Shared.Icons)
 local Registry = require(Shared.Items.Registry)
 local Rules = require(Shared.Rules)
 local Kit = require(script.Parent.Kit)
+local Parts = require(script.Parent.Parts)
 local Theme = require(script.Parent.Theme)
 
 local Desk = {}
@@ -25,39 +26,10 @@ local function id(): string
 	return HttpService:GenerateGUID(false)
 end
 
-local function text(parent: Instance, words: string, size: number, color: Color3?, order: number?, height: number?): TextLabel
-	return Kit.label({ Text = words, TextSize = size, TextColor3 = color or Theme.Colors.Text, TextWrapped = true, LayoutOrder = order or 0, Size = UDim2.new(1, 0, 0, height or size + 8) }, parent)
-end
+local text, card, button = Parts.text, Parts.card, Parts.button
 
 local function column(x: number, width: number, name: string): ScrollingFrame
-	local frame = Kit.make("ScrollingFrame", {
-		Name = name, Position = UDim2.new(x, 0, 0, 0), Size = UDim2.new(width, -10, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
-		ScrollBarThickness = 4, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-	}, window.Body)
-	Kit.list(frame, 7)
-	Kit.make("UIPadding", { PaddingRight = UDim.new(0, 8), PaddingLeft = UDim.new(0, 2), PaddingTop = UDim.new(0, 2) }, frame)
-	return frame
-end
-
-local function card(parent: Instance, height: number, order: number?): Frame
-	local frame = Kit.make("Frame", { Size = UDim2.new(1, 0, 0, height), BackgroundColor3 = Theme.Colors.PanelLight, BackgroundTransparency = 0.25, BorderSizePixel = 0, LayoutOrder = order or 0 }, parent)
-	Kit.corner(frame, 10)
-	Kit.stroke(frame, Theme.Colors.Edge, 1, 0.75)
-	return frame
-end
-
-local function button(parent: Instance, words: string, primary: boolean, enabled: boolean, size: UDim2, position: UDim2?, click: () -> ()): TextButton
-	local made = Kit.button({ Text = words, Style = if primary then "primary" else "dark", Size = size, TextSize = 15 }, parent)
-	if position then
-		made.Position = position
-	end
-	Kit.setEnabled(made, enabled)
-	made.Activated:Connect(function()
-		if made.Active then
-			click()
-		end
-	end)
-	return made
+	return Parts.column(window.Body, x, width, name)
 end
 
 local render: () -> ()

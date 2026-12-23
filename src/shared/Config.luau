@@ -31,8 +31,6 @@ Config.SettlementTitles = {
 -- Criminal Level start depends on squad size when entering Skibidi Springs.
 Config.CriminalStartLevel = { Solo = 3, Duo = 2, Trio = 1 }
 Config.CriminalMaxLevel = 5
--- Squad modes that can be picked now. Duo/Trio come with the party system.
-Config.SquadModesAvailable = { Solo = true }
 
 -- The three maps. In this first version they live in one Roblox place, far apart,
 -- and raised above the default Baseplate so they don't overlap it.

@@ -342,6 +342,55 @@ function commands.rebirth(action, ...)
 	end)
 	return if good then result else { Open = false, Error = result, State = {} }
 end
+-- The Battle Pass inside the lobby dialog.
+function commands.season(action, ...)
+	local args = table.pack(...)
+	local good, result = pcall(function()
+		local Page = require(UI.SeasonPage)
+		if action == "open" or action == "close" then
+			gui:SetAttribute("SeasonOpen", action == "open")
+		else
+			RS.Remotes.SeasonAction:FireServer(action, table.unpack(args, 1, args.n))
+		end
+		task.wait(0.5)
+		local list = gui.SeasonMenu:FindFirstChild("Levels", true)
+		return { State = Page.State, Rows = if list then #list:GetChildren() else 0, Texts = if list then wordsOf(list.Parent, 24) else "" }
+	end)
+	return if good then result else { Error = result, State = {} }
+end
+function commands.crew(tab)
+	local good, result = pcall(function()
+		local Crew = require(UI.Crew)
+		local panel = gui.SkibidiWindows["Squad & Clan"]
+		if tab ~= "close" then
+			Crew.Open(tab)
+		elseif panel:GetAttribute("Open") then
+			Crew.Toggle()
+		end
+		task.wait(0.5)
+		return { Open = panel:GetAttribute("Open") == true, Tab = Crew.Tab, State = Crew.State, Texts = wordsOf(panel, 70) }
+	end)
+	return if good then result else { Open = false, Error = result, State = { Clan = {}, Squad = {} } }
+end
+function commands.squad(...)
+	RS.Remotes.CrewAction:FireServer("squad", ...)
+	task.wait(0.3)
+end
+function commands.patrol(...)
+	RS.Remotes.PatrolAction:FireServer(...)
+	task.wait(0.3)
+end
+function commands.terminal()
+	local good, result = pcall(function()
+		local panel = gui.SkibidiWindows.Terminal
+		return { Open = panel:GetAttribute("Open") == true, State = require(UI.Terminal).State, Texts = wordsOf(panel, 40) }
+	end)
+	return if good then result else { Open = false, Error = result, State = {} }
+end
+function commands.heist(...)
+	RS.Remotes.HeistAction:FireServer(...)
+	task.wait(0.25)
+end
 function commands.travel(...)
 	RS.Remotes.Travel:FireServer(...)
 end

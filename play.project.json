@@ -129,6 +129,9 @@
 			},
 			"PlayTest": {
 				"$path": "tests/play/Server.server.luau"
+			},
+			"PlayTestCrew": {
+				"$path": "tests/play/Crew.luau"
 			}
 		},
 		"StarterPlayer": {

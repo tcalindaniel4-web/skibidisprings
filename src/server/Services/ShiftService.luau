@@ -6,6 +6,7 @@
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Shift = require(script.Parent.Parent.Core.Shift)
 local DataService = require(script.Parent.DataService)
 local Remotes = require(script.Parent.Remotes)
@@ -15,10 +16,15 @@ local ShiftService = {}
 local city = Shift.New()
 ShiftService.City = city
 
--- PoliceDuty answers whether a player may join the police now. The police service replaces it.
-ShiftService.PoliceDuty = function(_player: Player): (boolean, string)
+-- Reasons why one player cannot hurt another even at night: same squad, two officers, a fresh arrest.
+ShiftService.Shields = {} :: { (Player, Player) -> boolean }
+
+-- PoliceDuty answers whether a player may join the police now. The police service replaces it. With join the player
+-- stands in line when every patrol is taken.
+ShiftService.PoliceDuty = function(_player: Player, _join: boolean?): (boolean, string)
 	return false, "The SSPD is not recruiting yet."
 end
+ShiftService.Noted = {} :: { (Player, string, number) -> () } -- every entry of a visit summary, for missions and the season
 ShiftService.Entered = {} :: { (Player, any) -> () }
 ShiftService.Left = {} :: { (Player, any) -> () }
 
@@ -37,7 +43,15 @@ end
 
 -- Players only hurt each other in the city at night.
 function ShiftService.CanHurt(attacker: Player, victim: Player): boolean
-	return attacker ~= victim and attacker:GetAttribute("Location") == "City" and victim:GetAttribute("Location") == "City" and Shift.Allows(city.Mode, "PvP")
+	if attacker == victim or attacker:GetAttribute("Location") ~= "City" or victim:GetAttribute("Location") ~= "City" or not Shift.Allows(city.Mode, "PvP") then
+		return false
+	end
+	for _, shield in ShiftService.Shields do
+		if shield(attacker, victim) then
+			return false
+		end
+	end
+	return true
 end
 
 function ShiftService.Info(player: Player): any
@@ -49,7 +63,7 @@ end
 function ShiftService.Ask(player: Player, mode: any, role: any, squad: number): any
 	local answer = Shift.Ask(city, mode, role, squad)
 	if answer.Ok and answer.Role == "Police" then
-		local duty, reason = ShiftService.PoliceDuty(player)
+		local duty, reason = ShiftService.PoliceDuty(player, true)
 		if not duty then
 			answer = { Ok = false, Reason = reason }
 		end
@@ -110,6 +124,20 @@ end
 
 function ShiftService.Note(player: Player, key: string, amount: number)
 	Shift.Note(city, player.UserId, key, amount)
+	local gain = if player:GetAttribute("Role") == "Criminal" then Shift.Crime(key, amount) else 0
+	if gain > 0 then
+		Shift.Note(city, player.UserId, "XP", gain)
+		local before = (player:GetAttribute("CriminalLevel") :: number?) or 1
+		local level, xp = Shift.Climb(before, (player:GetAttribute("CriminalXP") :: number?) or 0, gain, Config.CriminalMaxLevel)
+		player:SetAttribute("CriminalLevel", level)
+		player:SetAttribute("CriminalXP", xp)
+		if level > before then
+			Remotes.Notify:FireClient(player, "Criminal Level " .. level .. ". Night buyers pay more.", "success")
+		end
+	end
+	for _, listener in ShiftService.Noted do
+		task.spawn(listener, player, key, amount)
+	end
 end
 
 function ShiftService.Visit(player: Player): any

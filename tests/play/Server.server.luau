@@ -44,6 +44,13 @@ end
 local function finish()
 	report.Value = string.format("%d passed, %d failed\n%s", passed, failed, table.concat(lines, "\n"))
 	print("[PLAY] " .. passed .. " passed, " .. failed .. " failed")
+	-- a run started with ExecuteMultiplayerTestAsync(2, "duo") hands its report back to the place in Edit
+	pcall(function()
+		local service = game:GetService("StudioTestService")
+		if service:GetTestArgs() == "duo" then
+			service:EndTest(report.Value)
+		end
+	end)
 end
 
 local BASE = Vector3.new(0, 1500, 4000)
@@ -1020,7 +1027,7 @@ local function cycle(player)
 	end
 	data.Stash.SS565 = 3
 	data.Stash[fence.Item] = 6
-	client("build", "place", "farm1", first + 1, 4, 0, "c1")
+	client("build", "place", "farm1", first + 1, 4, 0, "cy1")
 	task.wait(0.3)
 	for index = 1, 4 do
 		client("build", "place", fence.Key, first + 6 + index * fence.W, 10, 0, "cw" .. index)
@@ -1143,7 +1150,11 @@ local function run(player)
 	-- workspace attribute PlayParts, set in Edit: only these parts ("day night"); nothing means everything
 	local wanted = workspace:GetAttribute("PlayParts")
 	enter(player)
-	for _, entry in { { "main", main }, { "settlement", settlement }, { "day", night }, { "night", night2 }, { "cycle", cycle } } do
+	local crew = require(game:GetService("ServerScriptService").PlayTestCrew)({ ok = ok, eq = eq, note = note, until_ = until_, tool = tool, BASE = BASE })
+	if player ~= Players:GetPlayers()[1] then
+		return -- the second client of a two-player run only follows
+	end
+	for _, entry in { { "main", main }, { "settlement", settlement }, { "day", night }, { "night", night2 }, { "cycle", cycle }, { "crew", crew.crew }, { "duo", crew.duo } } do
 		local part = entry[2]
 		if typeof(wanted) == "string" and not table.find(string.split(wanted, " "), entry[1]) then
 			continue

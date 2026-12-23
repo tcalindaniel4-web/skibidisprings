@@ -13,6 +13,7 @@ local Format = require(Shared.Format)
 local Icons = require(Shared.Icons)
 local Registry = require(Shared.Items.Registry)
 local Kit = require(script.Parent.Kit)
+local Parts = require(script.Parent.Parts)
 local Theme = require(script.Parent.Theme)
 
 local City = {}
@@ -20,17 +21,7 @@ City.State = {} :: { [string]: any } -- the last message of each kind
 
 local player = Players.LocalPlayer
 
-local function text(parent: Instance, words: string, size: number, color: Color3, x: number, y: number, w: number, h: number, align: Enum.TextXAlignment?): TextLabel
-	return Kit.label({ Text = words, TextSize = size, TextColor3 = color, TextWrapped = true, TextXAlignment = align or Enum.TextXAlignment.Left, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, parent)
-end
-
-local function panel(parent: Instance, name: string, size: Vector2, anchor: Vector2, position: UDim2, color: Color3): Frame
-	local frame = Kit.make("Frame", { Name = name, AnchorPoint = anchor, Position = position, Size = UDim2.fromOffset(size.X, size.Y), BackgroundColor3 = Theme.Colors.Panel, BackgroundTransparency = 0.08, BorderSizePixel = 0, Visible = false }, parent)
-	Kit.corner(frame, 14)
-	Kit.stroke(frame, color, 1.6, 0.2)
-	Kit.autoScale(frame, 0.7, 1)
-	return frame
-end
+local text, panel = Parts.at, Parts.panel
 
 function City.Mount(gui: Instance)
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")

@@ -16,10 +16,10 @@ Deaths.Ticket = "SS645"
 -- Wear: how much armor a worn vest had left. Rounds: what was in the magazines of dropped weapons.
 export type Entry = { Id: string, Count: number, Wear: number?, Rounds: number? }
 
--- context.Mode: the shift of the city; context.Place: where it happened; context.Reason: Combat, Arrest, Reset, Travel,
--- Tutorial, Admin, Rebirth, SafeZone. Only a Night death in the city, or a raid, costs anything.
+-- context.Mode: the shift of the city; context.Place: where it happened; context.Reason: Combat, Arrest, Duty, Reset, Travel,
+-- Tutorial, Admin, Rebirth, SafeZone. Duty: an officer; the kit is not theirs and their own gear waits in the locker. Only a Night death in the city, or a raid, costs anything.
 function Deaths.Costs(context: any): boolean
-	local safe = { Reset = true, Travel = true, Tutorial = true, Admin = true, Rebirth = true, SafeZone = true }
+	local safe = { Duty = true, Reset = true, Travel = true, Tutorial = true, Admin = true, Rebirth = true, SafeZone = true }
 	if safe[context.Reason] then
 		return false
 	end

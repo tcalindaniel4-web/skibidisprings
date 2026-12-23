@@ -64,6 +64,13 @@ function InventoryService.SetArmor(player: Player, value: number)
 	player:SetAttribute("Armor", value)
 end
 
+-- The whole bag was exchanged (a shift began or ended): the vest is read again.
+function InventoryService.Swapped(player: Player)
+	player:SetAttribute("Armor", nil)
+	player:SetAttribute("WornVest", nil)
+	InventoryService.Push(player)
+end
+
 function InventoryService.Push(player: Player)
 	local data = DataService.Get(player)
 	if not data then

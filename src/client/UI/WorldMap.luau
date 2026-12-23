@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Crew = require(script.Parent.Crew)
 local Kit = require(script.Parent.Kit)
 local Theme = require(script.Parent.Theme)
 
@@ -75,14 +76,14 @@ function WorldMap.Mount()
 		Visible = false,
 	}, window.Body)
 	local squadTitle = Kit.label({
-		Text = "Night Shift  ·  how many of you?",
+		Text = "Night Shift  ·  your squad",
 		FontFace = Theme.Fonts.Black,
 		TextSize = 26,
 		Size = UDim2.new(1, 0, 0, 30),
 	}, squad)
 	Kit.textStroke(squadTitle, 2)
 	Kit.label({
-		Text = "The smaller your squad, the higher your starting Criminal Level.",
+		Text = "The smaller your squad, the higher your starting Criminal Level. Everybody who is ready comes along.",
 		FontFace = Theme.Fonts.Bold,
 		TextColor3 = Theme.Colors.Muted,
 		TextSize = 15,
@@ -157,6 +158,9 @@ function WorldMap.Mount()
 			end
 			chosen = shift
 			if shift.Role == "Criminal" then
+				for _, refresh in squadRefreshers do
+					refresh()
+				end
 				showStep(3)
 			else
 				travel:FireServer("City", "Solo", shift.Id, shift.Role)
@@ -165,8 +169,9 @@ function WorldMap.Mount()
 		end)
 	end
 
+	local squadRefreshers: { () -> () } = {}
 	for index, mode in SQUAD_MODES do
-		local available = Config.SquadModesAvailable[mode.Id] == true
+		local available = false
 		local card = Kit.make("TextButton", {
 			Name = mode.Id,
 			Size = UDim2.new(1 / 3, -11, 1, 0),
@@ -205,18 +210,19 @@ function WorldMap.Mount()
 		}, card)
 		Kit.textStroke(start, 1.5)
 
-		if not available then
-			card.BackgroundTransparency = 0.5
-			card.Active = false
-			local stroke = card:FindFirstChildOfClass("UIStroke")
-			if stroke then
-				stroke.Transparency = 0.6
-			end
-			pill(card).Text = "🔒 Coming soon"
-		end
+		local badge = pill(card)
+		table.insert(squadRefreshers, function()
+			local size = Crew.Party()
+			available = math.min(size, #SQUAD_MODES) == index
+			card.BackgroundTransparency = if available then 0 else 0.55
+			badge.Text = if available then (if size > #SQUAD_MODES then size .. " players  ·  Go" else "Go") elseif index == 1 then "You are not alone" elseif size < index then "Invite " .. index - size .. " more" else "Too many of you"
+		end)
 
 		card.Activated:Connect(function()
 			if not available then
+				if index > 1 then
+					Crew.Open("Squad")
+				end
 				return
 			end
 			travel:FireServer("City", mode.Id, chosen.Id, chosen.Role)

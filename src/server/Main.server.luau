@@ -25,6 +25,12 @@ local DeathService = require(Services.DeathService)
 local DeskService = require(Services.DeskService)
 local LayoutService = require(Services.LayoutService)
 local RebirthService = require(Services.RebirthService)
+local SquadService = require(Services.SquadService)
+local DownService = require(Services.DownService)
+local PoliceService = require(Services.PoliceService)
+local ClanService = require(Services.ClanService)
+local HeistService = require(Services.HeistService)
+local SeasonService = require(Services.SeasonService)
 
 MapBuilders.ApplyLighting()
 WorldBuilder.Build()
@@ -43,6 +49,12 @@ AlarmService.Start()
 DeskService.Start()
 LayoutService.Start()
 RebirthService.Start()
+SquadService.Start()
+DownService.Start()
+PoliceService.Start()
+ClanService.Start()
+HeistService.Start()
+SeasonService.Start()
 BridgeService.Start()
 DoorService.Start()
 StuntService.Start()
@@ -55,9 +67,6 @@ print("[Skibidi Springs] Server started")
 local session = Instance.new("RemoteEvent")
 session.Name = "SeasonLobby"
 local busy: {[Player]: boolean} = {}
-local last: {[Player]: number} = {}
-local rewards = {250, 500, 750, 1000, 1500}
-for index, amount in rewards do session:SetAttribute("Reward"..index, amount) end
 
 local function spawnPlayer(p: Player)
 	if busy[p] or p.Parent~=Players then return end
@@ -88,65 +97,9 @@ local function setup(p: Player)
 end
 Players.PlayerAdded:Connect(setup)
 for _,p in Players:GetPlayers() do setup(p) end
-Players.PlayerRemoving:Connect(function(p) busy[p]=nil last[p]=nil end)
+Players.PlayerRemoving:Connect(function(p) busy[p]=nil end)
 
-local function syncPass(p: Player,d: any)
-	p:SetAttribute("SeasonXP",d.XP)
-	p:SetAttribute("SeasonClaimed",d.Claimed)
-	p:SetAttribute("VisitedCity",d.City)
-	p:SetAttribute("SeasonMinutes",d.Minutes)
-end
-DataService.OnLoaded(function(p,profile)
-	local data=profile.Data
-	local d=data.Season01 or {XP=0,Claimed=0,Minutes=0,City=false}
-	data.Season01=d
-	syncPass(p,d)
-	p:SetAttribute("SessionOnly",profile.Temporary)
-	local function visit()
-		if p:GetAttribute("Location")=="City" and not d.City then
-			d.City=true
-			d.XP=math.min(500,d.XP+100)
-			syncPass(p,d)
-			session:FireClient(p,"notice","Skibidi Springs   +100 XP")
-		end
-	end
-	p:GetAttributeChangedSignal("Location"):Connect(visit)
-	visit()
-	task.spawn(function()
-		local ticks=0
-		while p.Parent==Players and d.XP<500 do
-			task.wait(5)
-			local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-			if p.Parent==Players and p:GetAttribute("Playing") and h and h.Health>0 then
-				ticks+=1
-				if ticks>=12 then
-					ticks=0
-					d.Minutes+=1
-					local bonus=if d.Minutes==5 then 50 else 0
-					d.XP=math.min(500,d.XP+10+bonus)
-					syncPass(p,d)
-					if d.XP%100==0 or bonus>0 then session:FireClient(p,"notice","Battle Pass   •   "..d.XP.." XP") end
-				end
-			end
-		end
-	end)
-end)
-session.OnServerEvent:Connect(function(p,action,tier)
-	local data=DataService.Get(p)
-	if not data or not data.Season01 then return end
-	if action=="play" and not p:GetAttribute("Playing") then
-		spawnPlayer(p)
-	elseif action=="claim" and os.clock()-(last[p] or -1)>.25 then
-		last[p]=os.clock()
-		local d=data.Season01
-		local nextTier=d.Claimed+1
-		local amount=rewards[nextTier]
-		if tier==nextTier and amount and d.XP>=nextTier*100 then
-			d.Claimed=nextTier
-			DataService.AddMoney(p,amount)
-			syncPass(p,d)
-			session:FireClient(p,"notice","Reward   +$"..amount)
-		end
-	end
+session.OnServerEvent:Connect(function(p,action)
+	if action=="play" and DataService.Get(p) and not p:GetAttribute("Playing") then spawnPlayer(p) end
 end)
 session.Parent=game:GetService("ReplicatedStorage")

@@ -42,6 +42,14 @@ local Remotes = {
 	LayoutAction = makeEvent("LayoutAction"), -- client -> server: (action, slot, ...) save/rename/copy/delete/show/build/code/import
 	RebirthState = makeEvent("RebirthState"), -- server -> client: (state) what a Rebirth takes and gives, the token tree
 	RebirthAction = makeEvent("RebirthAction"), -- client -> server: (action, a, b, c) open/commit/spend
+	CrewState = makeEvent("CrewState"), -- server -> client: (kind, state) squad/clan/ping
+	CrewAction = makeEvent("CrewAction"), -- client -> server: (kind, action, ...) what to do in the squad or clan
+	PatrolState = makeEvent("PatrolState"), -- server -> client: (kind, state) duty/incident/close/down/hands
+	PatrolAction = makeEvent("PatrolAction"), -- client -> server: (action, value) respond/ignore/surrender/quit/queue
+	HeistState = makeEvent("HeistState"), -- server -> client: (state) the terminal in front of you
+	HeistAction = makeEvent("HeistAction"), -- client -> server: (action, a, b) start/pick/press/leave
+	SeasonState = makeEvent("SeasonState"), -- server -> client: (state) XP, level and claimed rewards
+	SeasonAction = makeEvent("SeasonAction"), -- client -> server: (action, level, lane, request id) open/claim/all
 	SpawnCar = makeEvent("SpawnCar"), -- client -> server: put my car next to me (CarService; optional car Id, default Supercar)
 }
 

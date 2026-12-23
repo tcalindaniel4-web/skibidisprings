@@ -79,6 +79,26 @@ function Shift.Note(city: City, user: number, key: string, amount: number)
 	end
 end
 
+-- Criminal XP of one event in the visit note. Nobody has to be seen: a quiet robbery counts as well.
+function Shift.Crime(key: string, amount: number): number
+	if key == "Loot" then
+		return math.min(Rules.Crime.Most, amount // Rules.Crime.Loot)
+	elseif key == "Alarms" or key == "Heists" then
+		return Rules.Crime[key] * amount
+	end
+	return 0
+end
+
+-- Adds criminal XP. Returns the new level and the XP inside it.
+function Shift.Climb(level: number, xp: number, gain: number, most: number): (number, number)
+	xp += gain
+	while level < most and xp >= Rules.Crime.Need[level] do
+		xp -= Rules.Crime.Need[level]
+		level += 1
+	end
+	return level, if level >= most then 0 else xp
+end
+
 -- Ends a visit and returns its summary. Leaving twice gives nothing the second time.
 function Shift.Leave(city: City, user: number, now: number): any?
 	local visit = city.Visits[user]

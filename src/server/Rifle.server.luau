@@ -135,7 +135,9 @@ local function fire(p,s,d,mag,gun,origin,dir)
 				target:SetAttribute("LastHitBy",p.UserId)
 				target:SetAttribute("LastHitAt",os.time())
 			end
-			victim:TakeDamage(amount)
+			-- a hit that would end it may leave a player down instead: a friend can help, an officer can arrest
+			if not (target and amount>=victim.Health and Down.Hit(target,p)) then victim:TakeDamage(amount) end
+			if target then Police.Hit(p,target) end
 			damaged=true
 		end
 	end

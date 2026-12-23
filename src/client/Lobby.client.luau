@@ -5,6 +5,7 @@ local Input=game:GetService("UserInputService")
 local Lighting=game:GetService("Lighting")
 local p=Players.LocalPlayer
 local gui=p:WaitForChild("PlayerGui")
+local SeasonPage=require(script.Parent:WaitForChild("UI"):WaitForChild("SeasonPage"))
 local function make(class,parent,props)
 	local o=Instance.new(class)
 	for k,v in props do o[k]=v end
@@ -52,7 +53,7 @@ screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 fit()
 local home=frame(base,0,0,1140,620,"000000",1)
 frame(home,0,115,46,5,"FB2B66")
-label(home,"SEZONUL  01",58,105,250,24,16,"FFB9E6")
+label(home,"SEASON  01",58,105,250,24,16,"FFB9E6")
 local location=label(home,"SKIBIDI\nSPRINGS",0,139,410,112,56)
 location.Font=Enum.Font.GothamBlack
 location.TextStrokeTransparency=.55
@@ -73,7 +74,7 @@ local level=label(card,"",20,64,266,23,17,"E4CFF9")
 local track=frame(card,20,101,258,8,"453256")
 local bar=frame(track,0,0,0,8,"E94DFF")
 local nextReward=label(card,"",20,122,266,29,17,"FFDF99")
-local open=button(card,"RECOMPENSE",20,174,258,50)
+local open=button(card,"REWARDS",20,174,258,50)
 local dialog=frame(base,248,77,644,474,"120E21",.015)
 round(dialog,"C656FF")
 dialog.Visible=false
@@ -134,6 +135,7 @@ local function draw(which)
 	shade.Visible=scene or which~=nil
 	fade.Enabled=scene and not which
 	shade.BackgroundTransparency=if which then .28 else 0
+	if which~="BATTLE PASS" then SeasonPage.Hide() end
 	body:ClearAllChildren()
 	if not which then
 		if not scene then
@@ -144,34 +146,18 @@ local function draw(which)
 	end
 	gui:SetAttribute("CursorFree",true)
 	title.Text=which
-	local xp=p:GetAttribute("SeasonXP") or 0
-	local claimed=p:GetAttribute("SeasonClaimed") or 0
 	if which=="BATTLE PASS" then
-		label(body,"SEASON 01     /     "..xp.." XP     /     FREE",0,0,580,26,16,"DE99FF")
-		for i=1,5 do
-			local y=32+(i-1)*53
-			local row=frame(body,0,y,580,47,if i<=claimed then "163434" else "2C1B42")
-			label(row,string.format("%02d     %d XP",i,i*100),16,0,170,47,17)
-			label(row,"$"..remote:GetAttribute("Reward"..i),204,0,160,47,19,"FFDF99")
-			if i==claimed+1 and xp>=i*100 then
-				local claim=button(row,"CLAIM",377,3,200,41)
-				claim.Activated:Connect(function() remote:FireServer("claim",i) end)
-			else
-				label(row,if i<=claimed then "CLAIMED" elseif xp>=i*100 then "NEXT IN LINE" else "LOCKED",412,0,160,47,15,"DFCDE9")
-			end
-		end
-		local more=button(body,"MISSIONS",0,306,580,48)
-		more.Activated:Connect(function() draw("MISSIONS") end)
+		SeasonPage.Fill(body)
 	elseif which=="MISSIONS" then
-		local minutes=p:GetAttribute("SeasonMinutes") or 0
+		local season=SeasonPage.State or {Goals={},Minutes=0}
 		label(body,"+10 XP for every minute in the game",0,0,580,36,19,"FFDA9A")
-		for i,entry in {{"Play 5 minutes",math.min(5,minutes).." / 5","+50 XP"},{"Visit Skibidi Springs",if p:GetAttribute("VisitedCity") then "1 / 1" else "0 / 1","+100 XP"}} do
+		for i,entry in {{"Play 5 minutes",math.min(5,season.Minutes).." / 5","+50 XP"},{"Visit Skibidi Springs",if season.Goals.city then "1 / 1" else "0 / 1","+100 XP"}} do
 			local row=frame(body,0,55+(i-1)*79,580,70,"281B3B")
 			label(row,entry[1],14,0,300,70,19)
 			label(row,entry[2],333,0,90,70,18)
 			label(row,entry[3],451,0,120,70,18,"EB95FF")
 		end
-		label(body,"Each bonus is given once per season.",0,219,580,40,17,"E4CFF9")
+		label(body,"Each bonus is given once per season. Jobs, alarms, heists and arrests give XP too.",0,219,580,40,15,"E4CFF9")
 		local back=button(body,"BATTLE PASS",0,300,580,52)
 		back.Activated:Connect(function() draw("BATTLE PASS") end)
 	elseif which=="SETTINGS" then
@@ -192,16 +178,16 @@ end
 local function refresh()
 	local xp=p:GetAttribute("SeasonXP")
 	local ready=xp~=nil and p:GetAttribute("DataLoaded")
-	local claimed=p:GetAttribute("SeasonClaimed") or 0
-	xp=xp or 0
-	level.Text="Level "..math.floor(xp/100).." / 5    •    "..xp.." XP"
-	bar.Size=UDim2.fromScale(math.min(xp/500,1),1)
-	nextReward.Text=if claimed>=5 then "Season complete" elseif xp>=(claimed+1)*100 then "Reward ready" else "Next   $"..remote:GetAttribute("Reward"..(claimed+1))
+	local reached=p:GetAttribute("SeasonLevel") or 0
+	local gained,need=SeasonPage.Progress(xp or 0,reached)
+	level.Text="Level "..reached.." / 50"
+	bar.Size=UDim2.fromScale(if need then gained/need else 1,1)
+	nextReward.Text=if need then gained.." / "..need.." XP" else "Season complete"
 	wallet.Text="$ "..(tostring(p:GetAttribute("Money") or 0):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,",""))
 	hint.Text=if p:GetAttribute("SessionOnly") then "Local test  •  Progress is not saved" else ""
 	playText.Text=if entering then "ENTERING…" elseif ready then "PLAY" else "LOADING…"
 	playText.TextSize=if ready and not entering then 32 else 20
-	if page then draw(page) end
+	if page=="MISSIONS" then draw(page) end
 end
 local function start()
 	if not scene or entering or page or not p:GetAttribute("DataLoaded") or not p:GetAttribute("SeasonXP") then return end
@@ -231,7 +217,8 @@ remote.OnClientEvent:Connect(function(action,text)
 	if action=="retry" then entering=false refresh() toast("Try again")
 	elseif action=="notice" then toast(text) end
 end)
-for _,attr in {"SeasonXP","SeasonClaimed","Money","VisitedCity","SeasonMinutes","SessionOnly","DataLoaded"} do
+SeasonPage.Mount(refresh)
+for _,attr in {"SeasonXP","SeasonLevel","Money","SessionOnly","DataLoaded"} do
 	p:GetAttributeChangedSignal(attr):Connect(refresh)
 end
 p:GetAttributeChangedSignal("Playing"):Connect(entered)

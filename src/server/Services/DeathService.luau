@@ -213,7 +213,7 @@ function DeathService.Settle(player: Player, at: Vector3, place: string, reason:
 	if not data then
 		return nil
 	end
-	local result = Deaths.Die(data, { Mode = ShiftService.Mode(), Place = place, Reason = reason }, workspace:GetServerTimeNow(), op)
+	local result = Deaths.Die(data, { Mode = ShiftService.Mode(), Place = place, Reason = if data.Duty then "Duty" else reason }, workspace:GetServerTimeNow(), op)
 	if result.Kind ~= "Safe" and not result.Again then
 		DataService.Refresh(player)
 		InventoryService.Push(player)

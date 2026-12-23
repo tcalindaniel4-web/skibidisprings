@@ -18,8 +18,12 @@ TravelService.Arrivals = {} :: { [string]: (Player) -> CFrame? }
 
 local mapOpenedAt: { [Player]: number } = {}
 
-local SQUAD_MODES = { Solo = true, Duo = true, Trio = true }
-local AVAILABLE_MODES = Config.SquadModesAvailable
+-- Who goes along when this player travels to the city: the squad service answers with the ready members.
+TravelService.Party = function(player: Player): { Player }
+	return { player }
+end
+
+local MODES = { "Solo", "Duo", "Trio", "Trio" } -- four play by the rules of three
 
 local function homeFor(player: Player): string
 	local data = DataService.Get(player)
@@ -48,12 +52,14 @@ local function setLocation(player: Player, destination: string, mode: string?, v
 		ShiftService.Leave(player)
 	end
 	player:SetAttribute("Location", destination)
-	if destination == "City" then
+	if destination == "City" and player:GetAttribute("Role") == "Criminal" then
 		player:SetAttribute("CriminalLevel", Config.CriminalStartLevel[mode or "Solo"])
 		player:SetAttribute("CriminalStartLevel", Config.CriminalStartLevel[mode or "Solo"])
 		player:SetAttribute("CriminalXP", 0)
 	else
-		player:SetAttribute("Role", nil)
+		if destination ~= "City" then
+			player:SetAttribute("Role", nil)
+		end
 		player:SetAttribute("CriminalLevel", nil)
 		player:SetAttribute("CriminalStartLevel", nil)
 		player:SetAttribute("CriminalXP", nil)
@@ -64,9 +70,7 @@ end
 -- For other services: moves a player to a map at once (a respawn, the end of a shift).
 TravelService.Send = setLocation
 
-local SQUAD_SIZE = { Solo = 1, Duo = 2, Trio = 3 }
-
-local function onTravel(player: Player, destination: unknown, mode: unknown, shift: unknown, role: unknown)
+local function onTravel(player: Player, destination: unknown, _mode: unknown, shift: unknown, role: unknown)
 	-- Only accept travel shortly after the server itself opened the map for this player.
 	local openedAt = mapOpenedAt[player]
 	if not openedAt or os.clock() - openedAt > Config.TravelWindow then
@@ -90,26 +94,39 @@ local function onTravel(player: Player, destination: unknown, mode: unknown, shi
 		return
 	end
 
-	local squadMode: string? = nil
-	local visit: any = nil
-	if destination == "City" then
-		if typeof(mode) ~= "string" or not SQUAD_MODES[mode] then
-			return
-		end
-		if not AVAILABLE_MODES[mode] then
-			Remotes.Notify:FireClient(player, mode .. " is coming soon. You enter Solo for now.", "warning")
-			return
-		end
-		squadMode = mode
-		visit = ShiftService.Ask(player, shift, role, SQUAD_SIZE[mode])
-		if not visit then
-			return
+	mapOpenedAt[player] = nil
+	if destination ~= "City" then
+		setLocation(player, destination)
+		return
+	end
+	-- Police officers patrol alone; a squad travels together, and every member is checked on their own.
+	local party = if role == "Police" then { player } else TravelService.Party(player)
+	local mode = MODES[#party]
+	for _, member in party do
+		if member:GetAttribute("Location") ~= "City" and member:GetAttribute("Playing") then
+			local visit = ShiftService.Ask(member, shift, role, #party)
+			if visit then
+				setLocation(member, "City", mode, visit)
+			elseif member == player then
+				return
+			end
 		end
 	end
-
-	mapOpenedAt[player] = nil
-	setLocation(player, destination, squadMode, visit)
 	-- No "you arrived" message: the client shows a big arrival banner instead.
+end
+
+-- What an exit gate does: shows the world map and accepts one trip for a short time.
+function TravelService.Open(player: Player)
+	local data = DataService.Get(player)
+	if not data then
+		return
+	end
+	mapOpenedAt[player] = os.clock()
+	Remotes.OpenWorldMap:FireClient(player, {
+		Current = player:GetAttribute("Location"),
+		SettlementUnlocked = data.SettlementLevel >= 1,
+		City = ShiftService.Info(player),
+	})
 end
 
 local function hookExitGates()
@@ -132,18 +149,7 @@ local function hookExitGates()
 				prompt.RequiresLineOfSight = false
 				prompt.Parent = gate
 			end
-			prompt.Triggered:Connect(function(player: Player)
-				local data = DataService.Get(player)
-				if not data then
-					return
-				end
-				mapOpenedAt[player] = os.clock()
-				Remotes.OpenWorldMap:FireClient(player, {
-					Current = player:GetAttribute("Location"),
-					SettlementUnlocked = data.SettlementLevel >= 1,
-					City = ShiftService.Info(player),
-				})
-			end)
+			prompt.Triggered:Connect(TravelService.Open)
 		end
 	end
 end

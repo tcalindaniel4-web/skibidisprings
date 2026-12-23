@@ -14,14 +14,14 @@ local Rebirth = {}
 
 -- Permanent: the account, its history and everything that is a design or a right rather than a thing.
 Rebirth.Keep = {
-	"Schema", "Before", "Quarantine", "Archive", "Stats", "Deaths", "AutoProtect", "Layouts", "Tree", "Season01", "Pass", "Cosmetics",
-	"Entitlements", "Purchases", "Clan", "Settings", "Tutorial", "Index", "Lock",
+	"Schema", "Before", "Quarantine", "Archive", "Stats", "Deaths", "AutoProtect", "Layouts", "Tree", "Season01", "Season", "Pass", "Cosmetics",
+	"Entitlements", "Purchases", "Clan", "ClanGift", "Settings", "Tutorial", "Index", "Lock",
 	-- not decided yet: careers stay until the owner reviews the rule (Rules.Rebirth.Careers)
 	"Jobs", "Police",
 }
 -- One cycle: wiped, or set again by the start of the next cycle.
 Rebirth.Wipe = {
-	"Money", "Bank", "BankLog", "Dirty", "Inventory", "Loadout", "Mags", "Loose", "VestWear", "Recovery", "Undecided", "Quote", "Ticket",
+	"Money", "Bank", "BankLog", "Dirty", "Inventory", "Loadout", "Mags", "Loose", "VestWear", "Recovery", "Undecided", "Quote", "Ticket", "Duty",
 	"Unlocked", "Stash", "Vehicles", "Base", "Counting", "Expansion", "SettlementLevel", "Rebirths", "Ops", "Cycle", "LastRebirth",
 }
 

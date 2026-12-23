@@ -26,7 +26,7 @@ local CARGO_REACH = 6
 local TRUNK_REACH = 9
 local HEAVY: { [string]: boolean } = { cargosafe = true, pallet = true, goldduck = true }
 
-type Shown = { Model: Model, Size: Vector3, Prompt: ProximityPrompt?, Options: any, By: number? } -- By: who carried it last
+type Shown = { Model: Model, Size: Vector3, Prompt: ProximityPrompt?, Options: any, By: number?, From: number? } -- By: who carried it last; From: who carried it before that
 
 local store = World.New()
 local shown: { [string]: Shown } = {}
@@ -326,7 +326,9 @@ local function lift(player: Player, thing: World.Thing, point: Vector3, own: Ins
 				entry.Prompt.Enabled = false
 			end
 			entry.Model:SetAttribute("Carrier", player.UserId)
-			entry.By = player.UserId
+			if entry.By ~= player.UserId then
+				entry.From, entry.By = entry.By, player.UserId
+			end
 			entry.Model.Parent = folder
 			hook(entry, character:FindFirstChild("HumanoidRootPart") :: BasePart)
 			character:SetAttribute("Cargo", thing.Id)
@@ -421,6 +423,18 @@ local function dropNow(player: Player, character: Model?)
 	if character and character.Parent then
 		rest(player, character)
 	end
+end
+
+-- For a player who is knocked down or gives up: the cargo falls where they stand.
+function WorldItemService.LetGo(player: Player)
+	if World.Of(store, player.UserId) then
+		dropNow(player, player.Character)
+	end
+end
+
+-- Who carried this before the one who carries it now?
+function WorldItemService.CarrierBefore(id: string): number?
+	return if shown[id] then shown[id].From else nil
 end
 
 function WorldItemService.PlaceCargo(id: string, where: CFrame, options: any?): World.Thing

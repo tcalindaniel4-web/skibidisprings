@@ -146,18 +146,44 @@ Rules.Police = {
 		{ "Cadet", 0 }, { "Patrol Officer", 500 }, { "Senior Officer", 1500 }, { "Corporal", 3500 }, { "Sergeant", 7500 },
 		{ "Staff Sergeant", 15000 }, { "Detective", 30000 }, { "Lieutenant", 60000 }, { "Captain", 120000 }, { "Commissioner", 250000 },
 	},
-	Arrest = 120,
-	Eliminate = 40, -- arrest pays more on purpose
-	Response = 30,
-	Recovery = 0.25, -- of the sealed value of heavy cargo
+	-- XP. An arrest always pays more than anything else an officer can do to a criminal; shooting them pays nothing.
+	Arrest = { 50, 100, 175, 250, 400 }, -- by the stars of the suspect
+	Response = 25, -- first to look at an alarm after answering it
+	Patrol = 10, -- a full patrol circuit
+	Return = 40, -- stolen cargo handed in
+	Major = 500, -- a heist stopped before the vault opened
+	Recovery = 0.25, -- of the sealed value of heavy cargo, paid in clean money
 	RecoveryCap = 60000, -- per officer and visit
 	SamePairMinutes = 15, -- arresting the same player again within this time pays nothing
+	Offer = 30, -- seconds a free slot is kept for the next one in the queue
+	Reach = 7, -- studs for cuffs and revives
+	Cuff = 2.5, -- seconds to put cuffs on
+	Surrender = 20, -- seconds with the hands up
+	Mercy = 12, -- seconds after an arrest in which nobody can hurt the suspect and the suspect can hurt nobody
+	-- The free Patrol kit of every shift. The AK is the only weapon with a finished model and firing path; swap in
+	-- "Pistol" and "AmmoLight" as soon as the DP-9 has them.
+	Kit = {
+		Inventory = { AssaultRifle = 1, AmmoMedium = 3, SS502 = 1, Bandage = 3 },
+		Loadout = { Weapon1 = "AssaultRifle", Armor = "SS502", Quick = { "Bandage" }, Pocket = {} },
+		Rounds = { Weapon1 = { Id = "AssaultRifle", Rounds = 30 } },
+	},
 }
 
-Rules.Wanted = { home = 1, store = 2, cargo = 3, heist = 4, repeated = 5 }
+Rules.Heists = {
+	bank = {
+		Name = "Bank of Skibidi Springs", Needs = "DecoderEpic", -- one decoder, taken only when the start is accepted
+		Symbols = 4, Choices = 9, Solo = 7, Crew = 5, -- rounds, tiles per round, length of the colour pattern
+		Wheel = 8, Time = 900, Open = 240, Cooldown = 900, Left = 60, -- seconds
+	},
+}
+
+Rules.Wanted = { home = 1, store = 2, officer = 2, cargo = 3, heist = 4, repeated = 5 }
+-- Criminal Level inside one visit. Need[n]: XP from level n to the next one. Loot gives one XP per this many dollars of
+-- base value, up to Most per find.
+Rules.Crime = { Need = { [0] = 60, 100, 160, 240, 360 }, Loot = 250, Most = 40, Alarms = 25, Heists = 220 }
 Rules.WantedCool = 60 -- seconds out of sight of the police per star
 
-Rules.Squad = { Max = 4, Invite = 30, Downed = 45, Revive = 6, ReviveKit = 3 }
+Rules.Squad = { Max = 4, Invite = 30, Downed = 45, Alone = 15, Revive = 5, ReviveKit = 3, Health = 0.4 }
 
 -- Day Shift jobs. Pay per stop = Stop + Stud x the straight distance, plus Level per job level above the first.
 Rules.Jobs = {
@@ -181,8 +207,16 @@ Rules.Clan = {
 	XP = { 0, 2000, 6000, 15000, 35000, 75000, 150000, 300000, 600000, 1200000 },
 	Upgrade = { 0, 100e3, 300e3, 750e3, 2e6, 5e6, 12e6, 25e6, 60e6, 150e6 }, -- paid from the treasury
 	Ranks = { "Recruit", "Member", "Veteran", "Officer", "Co-Leader", "Founder" },
+	Invite = 3 * 86400, -- seconds an invitation is good for
+	Log = 60, -- entries of the history
+	Missions = { -- one of each per week for the whole clan
+		{ Id = "courier", Name = "Honest Week", Text = "Finish 25 Day contracts together.", Count = 25, XP = 600 },
+		{ Id = "sold", Name = "Night Market", Text = "Sell goods worth $500,000 together.", Count = 500000, XP = 800 },
+		{ Id = "heist", Name = "Vault Friends", Text = "Finish 5 heists together.", Count = 5, XP = 1200 },
+	},
+	Open = false, -- shared clan records are not written on public servers until the owner reviewed them
 }
 
-Rules.Season = { Id = "S1", Levels = 50, XP = 1000, Free = 1, Premium = 2 }
+Rules.Season = { Id = "S1", Name = "Neon Getaway", Levels = 50, Weeks = 7, XP = 100, Grow = 20 } -- level n needs XP + Grow x (n - 1)
 
 return Rules

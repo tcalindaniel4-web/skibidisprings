@@ -17,6 +17,11 @@
 --   RebirthPage     what a Rebirth takes and gives, and the token tree
 --   City            alarms, fuse box, deaths, contracts and the summary of a visit
 --   Desk            buyers, the bank and the job board
+--   Crew            the squad of this evening and the clan
+--   Patrol          cards of the SSPD, being down, hands up
+--   Terminal        the screens of a heist
+--   SeasonPage      the Battle Pass (drawn inside the lobby dialog)
+--   Parts           small pieces shared by the newer windows
 --   Station         the windows of Grow Stations, machines, Counting Stations and storage
 -- The "Car" bar (V) spawns your Supercar (CarService); driving is in Cars.client.luau.
 
@@ -39,6 +44,9 @@ local BuildMode = require(UI:WaitForChild("BuildMode"))
 local Station = require(UI:WaitForChild("Station"))
 local Desk = require(UI:WaitForChild("Desk"))
 local City = require(UI:WaitForChild("City"))
+local Crew = require(UI:WaitForChild("Crew"))
+local Patrol = require(UI:WaitForChild("Patrol"))
+local Terminal = require(UI:WaitForChild("Terminal"))
 local RebirthPage = require(UI:WaitForChild("RebirthPage"))
 local Inventory = require(UI:WaitForChild("Inventory"))
 local InventoryState = require(UI:WaitForChild("InventoryState"))
@@ -65,6 +73,9 @@ BuildMode.Mount()
 Station.Mount()
 Desk.Mount()
 City.Mount(hudGui)
+Crew.Mount(hudGui)
+Patrol.Mount(hudGui)
+Terminal.Mount()
 RebirthPage.Mount()
 Hud.OpenRebirth = RebirthPage.Toggle
 Hotbar.OpenInventory = Inventory.Open
@@ -90,6 +101,7 @@ SideMenu.Mount(hudGui, {
 			(ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SpawnCar") :: RemoteEvent):FireServer()
 		end,
 	},
+	{ Name = "Squad & Clan", Icon = "👥", Color = Theme.Colors.Cyan, OnClick = Crew.Toggle },
 	{ Name = "Battle Pass", Icon = Icons.UI.Rebirth, Color = Theme.Colors.Purple, OnClick = function()
 		player.PlayerGui:SetAttribute("SeasonOpen",true)
 	end },
