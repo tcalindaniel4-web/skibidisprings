@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Actions = require(ReplicatedStorage.Shared.Actions)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(script.Parent.Remotes)
 local DataService = require(script.Parent.DataService)
@@ -37,7 +38,7 @@ local function moveCharacter(player: Player, destination: string)
 	local character = player.Character
 	if character then
 		local arrival = TravelService.Arrivals[destination]
-		character:PivotTo((arrival and arrival(player)) or WorldBuilder.GetSpawnCFrame(destination))
+		Actions.Place(character, (arrival and arrival(player)) or WorldBuilder.GetSpawnCFrame(destination))
 	end
 end
 

@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Actions = require(Shared:WaitForChild("Actions"))
 local Aim = require(Shared:WaitForChild("Aim"))
 local Icons = require(Shared:WaitForChild("Icons"))
 local Registry = require(Shared:WaitForChild("Items"):WaitForChild("Registry"))
@@ -104,7 +105,8 @@ local function sees(head: Vector3, prompt: ProximityPrompt, point: Vector3): boo
 end
 
 local chosen: ProximityPrompt? = nil
-local function choose(new: ProximityPrompt?)
+-- extra: Roblox measures its own distance from the root part, which may sit higher than the middle of the body
+local function choose(new: ProximityPrompt?, extra: number?)
 	if chosen == new then
 		return
 	end
@@ -114,7 +116,7 @@ local function choose(new: ProximityPrompt?)
 	chosen = new
 	local model: Model? = nil
 	if new then
-		new.MaxActivationDistance = new:GetAttribute("Reach") :: number
+		new.MaxActivationDistance = (new:GetAttribute("Reach") :: number) + (extra or 0)
 		if new:GetAttribute("Precise") then
 			model = new:FindFirstAncestorOfClass("Model")
 		end
@@ -137,6 +139,7 @@ local function look()
 	local busy = character:GetAttribute("HandsBusy") ~= nil
 	local carrying = character:GetAttribute("Act") == "Carry" or character:GetAttribute("Act") == "CarryHeavy"
 	local from, direction = camera.CFrame.Position, camera.CFrame.LookVector
+	local middle = Actions.Middle(humanoid, root)
 	local list: { Aim.Candidate } = {}
 	for prompt in prompts do
 		local parent = prompt.Parent
@@ -147,7 +150,7 @@ local function look()
 		end
 		local point = if parent:IsA("Attachment") then parent.WorldPosition elseif parent:IsA("BasePart") then parent.Position else nil
 		if point then
-			local distance = (point - root.Position).Magnitude
+			local distance = (point - middle).Magnitude
 			local reach = (prompt:GetAttribute("Reach") :: number?) or 8
 			if distance <= reach + 2.5 then
 				table.insert(list, {
@@ -179,7 +182,7 @@ local function look()
 		end
 		pick = nil
 	end
-	choose(pick)
+	choose(pick, (root.Position - middle).Magnitude)
 	closer.Visible = pick == nil and not busy and Aim.TooFar(list, 2.5)
 end
 

@@ -1,5 +1,6 @@
 --!nocheck
 -- Play test, client side: does what a player does (looks, presses E, uses the shop) and answers what it sees.
+local Actions = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Actions"))
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -224,7 +225,7 @@ function commands.open(key)
 		local BuildMode = require(UI.BuildMode)
 		local model = BuildMode.Find(key)
 		local use = model:FindFirstChild("Use", true)
-		player.Character:PivotTo(use.CFrame * CFrame.new(0, 1, -3))
+		Actions.Place(player.Character, use.CFrame * CFrame.new(0, 1, -3))
 		task.wait(0.4)
 		RS.PlayOpen:FireServer(key)
 		task.wait(0.8)

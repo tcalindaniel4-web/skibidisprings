@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage.Shared
+local Actions = require(Shared.Actions)
 local Format = require(Shared.Format)
 local LootTables = require(Shared.Items.LootTables) :: any
 local Registry = require(Shared.Items.Registry)
@@ -80,8 +81,12 @@ end
 
 local function near(player: Player, part: BasePart, reach: number): boolean
 	local root = alive(player)
-	return root ~= nil and (root.Position - part.CFrame:PointToWorldSpace(
-		part.CFrame:PointToObjectSpace(root.Position):Max(-part.Size / 2):Min(part.Size / 2)
+	if not root then
+		return false
+	end
+	local middle = Actions.Middle((root.Parent :: Instance):FindFirstChildOfClass("Humanoid"), root)
+	return (middle - part.CFrame:PointToWorldSpace(
+		part.CFrame:PointToObjectSpace(middle):Max(-part.Size / 2):Min(part.Size / 2)
 	)).Magnitude <= reach
 end
 
@@ -253,11 +258,11 @@ local function clear(kind: string, force: boolean): boolean
 			continue
 		end
 		for _, part in spots do
-			if (root.Position - part.Position).Magnitude < 11 then
+			if (Actions.Middle((root.Parent :: Instance):FindFirstChildOfClass("Humanoid"), root) - part.Position).Magnitude < 11 then
 				if not force or not consoles[1] then
 					return false
 				end
-				(player.Character :: Model):PivotTo(consoles[1].CFrame * CFrame.new(0, 1, -3))
+				Actions.Place(player.Character :: Model, consoles[1].CFrame * CFrame.new(0, 1, -3))
 				Remotes.Notify:FireClient(player, "The guard showed you out before the vault closed.", "info")
 				break
 			end
@@ -377,7 +382,7 @@ function HeistService.Stop(player: Player, kind: string, part: BasePart): boolea
 	for user in heist.Crew do
 		local member = Players:GetPlayerByUserId(user)
 		local root = member and alive(member)
-		if member and root and not DownService.Is(member) and (root.Position - part.Position).Magnitude < 60 then
+		if member and root and not DownService.Is(member) and (Actions.Middle((root.Parent :: Instance):FindFirstChildOfClass("Humanoid"), root) - part.Position).Magnitude < 60 then
 			Remotes.Notify:FireClient(player, "The crew is still here. Arrest them first.", "info")
 			return false
 		end

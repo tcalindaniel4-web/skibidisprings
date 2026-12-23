@@ -1,6 +1,7 @@
 --!nocheck
 -- Play test: only in play.project.json, never in the game project. Runs the real services with one real
 -- client on a disposable platform far above the map. Results go to ReplicatedStorage.PlayReport.
+local Actions = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Actions"))
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 if game.PlaceId ~= 0 or not game:GetService("RunService"):IsStudio() then
@@ -156,7 +157,7 @@ local function main(player)
 	local function goTo(x, z, face)
 		local character = player.Character
 		local at = BASE + Vector3.new(x, 3.2, z)
-		character:PivotTo(CFrame.lookAt(at, Vector3.new(BASE.X + face.X, at.Y, BASE.Z + face.Z)))
+		Actions.Place(character, CFrame.lookAt(at, Vector3.new(BASE.X + face.X, at.Y, BASE.Z + face.Z)))
 		task.wait(0.6)
 	end
 	local function spot(x, y, z)
@@ -240,7 +241,7 @@ local function main(player)
 	World.Release(Items.Store, pills.Id, action)
 	client("press")
 	until_(1, function() return character:GetAttribute("Act") ~= nil end)
-	character:PivotTo(CFrame.new(BASE + Vector3.new(0, 3.2, 20)))
+	Actions.Place(character, CFrame.new(BASE + Vector3.new(0, 3.2, 20)))
 	task.wait(1)
 	eq("moved away before contact: nothing taken", pills.Where, "World")
 	eq("hands free after the interruption", character:GetAttribute("HandsBusy"), nil)
@@ -313,7 +314,7 @@ local function main(player)
 	end
 	local function liftIt()
 		local at = crateModel():GetPivot().Position
-		character:PivotTo(CFrame.lookAt(Vector3.new(at.X, BASE.Y + 3.2, at.Z + 3.4), Vector3.new(at.X, BASE.Y + 3.2, at.Z)))
+		Actions.Place(character, CFrame.lookAt(Vector3.new(at.X, BASE.Y + 3.2, at.Z + 3.4), Vector3.new(at.X, BASE.Y + 3.2, at.Z)))
 		task.wait(0.6)
 		client("look", at)
 		task.wait(0.4)
@@ -666,7 +667,7 @@ local function night(player)
 		return part
 	end
 	local function stand(x, z)
-		player.Character:PivotTo(CFrame.new(BASE + Vector3.new(x, 3.2, z)))
+		Actions.Place(player.Character, CFrame.new(BASE + Vector3.new(x, 3.2, z)))
 		task.wait(0.45)
 	end
 	block("CityFloor", Vector3.new(420, 2, 160), Vector3.new(300, -1, 0), "3A3550")
@@ -747,18 +748,18 @@ local function night(player)
 		local money = data.Money
 		local function carry()
 			local start = run_.From.Position
-			player.Character:PivotTo(CFrame.lookAt(start + Vector3.new(0, 2.9, -4.6), start + Vector3.new(0, 2.9, 0)))
+			Actions.Place(player.Character, CFrame.lookAt(start + Vector3.new(0, 2.9, -4.6), start + Vector3.new(0, 2.9, 0)))
 			task.wait(0.5)
 			local part = run_.From
 			local slot = ((player.UserId % 5) - 2) * 1.8
-			player.Character:PivotTo(CFrame.new(start + Vector3.new(slot, 2.9, -4.2)) * CFrame.Angles(0, math.pi, 0))
+			Actions.Place(player.Character, CFrame.new(start + Vector3.new(slot, 2.9, -4.2)) * CFrame.Angles(0, math.pi, 0))
 			task.wait(0.5)
 			Items.Use(player, run_.Parcel)
 			return until_(4, function() return Items.Held(player) ~= nil and run_.Contract.Loaded end), part
 		end
 		ok("the parcel is in the hands", carry())
 		local stop = run_.Places[run_.Contract.Stops[1].Key]
-		player.Character:PivotTo(CFrame.new(stop.Position + Vector3.new(0, 0.2, -4)))
+		Actions.Place(player.Character, CFrame.new(stop.Position + Vector3.new(0, 0.2, -4)))
 		Desks.Deliver(player, stop)
 		ok("too fast for a delivery", data.Money == money, data.Money)
 		local wrong = nil
@@ -767,11 +768,11 @@ local function night(player)
 				wrong = place
 			end
 		end
-		player.Character:PivotTo(CFrame.new(wrong.Position + Vector3.new(0, 0.2, -4)))
+		Actions.Place(player.Character, CFrame.new(wrong.Position + Vector3.new(0, 0.2, -4)))
 		task.wait(0.3)
 		Desks.Deliver(player, wrong)
 		ok("the wrong door does not pay", data.Money == money, data.Money)
-		player.Character:PivotTo(CFrame.new(stop.Position + Vector3.new(0, 0.2, -4)))
+		Actions.Place(player.Character, CFrame.new(stop.Position + Vector3.new(0, 0.2, -4)))
 		task.wait(math.max(0.3, run_.Contract.Stops[1].Distance / Rules.Jobs.MaxSpeed))
 		Desks.Deliver(player, stop)
 		ok("the right door pays", data.Money > money, data.Money)
@@ -812,7 +813,7 @@ local function night2(player)
 		return tool:InvokeClient(player, ...)
 	end
 	local function stand(x, z)
-		player.Character:PivotTo(CFrame.new(BASE + Vector3.new(x, 3.2, z)))
+		Actions.Place(player.Character, CFrame.new(BASE + Vector3.new(x, 3.2, z)))
 		task.wait(0.45)
 	end
 	stand(127, -3)
@@ -895,15 +896,15 @@ local function night2(player)
 	-- a crate at the receiver
 	Items.PlaceCargo("SS520", CFrame.new(BASE + Vector3.new(200, 1.2, -9)), { Location = "City" })
 	stand(200, -13)
-	player.Character:PivotTo(CFrame.new(BASE + Vector3.new(200, 3.2, -13)) * CFrame.Angles(0, math.pi, 0))
+	Actions.Place(player.Character, CFrame.new(BASE + Vector3.new(200, 3.2, -13)) * CFrame.Angles(0, math.pi, 0))
 	task.wait(0.4)
 	for _, model in workspace.WorldItems:GetChildren() do
-		if model:GetAttribute("Item") == "SS520" and (model:GetPivot().Position - player.Character:GetPivot().Position).Magnitude < 8 then
+		if model:GetAttribute("Item") == "SS520" and (model:GetPivot().Position - Actions.Where(player.Character)).Magnitude < 8 then
 			Items.Use(player, model:GetAttribute("ThingId"))
 		end
 	end
 	ok("a crate in the hands", until_(4, function() return Items.Held(player) ~= nil end))
-	player.Character:PivotTo(CFrame.new(BASE + Vector3.new(200, 3.2, -4)))
+	Actions.Place(player.Character, CFrame.new(BASE + Vector3.new(200, 3.2, -4)))
 	task.wait(1.2)
 	Desks.SellCargo(player, stage.Receiver)
 	eq("the crate is sold", Items.Held(player), nil)
@@ -918,7 +919,7 @@ local function night2(player)
 	local op = 0
 	local function die()
 		op += 1
-		return Death.Settle(player, player.Character:GetPivot().Position, "City", "Combat", "n-death" .. op)
+		return Death.Settle(player, Actions.Where(player.Character), "City", "Combat", "n-death" .. op)
 	end
 	stand(300, -20)
 	data.Inventory = { AssaultRifle = 1, Bandage = 4, SS502 = 1, SS001 = 1, AmmoMedium = 2 }
@@ -953,7 +954,7 @@ local function night2(player)
 		end
 		local prompt = point:FindFirstChild("SearchPrompt", true)
 		ok("the bag can be opened", prompt ~= nil and prompt.Enabled)
-		player.Character:PivotTo(CFrame.lookAt(point.Position + Vector3.new(0, 2.2, -4), point.Position + Vector3.new(0, 2.2, 0)))
+		Actions.Place(player.Character, CFrame.lookAt(point.Position + Vector3.new(0, 2.2, -4), point.Position + Vector3.new(0, 2.2, 0)))
 		task.wait(0.5)
 		_G.LostBag = { Prompt = prompt, Name = point.Name }
 		local opened = Death.Open and Death.Open(player, bag)

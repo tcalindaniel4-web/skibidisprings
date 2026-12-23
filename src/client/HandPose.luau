@@ -112,9 +112,10 @@ local function applyState(c: Model, s: any, kit: Kit): boolean
 	local weight = ease(t / 0.35)
 	local joints = s.joints
 	local at = c:GetAttribute("BusyPoint") :: Vector3?
-	local point = if at then s.root.CFrame:PointToObjectSpace(at) else Vector3.new(0, 0, -1.6)
+	local rise = Actions.Rise(c:FindFirstChildOfClass("Humanoid"), s.root)
+	local point = if at then s.root.CFrame:PointToObjectSpace(at) else Vector3.new(0, -rise, -1.6)
 	-- cuffs go on standing when the hands of the suspect are up
-	local low = if name == "Cuff" and point.Y > -0.8 then 0 else state.Low
+	local low = if name == "Cuff" and point.Y + rise > -0.8 then 0 else state.Low
 	if low > 0 and s.mode == nil then
 		for _, index in LEGS do
 			joints[index].Transform = joints[index].Transform:Lerp(kit.low[index], low * weight)
@@ -127,9 +128,9 @@ local function applyState(c: Model, s: any, kit: Kit): boolean
 		for _, side in { -1, 1 } do
 			local goal, along
 			if name == "Surrendered" then
-				goal, along = Vector3.new(side * 0.95, 2.5, -0.3), Vector3.new(side * 0.1, 1, -0.05)
+				goal, along = Vector3.new(side * 0.95, 2.5 - rise, -0.3), Vector3.new(side * 0.1, 1, -0.05)
 			elseif name == "Downed" then
-				goal = if side < 0 then (torso * CFrame.new(-0.1, -0.35, -0.75)).Position else Vector3.new(0.75, -2.6, -1.5)
+				goal = if side < 0 then (torso * CFrame.new(-0.1, -0.35, -0.75)).Position else Vector3.new(0.75, -2.6 - rise, -1.5)
 			else
 				goal = point + Vector3.new(side * state.Spread, state.Move * math.sin(t * state.Beat + side), 0)
 			end
@@ -153,7 +154,9 @@ function HandPose.Apply(c: Model, s: any, speed: number, kit: Kit): boolean
 	local weight, crouch, move = HandPose.Phase(name, t)
 	local rig = joints[1]:IsA("AnimationConstraint")
 	local at = c:GetAttribute("ActPoint") :: Vector3?
-	local point = if at then root.CFrame:PointToObjectSpace(at) else Vector3.new(0, 0, -2)
+	local rise = Actions.Rise(c:FindFirstChildOfClass("Humanoid"), root)
+	local point = if at then root.CFrame:PointToObjectSpace(at) else Vector3.new(0, -rise, -2)
+	local height = point.Y + rise -- against the middle of the body
 
 	if crouch > 0 and s.mode == nil then
 		for _, index in LEGS do
@@ -166,7 +169,7 @@ function HandPose.Apply(c: Model, s: any, speed: number, kit: Kit): boolean
 		-- the nearer hand; both for something wide
 		local side = if point.X < 0 then -1 else 1
 		joints[2].Transform *= CFrame.fromOrientation(-action.Bend * weight, yaw * 0.45 * weight, 0)
-		joints[3].Transform *= CFrame.fromOrientation(math.clamp(math.atan2(point.Y - 1.5, 2.2), -0.7, 0.4) * weight, yaw * 0.4 * weight, 0)
+		joints[3].Transform *= CFrame.fromOrientation(math.clamp(math.atan2(height - 1.5, 2.2), -0.7, 0.4) * weight, yaw * 0.4 * weight, 0)
 		if rig then
 			local pelvis = kit.childFrame(CFrame.identity, joints[1])
 			local torso = kit.childFrame(pelvis, joints[2])
@@ -175,10 +178,10 @@ function HandPose.Apply(c: Model, s: any, speed: number, kit: Kit): boolean
 			local gap = (point - torso * arm.Attachment0.Position).Magnitude - HandPose.ArmLength(joints, if side < 0 then 4 else 10)
 			if gap > 0 then
 				local lean = math.min(gap / 1.5, 0.75) * weight * (1 - move)
-				joints[2].Transform *= CFrame.fromOrientation(if point.Y > 1.9 then 0 else -lean, if side < 0 then -lean * 0.5 else lean * 0.5, 0)
+				joints[2].Transform *= CFrame.fromOrientation(if height > 1.9 then 0 else -lean, if side < 0 then -lean * 0.5 else lean * 0.5, 0)
 				torso = kit.childFrame(pelvis, joints[2])
 			end
-			local bag = Vector3.new(side * 0.85, -0.55, -0.35)
+			local bag = Vector3.new(side * 0.85, -0.55 - rise, -0.35)
 			local goal = point:Lerp(bag, move)
 			if action.Hands == 2 then
 				hands(joints, kit, torso, 4, -1, goal - Vector3.xAxis * 0.4, weight)
@@ -194,7 +197,7 @@ function HandPose.Apply(c: Model, s: any, speed: number, kit: Kit): boolean
 
 	local weld = root:FindFirstChild("CargoWeld") :: Weld?
 	local size = if weld then weld:GetAttribute("Size") :: Vector3 else (c:GetAttribute("ActSize") :: Vector3?) or Vector3.new(2, 1.5, 1.6)
-	local carry = Actions.CarryFrame(size)
+	local carry = Actions.CarryFrame(size, rise)
 	carry *= CFrame.new(0, 0.05 * math.sin((s.phase or 0) * math.pi * 4) * math.min(speed / 10, 1), 0)
 	local ground = CFrame.new(point)
 	local frame = if name == "Lift" then ground:Lerp(carry, move)

@@ -122,6 +122,22 @@ return function(t: any)
 	t.eq("floor clip", Actions.PickClip(by.SS642, -2.2), "PickLow")
 	t.eq("top shelf clip", Actions.PickClip(by.SS278, 2.4), "PickHigh")
 	t.eq("wide clip", Actions.PickClip(by.VestCommon, 0), "PickWide")
+
+	-- Street Kid's root part sits 4.6 studs over the ground: heights still count from the middle of the body
+	local body, root = Instance.new("Humanoid"), Instance.new("Part")
+	body.RigType = Enum.HumanoidRigType.R15
+	root.Size = Vector3.new(2, 2, 1)
+	root.Position = Vector3.new(0, 3, 0)
+	body.HipHeight = 2
+	t.eq("standard body: the middle is the root part", Actions.Middle(body, root), root.Position)
+	body.HipHeight = 3.614
+	root.Position = Vector3.new(0, 4.614, 0)
+	t.ok("Street Kid: the middle is 3 studs over the ground", math.abs(Actions.Middle(body, root).Y - 3) < 0.001)
+	t.eq("a bottle on a cabinet is no floor item", Actions.PickClip(by.SS642, 3.05 - Actions.Middle(body, root).Y), "PickBottle")
+	local size = Vector3.new(2, 1.5, 1.6)
+	t.ok("cargo hangs at the same height over the ground", math.abs(4.614 + Actions.CarryFrame(size, Actions.Rise(body, root)).Y - 3 - Actions.CarryFrame(size).Y) < 0.001)
+	body:Destroy()
+	root:Destroy()
 	for name, action2 in Actions do
 		if typeof(action2) == "table" then
 			t.ok(name .. " has a contact inside its time", (action2 :: any).Contact >= 0 and (action2 :: any).Contact < 1)

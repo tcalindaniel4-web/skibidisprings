@@ -7,6 +7,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 
+local Actions = require(game:GetService("ReplicatedStorage").Shared.Actions)
 local Rules = require(game:GetService("ReplicatedStorage").Shared.Rules)
 local Alarm = require(script.Parent.Parent.Core.Alarm)
 local Remotes = require(script.Parent.Remotes)
@@ -42,12 +43,12 @@ function AlarmService.Clear(player: Player)
 end
 
 local function seen(player: Player): boolean
-	local own = player.Character and player.Character:GetPivot().Position
+	local own = player.Character and Actions.Where(player.Character)
 	if not own then
 		return false
 	end
 	for _, other in Players:GetPlayers() do
-		if other ~= player and other:GetAttribute("Role") == "Police" and other.Character and (other.Character:GetPivot().Position - own).Magnitude < 90 then
+		if other ~= player and other:GetAttribute("Role") == "Police" and other.Character and (Actions.Where(other.Character) - own).Magnitude < 90 then
 			return true
 		end
 	end
@@ -62,7 +63,7 @@ local function send(id: string, site: Site)
 	local at = site.Part.Position
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
-		if character and player:GetAttribute("Location") == "City" and ((character:GetPivot().Position - at).Magnitude < HEAR or site.Box.Intruders[player.UserId]) then
+		if character and player:GetAttribute("Location") == "City" and ((Actions.Where(character) - at).Magnitude < HEAR or site.Box.Intruders[player.UserId]) then
 			Remotes.CityState:FireClient(player, "alarm", payload)
 		end
 	end
@@ -112,7 +113,7 @@ end
 local function near(player: Player, part: BasePart, reach: number): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	return character ~= nil and humanoid ~= nil and humanoid.Health > 0 and not humanoid.SeatPart and (character:GetPivot().Position - part.Position).Magnitude <= reach
+	return character ~= nil and humanoid ~= nil and humanoid.Health > 0 and not humanoid.SeatPart and (Actions.Where(character) - part.Position).Magnitude <= reach
 end
 
 local working: { [Player]: string } = {}
@@ -247,7 +248,7 @@ local function step()
 				if player:GetAttribute("Location") ~= "City" or player:GetAttribute("Role") == "Police" or not character then
 					continue
 				end
-				local point = character:GetPivot().Position
+				local point = Actions.Where(character)
 				for _, zone in site.Zones do
 					if inside(zone, point) then
 						someone = true

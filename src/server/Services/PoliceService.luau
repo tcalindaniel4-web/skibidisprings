@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local Actions = require(Shared.Actions)
 local Format = require(Shared.Format)
 local Registry = require(Shared.Items.Registry)
 local Rules = require(Shared.Rules)
@@ -284,7 +285,7 @@ local function step()
 		for user in table.clone(incident.Responding) do
 			local player = Players:GetPlayerByUserId(user)
 			local data = player and DataService.Get(player)
-			if player and data and player.Character and (player.Character:GetPivot().Position - incident.Where).Magnitude <= ARRIVE then
+			if player and data and player.Character and (Actions.Where(player.Character) - incident.Where).Magnitude <= ARRIVE then
 				local xp = Police.Attend(force, data, user, id)
 				if xp > 0 then
 					Remotes.Notify:FireClient(player, "You are at " .. incident.Name .. ".  +" .. xp .. " XP", "success")

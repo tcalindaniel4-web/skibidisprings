@@ -10,6 +10,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 
+local Actions = require(game:GetService("ReplicatedStorage").Shared.Actions)
 local Lifts = require(script.Parent.Parent.Core.Lifts)
 local DownService = require(script.Parent.DownService)
 local HeistService = require(script.Parent.HeistService)
@@ -53,7 +54,7 @@ function LiftService.Use(player: Player, stop: any): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not character or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart or DownService.Is(player)
-		or player:GetAttribute("Location") ~= "City" or (character:GetPivot().Position - stop.Part.Position).Magnitude > REACH + 3
+		or player:GetAttribute("Location") ~= "City" or (Actions.Where(character) - stop.Part.Position).Magnitude > REACH + 3
 		or os.clock() - (last[player] or -PAUSE) < PAUSE then
 		return false
 	end

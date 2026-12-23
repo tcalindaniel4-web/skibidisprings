@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local Actions = require(Shared.Actions)
 local Format = require(Shared.Format)
 local Registry = require(Shared.Items.Registry)
 local Rules = require(Shared.Rules)
@@ -45,7 +46,7 @@ local function near(player: Player, part: BasePart, reach: number): boolean
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local place = if CollectionService:HasTag(part, "MotelCounter") then "Motel" else "City"
 	return character ~= nil and humanoid ~= nil and humanoid.Health > 0 and not humanoid.SeatPart
-		and player:GetAttribute("Location") == place and (character:GetPivot().Position - part.Position).Magnitude <= reach
+		and player:GetAttribute("Location") == place and (Actions.Where(character) - part.Position).Magnitude <= reach
 end
 
 local function addPrompt(part: BasePart, name: string, action: string, object: string, click: (Player) -> ()): ProximityPrompt
@@ -709,12 +710,19 @@ function DeskService.Start()
 	end)
 	-- small requests of the city cards
 	local AlarmService = require(script.Parent.AlarmService)
-	local calls: { [Player]: number } = {}
+	-- each kind of request has its own limit, so "Cancel job" right after a press is not lost
+	local KINDS = { press = true, leave = true, ticket = true, autoprotect = true, canceljob = true }
+	local calls: { [Player]: { [string]: number } } = {}
 	Remotes.CityAction.OnServerEvent:Connect(function(player: Player, action: any, value: any)
-		if os.clock() - (calls[player] or 0) < 0.05 then
+		if not KINDS[action] then
 			return
 		end
-		calls[player] = os.clock()
+		local mine = calls[player] or {}
+		calls[player] = mine
+		if os.clock() - (mine[action] or 0) < 0.05 then
+			return
+		end
+		mine[action] = os.clock()
 		if action == "press" then
 			if not DeskService.Pull(player, value) then
 				AlarmService.Press(player, value)

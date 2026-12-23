@@ -36,12 +36,42 @@ local Actions = {
 	Stow = { Hands = 2, Seconds = 0.8, Contact = 0.6, Speed = 0, Stances = STAND, Pose = "Carry", Bend = 0.25, Sound = "Heavy" },
 } :: { [string]: any }
 
--- Where carried cargo sits, seen from the root part.
-function Actions.CarryFrame(size: Vector3): CFrame
-	return CFrame.new(0, -0.35 + size.Y * 0.12, -(0.75 + size.Z / 2))
+-- Heights and reaches are measured from the middle of the body, 3 studs over the ground. The root part of a
+-- standard body is there, but Street Kid's sits higher, almost at the head: this is how much higher.
+function Actions.Rise(humanoid: Humanoid?, root: BasePart): number
+	if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+		return 0
+	end
+	return math.clamp(humanoid.HipHeight + root.Size.Y / 2 - 3, -1.5, 3)
 end
 
--- The clip for a loose item: by its height against the hips first, then by what it is.
+function Actions.Middle(humanoid: Humanoid?, root: BasePart): Vector3
+	return root.Position - Vector3.yAxis * Actions.Rise(humanoid, root)
+end
+
+-- The middle of a character's body. Not GetPivot: Street Kid's pivot is at the feet.
+function Actions.Where(character: Model): Vector3
+	local root = character:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then Actions.Middle(character:FindFirstChildOfClass("Humanoid"), root) else character:GetPivot().Position
+end
+
+-- Puts the middle of a character's body at a place, whatever its pivot and its height are.
+function Actions.Place(character: Model, at: CFrame)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		local rise = Actions.Rise(character:FindFirstChildOfClass("Humanoid"), root)
+		character:PivotTo((at + Vector3.yAxis * math.max(rise, 0)) * root.CFrame:ToObjectSpace(character:GetPivot()))
+	else
+		character:PivotTo(at)
+	end
+end
+
+-- Where carried cargo sits, seen from the root part.
+function Actions.CarryFrame(size: Vector3, rise: number?): CFrame
+	return CFrame.new(0, -0.35 + size.Y * 0.12 - (rise or 0), -(0.75 + size.Z / 2))
+end
+
+-- The clip for a loose item: by its height against the middle of the body first, then by what it is.
 function Actions.PickClip(item: any, height: number): string
 	if item.Width * item.Height >= 4 then
 		return "PickWide"

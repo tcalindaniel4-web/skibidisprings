@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local Actions = require(Shared.Actions)
 local Format = require(Shared.Format)
 local Guns = require(Shared.Items.Guns)
 local Registry = require(Shared.Items.Registry)
@@ -89,7 +90,7 @@ function DeathService.Cash(amount: number, where: CFrame, seconds: number, place
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if not data or not character or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart or character:GetAttribute("HandsBusy")
-			or player:GetAttribute("Location") ~= place or (character:GetPivot().Position - where.Position).Magnitude > 8 then
+			or player:GetAttribute("Location") ~= place or (Actions.Where(character) - where.Position).Magnitude > 8 then
 			return
 		end
 		if Fence.Grab(stack, data).Ok then

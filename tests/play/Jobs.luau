@@ -1,5 +1,7 @@
 --!nocheck
 -- Play test of the day jobs without a parcel: fishing, crane, road service, taxi.
+local Actions = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Actions"))
+
 return function(kit)
 	local ok, eq, note, until_, tool = kit.ok, kit.eq, kit.note, kit.until_, kit.tool
 	local CollectionService = game:GetService("CollectionService")
@@ -30,7 +32,7 @@ return function(kit)
 			return part
 		end
 		local function stand(part)
-			player.Character:PivotTo(CFrame.new(part.Position * Vector3.new(1, 0, 1) + Vector3.new(0, HOME.Y + 3.2, -4)))
+			Actions.Place(player.Character, CFrame.new(part.Position * Vector3.new(1, 0, 1) + Vector3.new(0, HOME.Y + 3.2, -4)))
 			task.wait(0.45)
 		end
 		block("Floor", Vector3.new(1500, 2, 120), Vector3.new(500, -1, 0))

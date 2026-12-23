@@ -1,6 +1,7 @@
 --!nocheck
 -- Play test of the real city map: only in a private copy that contains the model SkibidiSpringsV37; skipped otherwise.
 -- It stands at every place of CityAnchors, walks there, and plays the first loop: job, bank, night, shop, buyer, heist.
+local Actions = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Actions"))
 local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -61,7 +62,7 @@ return function(kit)
 				return false
 			end
 			local look = Vector3.new(part.Position.X, at.Y + 3.05, part.Position.Z)
-			player.Character:PivotTo(CFrame.lookAt(at + Vector3.new(0, 3.05, 0), look))
+			Actions.Place(player.Character, CFrame.lookAt(at + Vector3.new(0, 3.05, 0), look))
 			task.wait(0.4)
 			return true
 		end
@@ -142,7 +143,7 @@ return function(kit)
 					for index, p in route[2] do
 						last = City.At(p[1], p[2], p[3])
 						if index == 1 then
-							walker:PivotTo(CFrame.new(last + Vector3.new(0, 3.2, 0)))
+							Actions.Place(walker, CFrame.new(last + Vector3.new(0, 3.2, 0)))
 							task.wait(0.6)
 						else
 							walker.Humanoid:MoveTo(last)
@@ -234,7 +235,7 @@ return function(kit)
 		local near = math.huge
 		for _, gate in anchors:GetChildren() do
 			if gate.Name == "ExitGate" then
-				near = math.min(near, (gate.Position - player.Character:GetPivot().Position).Magnitude)
+				near = math.min(near, (gate.Position - Actions.Where(player.Character)).Magnitude)
 			end
 		end
 		ok("the trip ends at a checkpoint", near < 160, near)
@@ -250,7 +251,7 @@ return function(kit)
 			local leaf = each.Leaves[1]:GetPivot()
 			for _, side in { 1, -1 } do
 				local at = each.At + leaf.UpVector * side * 3.2 -- the file has Z up: its Y axis points through the door
-				player.Character:PivotTo(CFrame.new(at))
+				Actions.Place(player.Character, CFrame.new(at))
 				task.wait(0.3)
 			end
 		end
@@ -259,7 +260,7 @@ return function(kit)
 		atDoor(shop)
 		ok("the shop door opens", City.UseDoor(player, shop))
 		ok("the leaf swings", until_(2, function() return math.abs(shop.Leaves[1]:GetPivot().LookVector:Dot(shut.LookVector)) < 0.5 or (shop.Leaves[1]:GetPivot().Position - shut.Position).Magnitude > 1 or shop.Leaves[1]:GetPivot().RightVector:Dot(shut.RightVector) < 0.5 end))
-		player.Character:PivotTo(CFrame.new(start))
+		Actions.Place(player.Character, CFrame.new(start))
 		ok("and shuts behind the customer", until_(12, function() return not shop.IsOpen end))
 		local staff = door("Six Seven Mart", "key") or door(nil, "key")
 		atDoor(staff)
@@ -276,7 +277,7 @@ return function(kit)
 			local slot = ((player.UserId % 5) - 2) * 1.8
 			local from = contract.From
 			local at = from.CFrame * CFrame.new(slot, 0, -3.4)
-			player.Character:PivotTo(CFrame.lookAt(at.Position + Vector3.new(0, 0.6, 0), from.CFrame * Vector3.new(slot, 0.6, 0)))
+			Actions.Place(player.Character, CFrame.lookAt(at.Position + Vector3.new(0, 0.6, 0), from.CFrame * Vector3.new(slot, 0.6, 0)))
 			task.wait(0.6)
 			Items.Use(player, contract.Parcel)
 			ok("the parcel comes off the depot counter", until_(4, function() return Items.Held(player) ~= nil and contract.Contract.Loaded end))
@@ -294,7 +295,7 @@ return function(kit)
 			ok("at a bank counter", stand(part))
 			Desks.Open(player, "Bank", part)
 			local seen = client("desk", "open")
-			ok("the bank window opens", seen.Open, string.format("%s %.1f studs, %s", tostring(player:GetAttribute("Location")), (player.Character:GetPivot().Position - part.Position).Magnitude, tostring(player.Character.Humanoid.SeatPart)))
+			ok("the bank window opens", seen.Open, string.format("%s %.1f studs, %s", tostring(player:GetAttribute("Location")), (Actions.Where(player.Character) - part.Position).Magnitude, tostring(player.Character.Humanoid.SeatPart)))
 			client("closeDesk")
 		end
 		data.Money = math.max(data.Money, 500)
@@ -308,7 +309,7 @@ return function(kit)
 		-- the officer ----------------------------------------------------------------------
 		go("Night", "Police")
 		local desk = one("PoliceDesk")
-		ok("an officer arrives in the station", (player.Character:GetPivot().Position - desk.Position).Magnitude < 60, (player.Character:GetPivot().Position - desk.Position).Magnitude)
+		ok("an officer arrives in the station", (Actions.Where(player.Character) - desk.Position).Magnitude < 60, (Actions.Where(player.Character) - desk.Position).Magnitude)
 		local inner = door("Skibidi PD", "keycard") or door("Skibidi PD", "staff")
 		if inner then
 			atDoor(inner)
@@ -347,7 +348,7 @@ return function(kit)
 			Loot.Search(player, searched)
 			ok("a shop container opens", until_(5, function() return client("windows") > 0 end))
 			client("look", nil)
-			player.Character:PivotTo(CFrame.new(start))
+			Actions.Place(player.Character, CFrame.new(start))
 			task.wait(0.5)
 		end
 		ok("a drawer of the shop", searched ~= nil)

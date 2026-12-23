@@ -72,7 +72,7 @@ local function refuse(player: Player, point: Vector3, reach: number, location: s
 		return "Body"
 	elseif location and player:GetAttribute("Location") ~= location then
 		return "Place"
-	elseif (root.Position - point).Magnitude > reach then
+	elseif (Actions.Middle(humanoid, root) - point).Magnitude > reach then
 		return "Far"
 	elseif humanoid.FloorMaterial == Enum.Material.Air then
 		return "Air"
@@ -187,14 +187,14 @@ local function hide(id: string)
 end
 
 local function pickUp(player: Player, thing: World.Thing)
-	local character, _, root = parts(player)
+	local character, humanoid, root = parts(player)
 	local entry = shown[thing.Id]
 	if not character or not root or not entry then
 		return
 	end
 	local item = Registry.ById[thing.Item]
 	local point = entry.Model:GetPivot().Position
-	local name = Actions.PickClip(item, point.Y - root.Position.Y)
+	local name = Actions.PickClip(item, point.Y - Actions.Middle(humanoid, root).Y)
 	if not free(player, character, name) then
 		return
 	end
@@ -296,7 +296,8 @@ local function hook(entry: Shown, root: BasePart)
 	weld:SetAttribute("Model", model.Name)
 	weld.Part0, weld.Part1 = root, main
 	weld.C1 = main.CFrame:ToObjectSpace(pivot)
-	weld.C0 = Actions.CarryFrame(entry.Size)
+	local holder = root.Parent
+	weld.C0 = Actions.CarryFrame(entry.Size, Actions.Rise(holder and holder:FindFirstChildOfClass("Humanoid"), root))
 	solid(model, false)
 	weld.Parent = root
 end

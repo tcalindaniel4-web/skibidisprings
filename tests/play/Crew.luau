@@ -1,6 +1,7 @@
 --!nocheck
 -- Play test of the city at night with other people: patrol, squad, clan, a bank heist and the season.
 -- "crew" needs one player; "duo" runs with two real clients (StudioTestService, two players) and is skipped otherwise.
+local Actions = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Actions"))
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -53,7 +54,7 @@ return function(kit)
 			end
 		end
 		for index, player in Players:GetPlayers() do
-			player.Character:PivotTo(CFrame.new(Bank + Vector3.new(index * 5, 3.2, 60)))
+			Actions.Place(player.Character, CFrame.new(Bank + Vector3.new(index * 5, 3.2, 60)))
 		end
 		block("Console", Vector3.new(3, 4, 1), Vector3.new(0, 2, -10), "22D3EE", "HeistConsole", { Heist = "bank" })
 		block("PanelA", Vector3.new(2, 3, 1), Vector3.new(-14, 2, -10), "FF3D9A", "HeistPanel", { Heist = "bank", Panel = "A" })
@@ -68,7 +69,7 @@ return function(kit)
 		task.wait(0.3)
 	end
 	local function stand(player, x, z)
-		player.Character:PivotTo(CFrame.new(Bank + Vector3.new(x, 3.2, z)))
+		Actions.Place(player.Character, CFrame.new(Bank + Vector3.new(x, 3.2, z)))
 		task.wait(0.35)
 	end
 	local function send(player, place, ...)
@@ -105,11 +106,11 @@ return function(kit)
 		send(player, "Motel")
 		data.Counting, data.Dirty, data.Inventory = nil, 20000, {}
 		ok("the machine has a prompt", machine:FindFirstChild("CountPrompt") ~= nil)
-		player.Character:PivotTo(CFrame.new(machine.Position + Vector3.new(0, 1.7, 40)))
+		Actions.Place(player.Character, CFrame.new(machine.Position + Vector3.new(0, 1.7, 40)))
 		task.wait(0.3)
 		Desk.Open(player, "Count", machine)
 		eq("too far away", client("desk", "sync").Open, false)
-		player.Character:PivotTo(CFrame.new(machine.Position + Vector3.new(0, 1.7, 5)))
+		Actions.Place(player.Character, CFrame.new(machine.Position + Vector3.new(0, 1.7, 5)))
 		task.wait(0.3)
 		Desk.Open(player, "Count", machine)
 		local seen = client("desk", "count", 90000, "k0")
@@ -131,7 +132,7 @@ return function(kit)
 		send(player, "Motel")
 		data.Counting[1].L = 1
 		ok("it finishes", until_(4, function() return data.Counting[1].L <= 0 end))
-		player.Character:PivotTo(CFrame.new(machine.Position + Vector3.new(0, 1.7, 5)))
+		Actions.Place(player.Character, CFrame.new(machine.Position + Vector3.new(0, 1.7, 5)))
 		task.wait(0.3)
 		Desk.Open(player, "Count", machine)
 		client("desk", "collect", "k3")
@@ -353,8 +354,8 @@ return function(kit)
 		Inventory.Push(one)
 		Inventory.Push(two)
 		-- two hands, one bottle: both reach in the same moment, one gets it
-		one.Character:PivotTo(CFrame.new(Bank + Vector3.new(-30, 3.2, 30)))
-		two.Character:PivotTo(CFrame.new(Bank + Vector3.new(-27, 3.2, 30)))
+		Actions.Place(one.Character, CFrame.new(Bank + Vector3.new(-30, 3.2, 30)))
+		Actions.Place(two.Character, CFrame.new(Bank + Vector3.new(-27, 3.2, 30)))
 		task.wait(0.6)
 		for round = 1, 4 do
 			local bottle = Items.Place("SS642", CFrame.new(Bank + Vector3.new(-28.5, 2.6, 28.6)))

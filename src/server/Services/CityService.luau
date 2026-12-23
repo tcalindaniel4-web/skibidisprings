@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage.Shared
+local Actions = require(Shared.Actions)
 local HomeConfig = require(Shared.ResidentialKeyConfig)
 local Rules = require(Shared.Rules)
 local Doors = require(script.Parent.Parent.Core.Doors)
@@ -260,7 +261,7 @@ end
 
 function CityService.Exit(player: Player, part: BasePart)
 	local character = player.Character
-	if character and player:GetAttribute("Location") == "City" and (character:GetPivot().Position - part.Position).Magnitude < 20 then
+	if character and player:GetAttribute("Location") == "City" and (Actions.Where(character) - part.Position).Magnitude < 20 then
 		TravelService.Open(player)
 	end
 end
@@ -335,13 +336,13 @@ local function near(player: Player, at: Vector3, reach: number): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	return character ~= nil and humanoid ~= nil and humanoid.Health > 0 and not humanoid.SeatPart
-		and player:GetAttribute("Location") == "City" and (character:GetPivot().Position - at).Magnitude <= reach
+		and player:GetAttribute("Location") == "City" and (Actions.Where(character) - at).Magnitude <= reach
 end
 
 local function anybody(at: Vector3, reach: number): boolean
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
-		if character and (character:GetPivot().Position - at).Magnitude < reach then
+		if character and (Actions.Where(character) - at).Magnitude < reach then
 			return true
 		end
 	end

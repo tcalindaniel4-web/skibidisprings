@@ -1,6 +1,7 @@
 --!nocheck
 -- Play test of the six major places with a puzzle and of the lifts. "heists" builds a disposable corner for all of
 -- them; the city test calls Run with the real places of the map.
+local Actions = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Actions"))
 local CollectionService = game:GetService("CollectionService")
 local RS = game:GetService("ReplicatedStorage")
 
@@ -176,21 +177,21 @@ return function(kit)
 				highest = if stop.Closed then highest else stop
 			end
 			local function at(stop)
-				return math.abs(player.Character:GetPivot().Position.Y - stop.Part.Position.Y) < 3.5 and (player.Character:GetPivot().Position - stop.Part.Position).Magnitude < 9
+				return math.abs(Actions.Where(player.Character).Y - stop.Part.Position.Y) < 3.5 and (Actions.Where(player.Character) - stop.Part.Position).Magnitude < 9
 			end
 			if #line == 2 and closed then
 				eq(name .. ": the closed floor stays closed", use(entry), false)
 			else
 				use(entry)
-				ok(name .. ": one floor up", at(line[2]), player.Character:GetPivot().Position)
-				ok(name .. ": and down again", use(highest) and at(entry), player.Character:GetPivot().Position)
+				ok(name .. ": one floor up", at(line[2]), Actions.Where(player.Character))
+				ok(name .. ": and down again", use(highest) and at(entry), Actions.Where(player.Character))
 			end
 			if closed then
 				local heist = Heist.State[closed]
 				local before = heist.State
 				heist.State = "Wheel"
 				use(if #line == 2 then entry else line[#line - 1])
-				ok(name .. ": the heist opens " .. top.Floor, at(top), player.Character:GetPivot().Position)
+				ok(name .. ": the heist opens " .. top.Floor, at(top), Actions.Where(player.Character))
 				task.wait(0.8)
 				ok(name .. ": there is a floor under it", player.Character.Humanoid.FloorMaterial ~= Enum.Material.Air)
 				heist.State = before
@@ -258,7 +259,7 @@ return function(kit)
 			facing = (facing * Vector3.new(1, 0, 1)).Unit
 			local at = part.Position + facing * (near and near + 1 or 4)
 			local floor = if part:HasTag("Lift") then part.Position.Y - 3 else Floor.Y
-			player.Character:PivotTo(CFrame.lookAt(Vector3.new(at.X, floor + 3.1, at.Z), Vector3.new(part.Position.X, floor + 3.1, part.Position.Z)))
+			Actions.Place(player.Character, CFrame.lookAt(Vector3.new(at.X, floor + 3.1, at.Z), Vector3.new(part.Position.X, floor + 3.1, part.Position.Z)))
 			task.wait(0.4)
 			return true
 		end
