@@ -1,0 +1,40 @@
+SS586|Housing|Epic|Modern House Kit|kit|kit:house3;buy:380000/120000@5|kit||120000|Third house stage. Big windows, open kitchen, two bedrooms.|house;modern
+SS587|Housing|Exotic|Suncrest Castle Charter|kit|kit:house5;buy:40000000/15000000@10|kit||15000000|Final house stage. The royal charter of Castillo del Sol.|house;castle
+SS588|Housing|Exotic|Courtyard Core|module|castle:court;buy:0/2500000@10|kit||2500000|Castle module. Arcaded courtyard with a stone well.|castlepart;court
+SS589|Housing|Exotic|Arcade Wing|module|castle:arcade;buy:0/1800000@10|kit||1800000|Castle module. Long shaded wing with twelve arches.|castlepart;arcade
+SS590|Housing|Exotic|Sun Tower|module|castle:tower;buy:0/2200000@10|kit||2200000|Castle module. Round tower with a golden sun roof.|castlepart;tower
+SS591|Housing|Exotic|Castle Iron Gate|module|castle:gate;buy:0/950000@10|kit||950000|Castle module. Wrought-iron double gate with sun crests.|castlepart;gate
+SS592|Housing|Legendary|Castle Fountain|module|castle:fountain;buy:0/600000@10|kit||600000|Castle module. Three stone bowls and a proud duck.|castlepart;fountain
+SS593|Housing|Legendary|Talavera Tile Set|module|castle:tiles;buy:0/420000@10|kit||420000|Hand-painted blue and yellow tiles for floors and stairs.|castlepart;tiles
+SS594|Housing|Legendary|Castle Gallery Kit|module|castle:gallery;buy:0/800000@10|kit||800000|Chandeliers, frames and pedestals for the great hall.|castlepart;gallery
+SS595|Housing|Common|Camp Shelter|kit|kit:house0;buy:0/900@0|kit||900|Tent and lantern for the very first night.|house;tent
+SS596|Housing|Uncommon|Lounge Pack|kit|kit:furniture2;buy:9000/4500@2|kit||4500|Sofa, rug and a low table for your living room.|sofa;lounge
+SS597|Housing|Epic|Designer Pack|kit|kit:furniture3;buy:160000/60000@5|kit||60000|Matching designer pieces with soft evening light.|sofa;designer
+SS598|Housing|Uncommon|Garden Lights|kit|kit:lights;buy:12000/3800@2|kit||3800|Ten path lights with a warm glow.|lamp;garden
+SS599|Housing|Epic|Neon Settlement Sign|kit|kit:sign;buy:80000/26000@4|kit||26000|Your Settlement name in bright tubes.|sign;neon
+SS600|Perimeter|Uncommon|Timber Gate|kit|kit:gate1;buy:9000/4000@2|kit||4000|Hand-pushed double gate for the timber perimeter.|gate;timber
+SS601|Perimeter|Epic|Sliding Steel Gate|kit|kit:gate2;buy:240000/75000@4|kit||75000|Motorised gate that recognises you and your squad.|gate;steel
+SS602|Perimeter|Legendary|Armored Gate|kit|kit:gate3;buy:2800000/800000@8|kit||800000|Two-layer gate with a small guard window.|gate;armored
+SS603|Perimeter|Legendary|Panel Wall|kit|kit:fence4b;buy:1500000/360000@7|kit|4|360000|Fourth perimeter kit in smooth reinforced panels.|fence;panel
+SS604|Perimeter|Exotic|Citadel Wall|kit|kit:fence5;buy:15000000/4000000@10|kit|4|4000000|Final perimeter kit with walkway and lights.|fence;citadel
+SS605|Security|Uncommon|Basic Alarm Box|kit|kit:alarm1;buy:9000/3500@2|kit||3500|Rings when somebody opens your front door.|alarmbox;one
+SS606|Security|Epic|Camera Pair|kit|kit:cameras;buy:260000/80000@5|kit||80000|Two cameras that mark raiders for your squad.|cctv;pair
+SS607|Security|Legendary|Security Desk|kit|kit:secdesk;buy:2200000/650000@8|kit||650000|Shows doors, cameras and alarms in one place.|desk;security
+SS608|Security|Uncommon|Reinforced Door|kit|kit:door2;buy:48000/18000@3|kit||18000|Steel-core door. Raiders need three times as long.|door;steel
+SS609|Security|Legendary|Vault Door|kit|kit:door3;buy:3200000/900000@8|kit||900000|Round vault door for your own secure room.|door;vault
+SS610|Garage|Common|Open Carport|kit|kit:garage0;buy:0/9000@2|kit||9000|A roof for your first car.|house;carport
+SS611|Garage|Uncommon|Tool Wall|kit|kit:toolwall;buy:40000/15000@3|kit||15000|Holds bench tools and speeds up repairs.|toolwall;peg
+SS612|Garage|Epic|Paint Corner|kit|kit:paint;buy:300000/90000@5|kit||90000|Change vehicle colours at home.|spray;booth
+SS613|Garage|Epic|Fuel and Charge Point|kit|kit:fuel;buy:220000/65000@5|kit||65000|Keeps every stored vehicle ready to roll.|pump;charge
+SS614|Garage|Legendary|Turntable|kit|kit:turntable;buy:2600000/700000@8|kit||700000|Rotating floor that shows off your best car.|turntable;floor
+SS615|Storage|Common|Starter Stash|kit|kit:storage0;buy:0/0@1|kit||0|Free wooden stash that comes with your first plot.|rack;crate
+SS616|Storage|Legendary|Secure Warehouse|kit|kit:warehouse;buy:4500000/1300000@8|kit||1300000|Large hall with a protected inner cage.|house;warehouse
+SS617|Storage|Uncommon|Material Bins|kit|kit:bins;buy:22000/8000@2|kit||8000|Colour-coded bins for crafting materials.|bins;three
+SS618|Utility|Common|Power Generator|kit|kit:power1;buy:0/2400@1|kit||2400|Small generator for the first machines.|generator;small
+SS619|Utility|Epic|Solar Canopy|kit|kit:power2;buy:340000/95000@5|kit||95000|Quiet power for a mid-size Settlement.|generator;solar
+SS620|Utility|Legendary|Power Hub|kit|kit:power3;buy:3800000/1000000@9|kit||1000000|Feeds every station at once.|generator;hub
+SS621|Utility|Common|Water Barrel|kit|kit:water;buy:0/700@1|kit||700|Rain barrel for the first planters.|tank;barrel
+SS622|Utility|Uncommon|Freight Dock|kit|kit:dock;buy:90000/32000@3|kit||32000|Loading spot that shortens cargo unloading.|dock;ramp
+SS623|Utility|Epic|Blueprint Table|kit|kit:layouts;buy:120000/40000@4|kit||40000|Save and swap Settlement layouts here.|desk;blueprint
+SS624|Utility|Epic|Second Layout Slot|entitlement|layout:2;buy:0/250000@5|kit||250000|Stores a second Settlement layout.|blueprint;two
+SS625|Utility|Legendary|Third Layout Slot|entitlement|layout:3;buy:0/1500000@8|kit||1500000|Stores a third Settlement layout.|blueprint;three

@@ -1,0 +1,25 @@
+226|~ Pocket Console|gadget|salv:circuit2|||2600|Handheld with one game: table tennis, impossible mode.|console;handheld
+227|~ Office Card III|key|key:exchange|||16000|Opens a trading office at the Sigma Exchange. Used up.|keycard;three
+228|~ Office Card VI|key|key:exchange|||19500|Opens the server gallery at the Sigma Exchange. Used up.|keycard;six
+229|~ Office Card I|key|key:exchange|||13500|Opens the lobby archive at the Sigma Exchange. Used up.|keycard;one
+230|~ Office Card II|key|key:exchange|||14500|Opens a meeting room at the Sigma Exchange. Used up.|keycard;two
+231|~ King's Reserve|snack|stam:60;set:Royal Reserve|||54000|Exotic centrepiece of the Royal Reserve. Wears its own moustache.|bottle;king
+232|~ AK-47 Mk I|weapon|wpn:AK-47/1;buy:12000/4000@1|||4000|Your first real rifle. Reliable, loud, slightly orange.|gun;ak;mk1
+233|~ AK-47 Mk II|weapon|wpn:AK-47/2;up:SS232|||9500|Foregrip and smoother magazine change. Same crunch, more control.|gun;ak;mk2
+234|~ AK-47 Mk III|weapon|wpn:AK-47/3;up:SS233|||21000|Tuned gas block, optic rail and carrot-gold trim.|gun;ak;mk3
+235|~ Crystal Reserve|snack|stam:45;set:Royal Reserve|||9800|Cut-crystal bottle with a buzzing cork.|bottle;crystal
+236|~ Crystal Light|snack|stam:30;set:Corner Juice||2|3300|Clear kiwi water with four bars of signal.|bottle;light
+237|~ Prep Table|kit|kit:prep;buy:26000/9500@2|||9500|Clean work surface that links two farm stations.|table;prep
+238|~ Label Printer I|part|bench:label1;salv:circuit1+motor1|||2600|Prints crate labels. Legal freight pays five percent more.|printer;t1
+239|~ Label Printer III|part|bench:label3;salv:circuit3+motor1|||13900|Fast colour labels. Legal freight pays twelve percent more.|printer;t3
+240|~ Balance Scales|part|bench:weigh;salv:steel1+circuit1|||2300|Weighs stardust to the last sparkle. Saves one unit per five recipes.|scales;lab
+241|~ Perfume Noir|collectible|set:Scent Shelf|||4700|Cold, elegant, slightly fishy.|perfume;noir
+242|~ Green Deed|deed|deed:Green|||26000|Stolen land deed. The Title Office needs one for levels 3 and 4.|deed;green
+243|~ Purple Deed|deed|deed:Purple|||95000|Rare land deed. Required for levels 5 and 6.|deed;purple
+244|~ Gold Deed|deed|deed:Gold|||340000|Golden land deed. Required for levels 7, 8 and 9.|deed;gold
+245|~ Double Garage|kit|kit:garage2;buy:850000/260000@6|||260000|Two bays and a tuning corner under one roof.|house;garage2
+246|~ Large Parcel|collectible|set:Lost Parcels|||6100|Undelivered since forever. The sender is away from keyboard.|gift;large
+247|~ Display Cabinet|kit|kit:collection2;buy:420000/130000@5|||130000|Lit cabinet for six complete sets.|table;display
+248|~ Warehouse Rack|kit|kit:storage2b;buy:130000/48000@4|||48000|Tall steel rack. Holds twice the stock of a cargo rack.|rack;tall
+249|~ Large Safe|kit|kit:safe3;buy:1900000/520000@8|||520000|Owner storage with 30 protected slots. Never refilled with loot.|safe;large
+250|~ Security Cabinet Max|kit|kit:cabinet3;buy:1400000/380000@7|||380000|Locks weapons and armor away from raiders. Largest size.|cabinet;t3

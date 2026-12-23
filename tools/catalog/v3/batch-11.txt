@@ -1,0 +1,25 @@
+251|~ Trunk Organizer|part|car:trunk2;salv:fabric2|||5200|Adds four trunk slots to sedans and SUVs. Crumb-proof lining.|trunkbag;double
+252|~ Laser Rangefinder|tool|scan:200|||2400|Reads the distance to a pinged landmark. Beeps in a rude tone.|range;laser
+253|~ LBR-44 Mk I|weapon|wpn:LBR-44/1;legacy|||17500|Six-shot revolver. Slow like a snail, hits like a turbo.|gun;lbr;mk1
+254|~ LBR-44 Mk II|weapon|wpn:LBR-44/2;up:SS253|||26000|Long barrel and a faster cylinder.|gun;lbr;mk2
+255|~ Lighter|tool|spark:1;set:Spark Club|||1100|Windproof flame with a juicy green shell.|lighter;zip
+256|~ Lieutenant's Badge|collectible|set:Retired Badges|||4300|Retired badge with a tiny burger crest. Display only.|badge;lieutenant
+257|~ Light Vest|gear|armor:25;legacy|||2600|Older loot vest with 25 armor. Ketchup stain included.|vest;light
+258|~ LM-249 Mk II|weapon|wpn:LM-249/2;legacy|||240000|Exotic belt-fed machine gun. Only one version was ever built.|gun;lm;mk2
+259|~ Lockpick|tool|pick:trunk;buy:25000/4000@2||3|4000|Opens one locked trunk that you are allowed to rob. Used up on success.|picks;ring
+260|~ Locksmith Case|tool|pick:trunk3|||4600|Three trunk openings in one tidy green case.|picks;case
+261|~ Muscle Car Papers|vehicle|car:Sedan|||26000|Ownership papers for a very loud slipper on wheels.|carcase;muscle
+262|~ Delivery Van Papers|vehicle|car:Van|||34000|Ownership papers for a cargo van. Redeem once the class is researched.|carcase;van
+263|~ Off-Roader Papers|vehicle|car:ArmoredSUV|||88000|Ownership papers for an armored off-roader with whiskers.|carcase;suv
+264|~ Loose Tea Leaves|snack|stam:10;set:Mint Garden||10|750|Candied leaves for a calm heist evening.|leafbag;tea
+265|~ Lost Wallet|valuable|return:350;dirty:200|||350|Return it by Day for a clean reward, or keep the pocket money.|wallet;donut
+266|~ Pixel Gum|snack|stam:12;set:Gum Wall||5|440|Chews in sixteen colours.|gum;pixel
+267|~ Royal Gum|snack|stam:25;set:Gum Wall||5|2500|Gold wrapper, coconut centre.|gum;royal
+268|~ Earrings|valuable|set:Biscuit Heirlooms|||1700|Two tiny cookies in polished bronze.|earrings;stud
+269|~ Necklace|valuable|set:Biscuit Heirlooms|||5600|Coconut pearl on a braided chain.|necklace;pearl
+270|~ Ring|valuable|set:Biscuit Heirlooms|||4900|Looks fast, even on a very slow finger.|ring;swirl
+271|~ Villa Kit|kit|kit:house4;buy:4200000/1400000@7|||1400000|Fourth house stage. Two floors, balcony and a proper gallery.|house;villa
+272|~ Comic Book|collectible|set:Rizz Comics|||10800|Issue one, still sealed. The seal never flexed harder.|comic;first
+273|~ Universal Key|key|key:creature;buy:1000000/150000@6|||150000|Opens creature lockers during a raid. Never works on homes, cages or drills.|key;master
+274|~ Sprinter Card|collectible|set:Street Legends|||1450|Base card of a sprinter who forgot to stop.|tcard;sprint
+275|~ MC-10 Mk I|weapon|wpn:MC-10/1;legacy|||6500|Tiny SMG, huge appetite for ammo.|gun;mc10;mk1

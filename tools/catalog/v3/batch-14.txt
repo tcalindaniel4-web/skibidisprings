@@ -1,0 +1,25 @@
+326|~ Platinum Record|collectible|set:Gold Records|||14200|One purr, one million sales.|record;platinum
+327|~ Heart Gum|snack|stam:35;set:Gum Wall||5|7600|Limited pink wrapper, bison approved.|gum;heart
+328|~ Plush Mascot|part|car:plush;cosmetic:car|||56000|Exotic dashboard plush. Passengers must greet it.|plush;donut
+329|~ Card Night Case|valuable|salv:alloy1+fabric1|||8300|Carry case for a friendly card night. Chips not included.|briefcase;chips
+330|~ Chip x1|collectible|set:Rizz Chips||20|60|White souvenir chip. Cannot be wagered anywhere.|chip;one
+331|~ Chip x5|collectible|set:Rizz Chips||20|300|Green souvenir chip with a wink.|chip;five
+332|~ Chip x25|collectible|set:Rizz Chips||20|1500|Purple souvenir chip, heavier than it looks.|chip;quarter
+333|~ Chip x50|collectible|set:Rizz Chips||20|3000|Golden souvenir chip for the display.|chip;half
+334|~ Chip x100|collectible|set:Rizz Chips||20|6000|Red souvenir chip. Completes the Rizz Chips.|chip;hundred
+335|~ Power Deck|collectible|set:Casino Decks|||1300|Crunchy card backs. Shuffles itself when bored.|deck;bolt
+336|~ Prestige Watch|valuable|set:Watch Wall|||21000|The crown of the Watch Wall. Ticks in coconut.|watch;gold
+337|~ Evidence Case|valuable|evid:3|||7800|Sealed police case. Officers can recover it, others can sell it.|briefcase;police
+338|~ Police Radio|tool|police:radio|||4100|Lets a player hear SSPD district updates for one visit.|radio;hand
+339|~ Patrol Car Radio|tool|police:radio2|||12600|Car unit. Shares SSPD district updates with your whole squad for one visit.|radio;car
+340|~ Broadcast Unit|gadget|salv:circuit8+powercell2|||74000|Exotic field station that only plays seal ballads.|broadcast;unit
+341|~ Cosmic Powder|material|dust:2;pack:1||10|3300|Tapioca-fine sparkle for mutation recipes.|pouch;boba
+342|~ Floodlight Torch|tool|light:strong|||3600|Bright hand torch for blackouts and dark garages.|torch;long
+343|~ Pro Compressor|part|car:engine3;salv:motor2+alloy2|||14900|Top-stage air for supercars.|turbo;pro
+344|~ Pro Car Stereo|part|car:radio3;salv:circuit3|||13100|Concert sound, sausage-shaped volume bar.|stereo;touch
+345|~ Pro Dash Cam|gadget|salv:circuit3+glass1|||9900|Night vision and a soup-warmer.|dashcam;pro
+346|~ Pro Multitool|tool|salvbonus:5|||4200|Carry it to get five percent more material from salvage.|multitool;pro
+347|~ Pride Ring|valuable|set:Harbor Luxe|||18200|Wide band with a puffed-up lion face.|ring;lion
+348|~ Pro Cleaning Kit|consumable|repair:weapon75;buy:60000/6500@4|||6500|Bore camera and mango solvent. Restores three quarters of condition.|carekit;case2
+349|~ Pro Polish|consumable|repair:weapon35;buy:0/1700@3||5|1700|Two-step polish of the Polenta Gang. Restores 35 percent.|polish;duo
+350|~ Coolant Tank|part|bench:cool;salv:alloy2|||14100|Keeps an Aura Factory cool. Five percent faster orbs.|tank;coolant

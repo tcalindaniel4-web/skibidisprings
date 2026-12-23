@@ -1,0 +1,25 @@
+426|~ STAR-H Mk I|weapon|wpn:STAR-H/1;legacy|||41000|Heavy battle rifle that flexes with every shot.|gun;star;mk1
+427|~ STAR-H Mk II|weapon|wpn:STAR-H/2;up:SS426|||57000|Vertical grip and heavier buffer.|gun;star;mk2
+428|~ STAR-H Mk III|weapon|wpn:STAR-H/3;up:SS427|||81000|Long barrel, optic and a balanced seal of quality.|gun;star;mk3
+429|~ Steel Carabiner|material|mat:fastener3||10|700|Bright green hook. Counts as three fastener sets.|carabiner;single
+430|~ Steel Plate|material|mat:steel1;buy:0/700@1||20|700|One unit of steel for gates, racks and armor plates.|plate;steel
+431|~ Titan Plate|material|mat:steel6||10|7800|Six units of hardened steel in one golden slab.|plate;titan
+432|~ Steering Rack|part|car:steer1;salv:steel2|||4100|Responsive steering for daily drivers.|steer;street
+433|~ Sport Steering Wheel|part|car:wheel;cosmetic:car|||4400|Suede grip with a comet stripe. Cosmetic only.|swheel;sport
+434|~ Stone Maiden|collectible|set:Old Idols|||13600|Ancient stone lady holding a bowl of soup.|statue;maiden
+435|~ Streamline Blade|collectible|set:Show Blades|||5700|Aerodynamic display blade. Drag coefficient of a goose.|blade;stream
+436|~ Sugar Cube Box|snack|stam:15||10|500|Fluffy cubes. Also the secret ingredient of Banana Boost.|candy;cubes
+437|~ Studs|valuable|set:Mango Parade|||1600|Tiny mango studs for everyday parades.|earrings;tiny
+438|~ Band|valuable|set:Mango Parade|||1900|Slim golden band with a corn-row pattern.|ring;band
+439|~ Hair Dryer|gadget|salv:motor1+circuit1|||3300|Looks fast, dries slowly. Definitely not a weapon.|dryer;pro
+440|~ Fold Laptop|gadget|salv:circuit3+glass1|||5300|Folds twice and honks on startup.|laptop;fold
+441|~ Synthetic Polish|consumable|repair:weapon50||5|7200|Laboratory-grade polish. Restores half of condition, eventually.|polish;synth
+442|~ Field Binoculars|tool|scan:180|||3700|Marks exits and alarm boxes from 180 studs away.|binoc;field
+443|~ Tactical Carabiner|material|mat:fastener30||5|8800|Black titanium hook. Counts as thirty fastener sets.|carabiner;lock
+444|~ Tactical Cleaning Kit|consumable|repair:weapon100;buy:250000/16000@6|||16000|Full armory kit in a hard case. Restores full condition.|carekit;case3
+445|~ Pocket Multitool|tool|salvbonus:3|||1500|Carry it to get three percent more material from salvage.|multitool;basic
+446|~ Motion Sensor|tool|alarm:motion;buy:16000/5000@2|||5000|Marks movement at one door of your base for ten seconds.|sensor;motion
+447|~ Comic Book|collectible|set:Rizz Comics|||1500|Issue three: the moustache strikes back.|comic;stache
+448|~ TAG-12K Mk I|weapon|wpn:TAG-12K/1;legacy|||128000|Magazine-fed shotgun. Fast follow-up, small magazine.|gun;tag;mk1
+449|~ TAG-12K Mk II|weapon|wpn:TAG-12K/2;up:SS448|||176000|Foregrip and a tighter choke.|gun;tag;mk2
+450|~ TAG-12K Mk III|weapon|wpn:TAG-12K/3;up:SS449|||240000|Drum magazine and carrot-cooled shroud.|gun;tag;mk3

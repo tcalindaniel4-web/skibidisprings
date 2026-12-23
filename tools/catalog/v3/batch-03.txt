@@ -1,0 +1,25 @@
+051|~ Broken Camera|material|salv:glass1+circuit1|||320|The crocodile bit the lens. Worth more as parts.|camera;broken
+052|~ Broken Laptop|material|salv:circuit1+alloy1|||420|Cracked screen, great attitude. Salvage it for a board.|laptop;broken
+053|~ Broken Toaster|material|salv:alloy2+motor1|||380|Tactical taco mode jammed on high. Contains a working motor.|toaster;broken
+054|~ Hypercar Papers|vehicle|car:Supercar|||150000|Sealed ownership papers for a one-off hypercar. Redeem once the class is researched.|carcase;hyper
+055|~ Turbo Gum|snack|stam:12;set:Gum Wall||5|420|Slow snail, fast sugar. Tiny stamina boost.|gum;snail
+056|~ Camping Stove|kit|kit:stove1;buy:0/1800@1|||1800|Outdoor cooker for the starter shelter. Warms snacks for a longer effect.|stove;camp
+057|~ Candy|snack|stam:40||5|8200|Frozen burger-flavoured candy. Rare, cold and surprisingly good.|candy;twist
+058|~ Captain's Badge|collectible|set:Retired Badges|||10500|Retired badge of Captain Uncle Buff. Display only, grants no police rank.|badge;captain
+059|~ Compressor|part|car:engine2;salv:motor1+alloy1|||4700|Forced air for sports cars. Sips laser milk.|turbo;compressor
+060|~ Single Garage Bay|kit|kit:garage1;buy:80000/50000@3|||50000|Building kit: one covered parking bay with a capybara doorbell.|house;garage1
+061|~ Headlight Set|part|car:lights1;salv:glass2|||1500|Crisp beam in broccoli green. Cosmetic light upgrade.|headlight;single
+062|~ Service Lift|kit|kit:lift;buy:200000/85000@4|||85000|Garage module. Needed to install brakes, suspension and engines at home.|lift;car
+063|~ Loose Car Parts|material|salv:steel1+fastener1||5|260|A handful of bolts and one mystery spring.|carparts;pile
+064|~ Perfume|collectible|set:Scent Shelf|||3800|Smells like warm keyboard and tuna. Belongs on the Scent Shelf.|perfume;cat
+065|~ Car Stereo|part|car:radio2;salv:circuit2|||4300|Mid-range radio with a bison-shaped bass knob.|stereo;eq
+066|~ Fastener Box|material|mat:fastener5;buy:0/350@1||10|350|Five sets of clips and bolts. Every building kit needs some.|fasteners;box
+067|~ Cargo Rack|kit|kit:storage2;buy:60000/24000@3|||24000|Second storage tier. Adds shelf space that raiders can reach.|rack;cargo
+068|~ Cargo Saw|part|bench:cargo2;salv:motor1+steel1|||4800|Cargo Bench attachment that opens crates one third faster.|saw;round
+069|~ Timber Offcuts|material|mat:timber1||5|450|One unit of timber, slightly nibbled.|timber;offcut
+070|~ Timber Bundle|material|mat:timber3;buy:0/1300@1||5|1300|Three units of strapped timber for houses, fences and decks.|timber;bundle
+071|~ Glass Pane|material|mat:glass2||5|2600|Two units of clear glass, no cookie prints. Windows and greenhouses.|glass;pane
+072|~ Glass Crate|material|mat:glass5||5|5600|Five units packed in foam.|glass;crate
+073|~ Alloy Panel|material|mat:alloy4||5|8600|Four units of light alloy for gates and machines.|alloy;panel
+074|~ Alloy Stack|material|mat:alloy9||5|17000|Nine units, still wearing the factory film.|alloy;stack
+075|~ Cargo Bench|kit|kit:cargobench;buy:50000/20000@2|||20000|Opens legal and night cargo for better processed loot.|bench;cargo

@@ -1,0 +1,25 @@
+076|~ Cash Bundle|valuable|dirty:1000||10|1000|Wrapped bills that leave tyre marks. Counts as Dirty Cash until processed.|cash;bundle
+077|~ CB45 Mk I|weapon|wpn:CB45/1;buy:30000/9000@2|||9000|Steady starter SMG that naps between bursts.|gun;cb45;mk1
+078|~ CB45 Mk II|weapon|wpn:CB45/2;up:SS077|||16000|Foregrip and longer magazine. Finally awake.|gun;cb45;mk2
+079|~ CB45 Mk III|weapon|wpn:CB45/3;up:SS078|||27000|Red-dot sight and pumpkin-smooth recoil.|gun;cb45;mk3
+080|~ Attic Statuette|collectible|set:Attic Finds|||450|A chipped seal flexing for someone's grandparents.|bust;seal
+081|~ Budget Car Stereo|part|car:radio1;salv:circuit1|||900|Two stations: static and bubble tea.|stereo;knob
+082|~ Prism Stabilizer|module|kit:fusion2;buy:5000000/1500000@8|||1500000|Fusion Machine module. Steadies risky recipes and unlocks mutation choice.|machine;prism
+083|~ Core Assembler|kit|kit:assembler;buy:400000/150000@4|||150000|Presses glowing orbs into Aura Cores.|machine;assembler
+084|~ Aura Factory I|kit|kit:aura1;buy:400000/150000@4|||150000|First Aura Generator. Turns batteries into orbs, one at a time.|machine;aura1
+085|~ Aura Factory II|kit|kit:aura2;buy:3000000/900000@7|||900000|Two parallel chambers and cleaner orbs.|machine;aura2
+086|~ Aura Factory III|kit|kit:aura3;buy:12000000/4000000@9|||4000000|Three chambers under one cosmic dome.|machine;aura3
+087|~ Rainbow Gum|snack|stam:25;set:Gum Wall||5|2600|Changes flavour whenever the soup changes colour.|gum;rainbow
+088|~ Earrings|valuable|set:Goose Couture|||5400|Two golden geese that judge your outfit.|earrings;goose
+089|~ Necklace|valuable|set:Goose Couture|||2400|Soft sigma beads. Pairs with the goose earrings.|necklace;beads
+090|~ Chronograph|valuable|set:Watch Wall|||7100|Long strap, three dials, permanent summer time.|watch;chrono
+091|~ 360 Camera|gadget|set:Photo Pros;salv:circuit2+glass1|||4600|Sees everything, including the polenta behind you.|cam360;ball
+092|~ Lighter|tool|spark:1;set:Spark Club|||3000|Lights sparklers and campfires. Shaped like a glazed ring.|lighter;clip
+093|~ Hacking Tablet|tool|hack:1|||5200|Skips one symbol of a heist terminal. Battery almost empty.|tablet;low
+094|~ Hacking Tablet (Charged)|tool|hack:2|||7400|Fully charged. Skips two symbols of a heist terminal.|tablet;full
+095|~ Pocket Multitool|tool|salvbonus:10|||12000|Carry it to get ten percent more material from salvage.|multitool;gold
+096|~ Collection Table|kit|kit:collection1;buy:90000/40000@3|||40000|Pack complete sets into display crates worth far more.|table;collection
+097|~ CollectiToy One|collectible|set:CollectiToys|||1400|First figure of five: the tomcat with the drip.|figure;cat
+098|~ CollectiToy Two|collectible|set:CollectiToys|||1500|Second figure: a banana the size of a building.|figure;zilla
+099|~ CollectiToy Three|collectible|set:CollectiToys|||4200|Third figure: Mister Ping and his paddle.|figure;ping
+100|~ CollectiToy Four|collectible|set:CollectiToys|||4800|Fourth figure: royal, rizzy and slightly tilted.|figure;king

@@ -1,0 +1,25 @@
+176|~ Planter Table|kit|kit:farm2;buy:40000/15000@2|||15000|Common Grow Station with drip trays and one glitching sprout.|farm;table
+177|~ Earrings|valuable|set:Crunch Avenue|||1500|Coconut shell hoops with a satisfying crack.|earrings;hoop
+178|~ Necklace|valuable|set:Crunch Avenue|||2200|Row of polished croc teeth, all smiles.|necklace;teeth
+179|~ Ring|valuable|set:Crunch Avenue|||4800|Backstreet rose cut. Romance level: subway platform.|ring;rose
+180|~ Cleaning Kit|consumable|repair:weapon50;buy:15000/2600@2|||2600|Rods, brushes and salsa solvent. Restores half of a weapon's condition.|carekit;case1
+181|~ Slide Polish|consumable|repair:weapon15;buy:0/500@1||5|500|Small tin that keeps moving parts smooth.|polish;tin
+182|~ Gyroscope|material|salv:circuit1+steel1|||1400|Spins until you solve your problems. Useful in calibration parts.|gyro;rings
+183|~ Mirror Dice|part|car:dice;cosmetic:car|||850|Watermelon dice for the rear mirror. Pure style.|dice;fuzzy
+184|~ Forest Cordial|snack|stam:20;set:Corner Juice||2|1350|Pine and burger. Somehow works.|bottle;forest
+185|~ Signed Legend Card|collectible|set:Street Legends|||58000|Exotic signed print of Uncle Buff. One flex, one signature.|tcard;signed
+186|~ Harris-500 Mk I|weapon|wpn:Harris-500/1;buy:250000/60000@5|||60000|Pump shotgun with a laser-milk stripe. Short range, huge hit.|gun;harris;mk1
+187|~ Harris-500 Mk II|weapon|wpn:Harris-500/2;up:SS186|||88000|Rubber pad and tighter spread.|gun;harris;mk2
+188|~ Harris-500 Mk III|weapon|wpn:Harris-500/3;up:SS187|||125000|Side shell carrier and a ribbed barrel.|gun;harris;mk3
+189|~ Mint Leaves|snack|stam:10;set:Mint Garden||10|800|Fresh garden mint, approved by capybaras.|leafbag;loose
+190|~ Mint Leaves, Fine|snack|stam:20;set:Mint Garden||10|2900|Hand-picked tips with a purple ribbon.|leafbag;fine
+191|~ Mint Leaves, Royal|snack|stam:35;set:Mint Garden||10|8300|Spa-grade harvest in a golden pouch.|leafbag;royal
+192|~ Graphics Card|gadget|salv:circuit3|||2700|Renders broccoli in stunning detail.|gpu;single
+193|~ Heavy Vest|gear|armor:75;legacy|||70000|Older loot vest with 75 armor and slipper-soft lining.|vest;heavy
+194|~ Comic Book|collectible|set:Rizz Comics|||1400|Issue two: Turbo Kitty steals the finish line.|comic;race
+195|~ Helipad|kit|kit:helipad;buy:1500000/420000@5|||420000|Landing pad with lights. Required to store a helicopter.|helipad;round
+196|~ Engine Computer III|part|car:ecu3;salv:circuit4|||14800|Stage 3 tuning for supercars. Sharp, sweet, slightly wild.|ecu;t3
+197|~ Precision Cooker|kit|kit:stove3;buy:500000/120000@7|||120000|Top kitchen module. Snacks from it last twice as long.|stove;precision
+198|~ Hybrid Laptop|gadget|salv:circuit3+glass1|||5100|Tablet or laptop, depending on the mood of the ghost inside.|laptop;hybrid
+199|~ Evidence Pass V|key|key:evidence|||46000|Opens the inner evidence cage at the police station. Used up.|idcard;five
+200|~ Evidence Pass IV|key|key:evidence|||44000|Opens one sealed evidence locker at the police station. Used up.|idcard;four

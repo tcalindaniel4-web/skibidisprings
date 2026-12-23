@@ -1,0 +1,25 @@
+026|~ AP-Scalar Mk II|weapon|wpn:AP-Scalar/2;up:SS025|||150000|Compensator and better grip keep the frosting on target.|gun;scalar;mk2
+027|~ AP-Scalar Mk III|weapon|wpn:AP-Scalar/3;up:SS026|||210000|Drum magazine and a tuned trigger. The full donut.|gun;scalar;mk3
+028|~ Patrol Vest|gear|armor:50;legacy|||15000|Older loot vest with 50 armor. Still wearable, no longer sold.|vest;patrol
+029|~ Rifle Rounds|ammo|ammo:rifle;buy:0/400@1||10|400|Box of 30 rounds for the AK-47, M4 and other rifles.|ammo;rifle
+030|~ Magazine|collectible|set:Newsstand Five|||1300|Cover story: an NPC lemon finally picks a side quest.|magazine;lemon
+031|~ Playing Cards|collectible|set:Casino Decks|||3400|Every king wears a cat chain. Part of the Casino Decks.|deck;black
+032|~ Range Watch|valuable|set:Watch Wall|||6200|Tells the time, the wind and the nearest banana.|watch;range
+033|~ Range Computer|gadget|salv:circuit3|||4400|Pocket ballistic computer that mostly calculates ping.|calc;range
+034|~ Counting Desk|kit|kit:counting1;buy:0/6000@1|||6000|Starter Counting Station. Turns exposed Dirty Cash into counted stacks.|counter;t1
+035|~ Professional Counter|kit|kit:counting3;buy:260000/90000@5|||90000|Mid-tier Counting Station with twin rollers and a smaller fee.|counter;t2
+036|~ Empire Counter|kit|kit:counting6;buy:9000000/3000000@10|||3000000|Top Counting Station. Counts 50 million in a single batch.|counter;t3
+037|~ Wire Roll|kit|kit:fence1;buy:0/900@1||4|900|Starter perimeter: ten segments of springy wire.|fence;wire
+038|~ Basic Care Kit|consumable|repair:weapon25;buy:0/800@1|||800|Cloth, brush and carrot oil. Restores a quarter of a weapon's condition.|carekit;t1
+039|~ Exotic Vest|gear|armor:100;legacy|||160000|Rare city drop with 100 armor. Hums when you sprint.|vest;exotic
+040|~ Headphones|gadget|salv:circuit2+powercell1|||12500|Picks up free Wi-Fi from any fruit within ten metres.|phones;wifi
+041|~ Bench Vise|part|bench:grip;salv:steel3|||14500|Workshop fixture. Required on the workbench for Mk III upgrades.|vise;heavy
+042|~ Mystery Egg|collectible|set:Attic Finds|||72000|Nobody knows what hatches. Exotic centrepiece for a display.|egg;cracked
+043|~ Binoculars|tool|scan:120|||1500|Marks alarm boxes and exits you can see within 120 studs.|binoc;small
+044|~ Dockside Juice|snack|stam:20;set:Corner Juice||2|1200|Grape juice smuggled in by very serious penguins.|bottle;pirate
+045|~ Pressure Monitor|gadget|salv:circuit2;lab:1|||4100|Arm cuff that reads calm, nervous or potato.|medical;cuff
+046|~ Bolt Cutter|tool|cut:fence;buy:9000/3200@1|||3200|Opens one wire or timber fence segment during a raid. Used up on success.|cutter;red
+047|~ Power Cutter|tool|cut:gate;buy:220000/38000@6|||38000|Motorised cutter for one steel segment or a powered gate. One use.|cutter;power
+048|~ Rookie Card|collectible|set:Street Legends|||3300|AFK Boss, rookie season. Slept through every match.|tcard;shades
+049|~ Brake Rotor|part|car:brakes1;salv:steel2|||1800|Street brakes. Fits hatchbacks, sedans and vans.|rotor;plain
+050|~ Brick Stack|material|mat:brick4||10|240|Four bricks with a coconut crunch. Used in houses and walls.|brick;stack

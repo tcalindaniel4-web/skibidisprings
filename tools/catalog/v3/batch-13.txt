@@ -1,0 +1,25 @@
+301|~ Omega Fizz|snack|stam:20;set:Corner Juice||2|1300|Bends the arm before the first sip.|bottle;can
+302|~ Omega Headphones|gadget|salv:circuit2+alloy1|||4700|Noise cancelling so good that the boss never came back.|phones;omega
+303|~ Magazine|collectible|set:Newsstand Five|||9600|Pearl-print anniversary issue with a glitched kitten.|magazine;pearl
+304|~ Eye Scanner|gadget|salv:circuit1;lab:1|||1500|Checks whether you can see coconuts. You can.|medical;scope
+305|~ ORDR-12 Mk I|weapon|wpn:ORDR-12/1;legacy|||38000|Lever shotgun with a crocodile smile.|gun;ordr;mk1
+306|~ ORDR-12 Mk II|weapon|wpn:ORDR-12/2;up:SS305|||52000|Wide loop lever and tighter chokes.|gun;ordr;mk2
+307|~ ORDR-12 Mk III|weapon|wpn:ORDR-12/3;up:SS306|||74000|Quad loader and a toothy barrel shroud.|gun;ordr;mk3
+308|~ Rose Phone|gadget|salv:circuit2+glass1|||4200|Every notification is a compliment.|phone;rose
+309|~ Relief Tablets|consumable|heal:25/3;buy:3000/450@1||5|900|Two minty tablets. Restores 25 health.|pills;strip
+310|~ Relief Tablets Plus|consumable|heal:50/3||5|2700|Purple strip. Restores 50 health.|pills;plus
+311|~ Souvenir Print|collectible|set:Puffy Gallery|||650|A copy of a copy of a puffy sunset. The museum shop sold thousands.|painting;print
+312|~ Rolled Canvas|collectible|set:Puffy Gallery|||2600|Unsigned sketch in a cardboard tube.|painting;tube
+313|~ Oil Painting|collectible|set:Puffy Gallery|||9800|Original oil of the Toxic Puff at dawn.|painting;oil
+314|~ Masterpiece|collectible|set:Puffy Gallery|||31000|The museum has been looking for this one.|painting;gold
+315|~ Steel Watch|valuable|set:Watch Wall|||2300|Runs slightly late, arrives in style.|watch;steel
+316|~ Station Laptop|gadget|salv:circuit4+glass1|||11600|Old police station laptop. Wiped clean, still smells of melon.|laptop;police
+317|~ PDW90 Mk I|weapon|wpn:PDW90/1;legacy|||28000|Futuristic SMG with a see-through burger magazine.|gun;pdw;mk1
+318|~ PDW90 Mk II|weapon|wpn:PDW90/2;up:SS317|||39000|Better sight and a chilled barrel.|gun;pdw;mk2
+319|~ PDW90 Mk III|weapon|wpn:PDW90/3;up:SS318|||55000|Double stack, zero recoil drama.|gun;pdw;mk3
+320|~ Gym Watch|valuable|set:Watch Wall|||2100|Counts reps, not hours.|watch;sport
+321|~ Diver Necklace|valuable|set:Harbor Luxe|||17000|Laser-cut pendant that glows under water.|necklace;pendant
+322|~ Diver Watch|valuable|set:Harbor Luxe|||7600|Good to 300 metres or one long capybara bath.|watch;diver
+323|~ Light Rounds|ammo|ammo:light;buy:0/150@0||10|150|Box of 30 rounds for pistols. SMGs accept them too.|ammo;light
+324|~ Bobblehead|collectible|set:Attic Finds|||10900|Nods at every plan you make. Terrible adviser.|bobble;dog
+325|~ Plasma Cutter|tool|cut:cargo;buy:900000/140000@7|||140000|Opens one sealed armored cargo unit in seconds. One use.|cutter;plasma

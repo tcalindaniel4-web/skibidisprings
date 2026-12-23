@@ -1,0 +1,25 @@
+SS626|Police|Uncommon|Shift Badge • Officer|entitlement|police:rank1|1x1|1|0|Issued for one SSPD shift. Returned when the shift ends.|badge;officer
+SS627|Police|Epic|Shift Badge • Sergeant|entitlement|police:rank2|1x1|1|0|Issued to experienced officers for one shift.|badge;shiftsergeant
+SS628|Police|Legendary|Shift Badge • Captain|entitlement|police:rank3|1x1|1|0|Issued to the officer who leads the district shift.|badge;captain
+SS629|Police|Uncommon|Evidence Bag|record|evid:1|1x1|5|0|Holds one recovered item until it is logged at the station.|evidencebag;clear
+SS630|Police|Uncommon|Traffic Cone Set|tool|police:cones|1x2|1|900|Three cones for a safe checkpoint. Duty equipment.|cone;stack
+SS631|Police|Epic|Recon Drone|tool|police:drone|2x2|1|24000|Marks active alarms for two minutes. Duty equipment.|drone;quad
+SS632|Heist|Legendary|Bank Vault Card|key|key:bankvault|1x1|1|0|Heist card for the bank vault corridor. Leaves your bag when the heist ends.|keycard;vault
+SS633|Heist|Epic|Power Room Fuse Link|key|key:bankpower|1x1|1|0|Restores the bank service lift during the heist.|fuse;link
+SS634|Heist|Legendary|Museum Security Pass|key|key:museum|1x1|1|0|Opens the control room of the Art Museum during a heist.|idcard;museum
+SS635|Heist|Exotic|Gold Bar • Royal Rizz|valuable|set:Vault Bullion|2x1|3|42000|Stamped bullion from a metal cage or the bank vault.|goldbar;crown
+SS636|Heist|Legendary|Silver Bar • Sigma Lager|valuable|set:Vault Bullion|2x1|3|14000|Heavy silver bar with a vault number.|goldbar;silver
+SS637|Collection|Exotic|Banana Pharaoh|collectible|set:Cage Royals|2x2|1|96000|Golden banana in a tiny sarcophagus. Found only in metal cages.|relic;pharaoh
+SS638|Collection|Exotic|Capybara Crown|collectible|set:Cage Royals|2x1|1|118000|Crown sized for a very calm king. Found only in metal cages.|relic;crown
+SS639|Collection|Exotic|Tralali Pearl Shell|collectible|set:Cage Royals|1x1|1|84000|Singing pearl in a turquoise shell. Found only in metal cages.|relic;shell
+SS640|Collection|Exotic|Brainrot Hourglass|collectible|set:Cage Royals|1x2|1|132000|The sand runs upward. Nobody knows why.|relic;hourglass
+SS641|Medical|Uncommon|Field Dressing Bag • Tomcat|consumable|heal:50/4;buy:9000/900@1|2x1|3|900|Compact first aid. Restores 50 health over four seconds.|medkit;green
+SS642|Snacks|Common|Berry Soda|snack|stam:15|1x1|5|120|Cold and fizzy, straight from somebody's fridge.|bottle;berry
+SS643|Snacks|Uncommon|Banana Boost|snack|stam:45;buy:4000/900@1|1x1|3|900|Crafted snack. Restores 45 stamina and makes you hum.|bottle;boost
+SS644|Contracts|Uncommon|Contract Slip • Fence|record|job:fence|1x1|1|0|Names one item the night receiver wants tonight.|paper;contract
+SS645|Contracts|Epic|Recovery Ticket|permit|ticket:recovery|1x1|10|0|Opens four Safe Patch cells for one lost bag.|ticket;recovery
+SS646|Contracts|Epic|Extra Contract Slot|entitlement|contracts:1;buy:0/45000@4|1x1||45000|Keeps one more daily contract open.|paper;plus
+SS647|Season|Legendary|Season Layout Plate|entitlement|season:layout|1x1|1|0|Season reward. Applies a seasonal style to one layout.|blueprint;season
+SS648|Season|Epic|Season Neon Pack|cosmetic|season:neon|1x1|1|0|Season reward. Three neon colours for signs and fences.|sign;pack
+SS649|Season|Legendary|Season Trophy|collectible|set:Season Trophies|2x2|1|0|Proof that you finished the season. Cannot be sold.|trophy;season
+SS650|Season|Exotic|Rebirth Crest|collectible|set:Rebirth Crests|2x2|1|0|Granted once per Rebirth. Cannot be sold or dropped.|crest;rebirth

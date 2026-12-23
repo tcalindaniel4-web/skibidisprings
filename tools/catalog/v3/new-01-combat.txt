@@ -1,0 +1,20 @@
+SS496|Arsenal|Epic|Long Rounds • Goose Feather|ammo|ammo:long;buy:60000/1500@7|1x1|10|1500|Box of 10 precision rounds for sniper rifles.|ammo;long
+SS497|Workshop|Uncommon|Receiver Kit • Carrot.exe|material|mat:receiver1;buy:0/2500@2|2x1|5|2500|Machined game part. Every Mk II upgrade needs one.|receiver;kit
+SS498|Workshop|Epic|Control Module • NPC Lemon|material|mat:control1;buy:60000/7500@3|1x1|10|7500|Recoil control chip. Mk III upgrades and powered gates need it.|chipmod;control
+SS499|Workshop|Legendary|Calibration Chip • Broccoli Boss|material|mat:calib1;buy:400000/26000@6|1x1|10|26000|Fine-tunes legendary gear. Salvaged from gyroscopes and pro electronics.|chipmod;calib
+SS500|Workshop|Uncommon|Fabric Roll • Fluffy Sigma|material|mat:fabric1;buy:0/500@1|2x1|5|500|Tough woven fabric for bags, nets and vests.|fabric;roll
+SS501|Workshop|Uncommon|Power Cell • Turbo Snail|material|mat:powercell1;buy:0/1200@1|1x1|10|1200|Rechargeable cell for gates, lamps and machines.|cell;small
+SS502|Equipment|Uncommon|Green Vest • Pingu Mafia|gear|armor:35;buy:6000/5000@1|2x2||5000|Street vest with 35 armor. First real protection you can buy.|vest;t1
+SS503|Equipment|Epic|Purple Vest • VIP Capybara|gear|armor:65;buy:40000/30000@3|2x2||30000|Carrier vest with 65 armor and calm vibes.|vest;t2
+SS504|Equipment|Legendary|Legendary Vest • King Donut|gear|armor:100;buy:180000/115000@5|2x2||115000|Full 100 armor with gold plates and a donut seal.|vest;t3
+SS505|Equipment|Uncommon|Armor Plate • Crunchy Coco|consumable|armorfix:25;buy:0/900@1|1x1|5|900|Seat it in a worn vest to restore 25 armor.|aplate;one
+SS506|Equipment|Epic|Ceramic Plate • Crunchy Coco|consumable|armorfix:60;buy:30000/3200@3|1x1|5|3200|Restores 60 armor of a worn vest.|aplate;two
+SS507|Medical|Common|Bandage • Tomcat|consumable|heal:25/5;buy:0/200@0|1x1|10|200|Wrap for small bruises. Restores 25 health over five seconds.|bandage;roll
+SS508|Medical|Epic|Revive Kit • Uncle Buff|consumable|revive:1;buy:30000/3500@2|2x1|2|3500|Gets a downed squad mate back up in half the time.|medkit;revive
+SS509|Tools|Uncommon|Skibidi Mask • Night Shift|gear|mask:1;buy:0/300@0|1x1||300|Heist mask of the city. Worn in the Mask slot.|mask;night
+SS510|Equipment|Uncommon|Safe Patch • Backstreet Rizz|entitlement|patch:2;buy:0/2500@1|1x1||2500|Adds two safe cells below your equipment. Bought once per cycle.|patch;zip
+SS511|Tools|Exotic|Exotic Decoder • Pixel Bubu|tool|decoder:20|2x1||950000|Removes 20 defense from one building. Major heists only.|decoder;t4
+SS512|Access|Exotic|Exotic Key • Cosmic Crown|key|key:exotic|1x1|1|88000|Opens one metal cage in a legendary vault. Used up when it opens.|exokey;cage
+SS513|Property|Exotic|Exotic Deed • Sun Crest|deed|deed:Exotic|2x2||1500000|The only deed accepted for Brainrot Empire, level 10.|deed;exotic
+SS514|Tools|Uncommon|Green Hinge Oil • Turbo Kitty|consumable|quiet:door|1x1|3|700|Opens one door without the squeak. Lasts one minute.|polish;oil
+SS515|Equipment|Epic|Cargo Straps • Bonbon Bison|tool|carry:10;buy:22000/6000@2|1x1||6000|Wear on your belt. Carry cargo ten percent faster.|straps;pair

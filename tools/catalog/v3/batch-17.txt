@@ -1,0 +1,25 @@
+401|~ Street Soda|snack|stam:20;set:Corner Juice||2|1250|Served at every corner of the old neighborhood.|bottle;soda
+402|~ Shade Blade|collectible|set:Show Blades|||61000|Exotic translucent display blade. Folds like a taco.|blade;ghost
+403|~ Sheriff Nesting Doll|collectible|set:Nesting Dolls|||900|Tiny hat, big puff.|nesting;sheriff
+404|~ Shotgun Shells|ammo|ammo:shell;buy:8000/600@4||10|600|Box of 16 shells for every shotgun.|ammo;shell
+405|~ Midnight Nesting Doll|collectible|set:Nesting Dolls|||11400|Costume-party melon with a skull mask. Rarest of the family.|nesting;skull
+406|~ Dragon Lighter|tool|spark:1;set:Spark Club|||9100|Tiny dragon that sneezes sparks.|lighter;dragon
+407|~ Small Parcel|collectible|set:Lost Parcels|||1300|Light, rattling and labelled "protein".|gift;small
+408|~ Timber House Kit|kit|kit:house2;buy:30000/25000@2|||25000|Second house stage. Real walls, one bedroom, one workstation.|house;cottage
+409|~ Nightstand|kit|kit:furniture0;buy:0/600@1|||600|Bedroom furniture pack with one honest drawer.|nightstand;one
+410|~ Small Rack|kit|kit:storage1;buy:0/1500@1|||1500|First shelf for the starter stash.|rack;small
+411|~ Small Safe|kit|kit:safe1;buy:26000/12000@3|||12000|Owner storage with 12 protected slots.|safe;small
+412|~ Security Cabinet Mini|kit|kit:cabinet1;buy:20000/8500@2|||8500|Small locked cabinet for one weapon and one vest.|cabinet;t1
+413|~ SMG Rounds|ammo|ammo:smg;buy:0/250@2||10|250|Box of 40 rounds for SMGs.|ammo;smg
+414|~ Smoke Popper|tool|throw:smoke;buy:35000/2500@3||3|2500|Colourful smoke that covers an exit for eight seconds.|popper;smoke
+415|~ Snap Lighter|tool|spark:1;set:Spark Club|||1000|Snaps open with a donut-shaped spark.|lighter;snap
+416|~ Trunk Organizer XL|part|car:trunk3;salv:fabric4|||14000|Adds six trunk slots to vans and armored vehicles.|trunkbag;triple
+417|~ Spark Plugs|part|car:service;salv:steel1|||900|Fresh set of four. Restores a car's smooth start.|plugs;set
+418|~ Special Collection Album|collectible|set:Display Albums|||5600|Holds the epic finds. Second of three Display Albums.|album;star
+419|Mini Meow • Sports Bag|gear|slots:24;buy:4000/4000@1|2x1||4000|Green sports bag with 24 slots. Two cells when stowed.|sportsbag;t1
+420|Giga Brrr • Sports Bag|gear|slots:30;buy:30000/22500@3|2x1||22500|Purple sports bag with 30 slots and side straps.|sportsbag;t2
+421|Supreme Rizz • Sports Bag|gear|slots:42;buy:140000/90000@5|2x1||90000|Legendary sports bag with 42 slots, armored base and gold zips.|sportsbag;t3
+422|~ SR-Reaper Mk I|weapon|wpn:SR-Reaper/1;buy:900000/200000@7|||200000|Bolt-action sniper rifle. One careful shot at a time.|gun;reaper;mk1
+423|~ SR-Reaper Mk II|weapon|wpn:SR-Reaper/2;up:SS422|||290000|Larger scope and a smoother bolt.|gun;reaper;mk2
+424|~ SR-Reaper Mk III|weapon|wpn:SR-Reaper/3;up:SS423|||410000|Carbon stock, muzzle brake and a drift-ready bipod.|gun;reaper;mk3
+425|~ Care Kit Plus|consumable|repair:weapon60|||3600|Pumpkin wax and a soft brush. Restores 60 percent of condition.|carekit;t2

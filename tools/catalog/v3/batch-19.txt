@@ -1,0 +1,25 @@
+451|~ Thermal Viewer|tool|scan:140|||4600|Shows warm engines and freshly used doors within 140 studs.|viewer;thermal
+452|~ Fruit Thermometer|gadget|salv:circuit1;lab:1|||1200|Perfect readings, if you are a kiwi.|medical;thermo
+453|~ Cargo Slot Kit|module|bench:slot1;buy:240000/70000@6|||70000|Cargo Bench upgrade. Adds one processing slot.|toolbox;one
+454|~ Cargo Slot Kit XL|module|bench:slot2;buy:2200000/600000@8|||600000|Cargo Bench upgrade. Adds two processing slots.|toolbox;two
+455|~ Topaz|valuable|set:Vault Stones|||16200|Warm golden stone with a hint of parmesan.|gemcase;pear
+456|~ Shelter Core|kit|kit:house1;buy:0/6500@1|||6500|Starter caravan shelter. Included for free with your first plot.|house;trailer
+457|~ Scrap Bundle|material|salv:steel1+alloy1||3|300|Bent metal, wires and one suspicious feather.|scrap;pile
+458|~ Potato Prodigy Card|collectible|set:Street Legends|||3700|Won the junior league while mashed.|tcard;prodigy
+459|~ Perfume Fresh|collectible|set:Scent Shelf|||1400|Mint, lime and a stretching salamander.|perfume;fresh
+460|~ Trunk Net|part|car:trunk1;salv:fabric1|||1700|Adds two trunk slots to small cars.|trunkbag;single
+461|~ Turbo Kit|part|car:turbo1;salv:alloy1+motor1|||4900|First-stage turbo. Whistles like a kitten.|turbo;kit
+462|~ Brick Phone|gadget|salv:circuit2+powercell1|||9300|Indestructible retro phone. Battery lasts until spring.|phone;brick
+463|~ Express Parcel|collectible|set:Lost Parcels|||1400|Tall express box. The crocodile already checked it.|gift;express
+464|~ Unique Collection Album|collectible|set:Display Albums|||15800|Holds the legendary finds. Last of three Display Albums.|album;crown
+465|~ Puzzle Drive|tool|hack:1|||8800|Toy game drive for the Sigma Exchange puzzle. Empty, skips one tile.|usb;empty
+466|~ Puzzle Drive (Loaded)|tool|hack:3|||14600|Loaded game drive. Skips three tiles of the Exchange puzzle.|usb;loaded
+467|~ School Laptop|gadget|salv:circuit2|||2000|Covered in stickers. One of them is still wet.|laptop;school
+468|~ UV Lamp|part|farm:lamp;salv:circuit3+glass2|||12500|Counts as three UV Lamp upgrade steps for a grow station.|uvlamp;bar
+469|~ Velvet Reserve|snack|stam:50;set:Royal Reserve|||11800|Velvet label, overpowered sweetness.|bottle;velvet
+470|~ Magazine|collectible|set:Newsstand Five|||4100|Loud issue about cold burgers.|magazine;riot
+471|~ Pouch|gadget|cosmetic:belt|||260|Plain belt pouch. Looks useful, holds your keys in spirit.|pouchbag;one
+472|~ Pouch Green|gadget|cosmetic:belt|||1100|Green belt pouch with a proper buckle.|pouchbag;two
+473|~ Pouch Purple|gadget|cosmetic:belt|||3400|Purple belt pouch with a hidden snack pocket.|pouchbag;three
+474|~ Pouch Gold|gadget|cosmetic:belt|||9900|Gold-trimmed belt pouch for the final look.|pouchbag;four
+475|~ Magazine|collectible|set:Newsstand Five|||1400|Lifestyle issue. Ten ways to froth.|magazine;life

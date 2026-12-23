@@ -1,0 +1,25 @@
+351|~ Racer Keychain|part|car:charm;cosmetic:car|||3300|A tiny goose that honks on hard braking.|keychain;goose
+352|~ Race Rotor|part|car:brakes2;salv:steel3|||5900|Drilled disc for sports cars and SUVs. Auntie approved.|rotor;drilled
+353|~ M4 Mk I|weapon|wpn:M4/1;buy:120000/35000@4|||35000|Precise mid-range rifle. Follows orders, a bit sour.|gun;m4;mk1
+354|~ M4 Mk II|weapon|wpn:M4/2;up:SS353|||62000|Angled grip and a crisp selector.|gun;m4;mk2
+355|~ M4 Mk III|weapon|wpn:M4/3;up:SS354|||98000|Free-floating barrel, optic and lemon-zest accents.|gun;m4;mk3
+356|~ Olive Lighter|tool|spark:1;set:Spark Club|||3200|Slim lighter with a tomcat signature.|lighter;slim
+357|~ Bead Necklace|valuable|set:Auntie's Vanity|||5400|Banana beads, somehow classy.|necklace;banana
+358|~ Master Care Kit|consumable|repair:weapon100|||9100|Restores a weapon to full condition. Mister Ping signs every tin.|carekit;t3
+359|~ Reinforced Clip|material|mat:fastener12||10|3000|Forged hook. Counts as twelve fastener sets.|carabiner;double
+360|~ Armored Rack|kit|kit:storage3;buy:900000/280000@6|||280000|Secure Warehouse module. Raiders can only reach half of it.|rack;armored
+361|~ Race Steering Rack|part|car:steer2;salv:steel3|||12900|Sharper steering for sports cars and supercars.|steer;race
+362|~ Graphics Card Pro|gadget|salv:circuit5|||6200|Three fans, all buzzing.|gpu;triple
+363|~ Robber Nesting Doll|collectible|set:Nesting Dolls|||1600|Masked kiwi. The smallest one is hiding.|nesting;robber
+364|~ Helicopter Papers|vehicle|car:SmallHeli|||240000|Exotic papers for a light helicopter. Needs a helipad and the research.|carcase;heli
+365|~ Purple Key 10|key|key:purple||3|6200|Opens one purple security room. Used up when the door unlocks.|roomkey;ten
+366|~ Purple Key 11|key|key:purple||3|6200|Security room key on a pesto-stained tag. Single use.|roomkey;eleven
+367|~ Purple Key 7|key|key:purple||3|6200|Lucky number, unlucky homeowner. Opens one purple room.|roomkey;seven
+368|~ Purple Key 4|key|key:purple||3|6200|Short key with a square bow. Opens one purple room.|roomkey;four
+369|~ Purple Key 2|key|key:purple||3|6200|Double-cut key for one purple security room.|roomkey;two
+370|~ Purple Key 3|key|key:purple||3|6200|Three teeth, one door, one use.|roomkey;three
+371|~ Purple Key 1|key|key:purple||3|6200|The original of the series. Opens one purple room.|roomkey;one
+372|~ Purple Key 12|key|key:purple||3|6200|Newest cut of the series. Opens one purple room.|roomkey;twelve
+373|~ Purple Key 5|key|key:purple||3|6200|Star-shaped bow. Opens one purple security room.|roomkey;five
+374|~ Purple Key 8|key|key:purple||3|6200|Round bow, long blade. Opens one purple room.|roomkey;eight
+375|~ Purple Key 9|key|key:purple||3|6200|Hangs on a leaf charm. Opens one purple room.|roomkey;nine

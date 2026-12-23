@@ -1,0 +1,25 @@
+201|~ Biscuit Dagger|collectible|set:Show Blades|||2100|Imperial display dagger. The scabbard is shortbread.|blade;imperial
+202|~ Engine Computer II|part|car:ecu2;salv:circuit3|||5600|Stage 2 tuning for vans, SUVs and sports cars.|ecu;t2
+203|~ Dew Condenser|kit|kit:irrigation;buy:900000/240000@6|||240000|Irrigation module. Ten percent faster growth for connected stations.|machine;condenser
+204|~ Race Intercooler|part|car:cool2;salv:alloy3|||13200|Keeps top speed longer. For sports cars and supercars.|cooler;race
+205|~ Race Turbo|part|car:turbo2;salv:alloy2+motor1|||15600|Big turbo, bigger flex. For sports cars and supercars.|turbo;race
+206|~ Motor|material|mat:motor1;buy:0/1900@2|||1900|Compact electric motor. Gates, conveyors and lifts need it.|motor;block
+207|~ Cold Locker I|kit|kit:cold1;buy:35000/14000@2|||14000|Insulated storage for jars and snacks.|cold;t1
+208|~ Cold Locker II|kit|kit:cold2;buy:320000/95000@5|||95000|Double shelves and a sprinting fan.|cold;t2
+209|~ Cold Locker III|kit|kit:cold3;buy:2400000/700000@8|||700000|Glass door, quiet compressor, premium chill.|cold;t3
+210|~ Sensor Tower|kit|kit:sensors;buy:700000/160000@6|||160000|Shows growth, stock and machine state of the whole base on one screen.|sensor;tower
+211|~ Perfume Orbit|collectible|set:Scent Shelf|||4400|Space sausage with a hint of vanilla.|perfume;orbit
+212|~ Vita Pen|consumable|heal:45/2;buy:40000/2600@3||3|2600|Pocket pen with fizzy vitamins. Quick 45 health.|pen;epic
+213|~ Vita Pen Gold|consumable|heal:80/2||3|8600|Golden pen. Quick 80 health and a soup rainbow.|pen;gold
+214|~ Intercooler|part|car:cool1;salv:alloy2|||4500|Cooler intake air for daily drivers.|cooler;street
+215|~ Travel Camera|gadget|set:Photo Pros;salv:circuit1+glass1|||1600|Zooms softly. Great with sunsets and pigeons.|camera;travel
+216|~ Hydraulic Jack|part|bench:wheels;salv:steel2|||4300|Lets you change wheels at home without the Service Lift.|jack;floor
+217|~ Signal Muffler|tool|quiet:alarm|||95000|Doubles the time to stop one burglary alarm. Exotic, single use.|jammer;box
+218|~ Jewelry Box|valuable|salv:timber1|||5800|Music box that plays the donut waltz. Something rattles inside.|jewelset;box
+219|~ Playing Cards|collectible|set:Casino Decks|||11800|Fifty-four gooses. No other suits.|deck;joker
+220|~ JP-7 Mk I|weapon|wpn:JP-7/1;legacy|||24000|Compact SMG. Every tenth round arrives fashionably late.|gun;jp7;mk1
+221|~ JP-7 Mk II|weapon|wpn:JP-7/2;up:SS220|||33000|Folding stock keeps the lag in check.|gun;jp7;mk2
+222|~ JP-7 Mk III|weapon|wpn:JP-7/3;up:SS221|||46000|Muffled barrel and zero buffering.|gun;jp7;mk3
+223|~ K9 Vest|gear|armor:75;legacy|||62000|Loot vest with 75 armor and a lemon squeaky toy.|vest;k9
+224|~ Comic Book|collectible|set:Rizz Comics|||4100|Issue four: the drip hits the sewer.|comic;drip
+225|~ Cola Gum|snack|stam:12;set:Gum Wall||5|460|Bubble size: skyscraper.|gum;cola

@@ -1,0 +1,22 @@
+SS516|Cargo|Common|Sealed Parcel • Tactical Taco|cargo|legal;job:courier|cargo||0|Sealed day-shift parcel. Belongs to the contract, never to your bag.|parcel;sealed
+SS517|Cargo|Uncommon|Fragile Parcel • Goose.exe|cargo|legal;job:courier|cargo||0|Handle with care. Pays more when it arrives unbumped.|parcel;fragile
+SS518|Cargo|Uncommon|Freight Pallet • Croco Loco|cargo|legal;job:freight|cargo||0|Strapped pallet for the harbor freight contract.|pallet;boxes
+SS519|Cargo|Common|Route Manifest • Mister Ping|record|legal;job:any|1x1|1|0|Lists the stops of your current contract. Leaves your bag when the job ends.|paper;route
+SS520|Cargo|Epic|Electronics Crate • Laser Milk|cargo|stolen;sealed:25000;process:75000/30|cargo||25000|Humming crate. Sell sealed at night or open it at a Cargo Bench.|crate;tech
+SS521|Cargo|Epic|Bank Bag • Royal Rizz|cargo|stolen;sealed:60000;process:180000/30|cargo||60000|Heavy sealed bag from the bank vault.|bankbag;tied
+SS522|Cargo|Legendary|Portable Safe • Bonbon Bison|cargo|stolen;sealed:100000;process:300000/60|cargo||100000|A safe with handles. Your knees will notice.|cargosafe;handles
+SS523|Cargo|Exotic|Golden Duck Statue|cargo|stolen;sealed:250000|cargo||250000|The museum's most famous duck. Sell only, never processed.|goldduck;base
+SS524|Cargo|Exotic|Luxury Safe • Penguin Crown|cargo|stolen;sealed:200000;process:600000/60|cargo||200000|Gold-trimmed safe from a hotel penthouse.|cargosafe;lux
+SS525|Cargo|Legendary|Museum Crate • Last Brain Cell|cargo|stolen;sealed:140000;process:360000/45|cargo||140000|Flat crate with a framed original inside.|crate;art
+SS526|Cargo|Common|Banana Sprout|cargo|farm:3/10/Common;buy:0/600@1|cargo||600|Friendly starter sprout. Three harvests, ten minutes each.|sprout;banana
+SS527|Cargo|Common|Cactus Cappuccino|cargo|farm:3/15/Common;buy:0/900@1|cargo||900|Hugs like a cactus, smells like coffee. Three harvests.|sprout;cactus
+SS528|Cargo|Uncommon|Tralali Bloom|cargo|farm:4/20/Uncommon|cargo||2600|Singing flower from the beach parks. Four harvests.|sprout;bloom
+SS529|Cargo|Epic|Cosmic Broccoli|cargo|farm:4/30/Epic|cargo||9500|Floats a little when nobody is watching. Four harvests.|sprout;broccoli
+SS530|Cargo|Legendary|Golden Mango|cargo|farm:5/45/Legendary|cargo||34000|Rooftop mango that glows at dusk. Five harvests.|sprout;mango
+SS531|Cargo|Exotic|Forbidden Melon|cargo|farm:5/60/Exotic|cargo||120000|Whispers dance moves at midnight. Five harvests.|sprout;melon
+SS532|Cargo|Common|Small Aura Battery|cargo|aura:1;buy:0/1500@4|cargo||1500|Entry battery for an Aura Factory. One orb.|battery;t1
+SS533|Cargo|Uncommon|Charged Aura Battery|cargo|aura:3|cargo||5200|Buzzing battery from parking levels and workshops. Three orbs.|battery;t2
+SS534|Cargo|Epic|Hyper Battery|cargo|aura:7|cargo||14000|Spins its own fan. Seven orbs.|battery;t3
+SS535|Cargo|Legendary|Sigma Battery|cargo|aura:16|cargo||39000|Sixteen orbs of quiet confidence.|battery;t4
+SS536|Cargo|Exotic|Golden Reactor|cargo|aura:40|cargo||110000|Forty orbs. Glows through walls, hides from nobody.|battery;t5
+SS537|Cargo|Exotic|Glitched Reactor|cargo|aura:34;mut:10|cargo||135000|Thirty-four orbs and ten extra points of mutation luck.|battery;t6

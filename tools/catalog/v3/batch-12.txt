@@ -1,0 +1,25 @@
+276|~ MC-10 Mk II|weapon|wpn:MC-10/2;up:SS275|||11000|Strap grip and a longer magazine.|gun;mc10;mk2
+277|~ MC-10 Mk III|weapon|wpn:MC-10/3;up:SS276|||18500|Quiet can and a taped double magazine.|gun;mc10;mk3
+278|~ Vitamins|consumable|heal:15/2||5|260|Chewy planets. Restores 15 health.|pills;jar
+279|~ Soup Tonic|consumable|heal:60/4;buy:16000/1700@2||3|2500|Warm tonic that restores 60 health while it changes colour.|ampoule;tonic
+280|~ Medium Vest|gear|armor:35;legacy|||5200|Older loot vest with 35 armor. Smells faintly of pond.|vest;medium
+281|~ Medium Parcel|collectible|set:Lost Parcels|||4100|Soft, square and suspiciously confident.|gift;medium
+282|~ Side Cabinet|kit|kit:furniture1;buy:0/1400@1|||1400|Living-room furniture pack with a dancing drawer.|nightstand;two
+283|~ Storage Rack|kit|kit:storage1b;buy:14000/6000@1|||6000|Medium shelf for the starter stash.|rack;medium
+284|~ Medium Safe|kit|kit:safe2;buy:520000/150000@6|||150000|Owner storage with 24 protected slots.|safe;medium
+285|~ Security Cabinet Plus|kit|kit:cabinet2;buy:300000/85000@5|||85000|Mid-size locked cabinet for gear.|cabinet;t2
+286|~ Earrings|valuable|set:Auntie's Vanity|||5100|They ring three seconds after you do.|earrings;bell
+287|~ Mesh Fence|kit|kit:fence1b;buy:6000/2200@1||4|2200|Tidy green mesh for gardens. Ten segments.|fence;mesh
+288|~ Steel Panel|kit|kit:fence3;buy:180000/52000@4||4|52000|Third perimeter kit. Ten heavy steel segments.|fence;steel
+289|~ Lab Microscope|part|farm:mutation;salv:glass2+circuit2|||78000|Exotic microscope. Shows the exact mutation odds of a sprout.|microscope;lab
+290|~ Mini Drill|tool|drill:1;buy:80000/12000@3||1|12000|Opens exactly one large safe, then it is spent. Useless on small safes and doors.|minidrill;clamp
+291|~ Compass|tool|scan:0|||1700|Always points to the nearest bridge checkpoint.|compass;brass
+292|~ Pro Binoculars|tool|scan:260|||9200|Marks exits and alarm boxes from 260 studs away.|binoc;pro
+293|~ Magazine|collectible|set:Newsstand Five|||3900|The minimalist issue. Every page is a carrot.|magazine;mono
+294|~ Gaming Headset|gadget|salv:circuit1+fabric1|||1900|Built-in mic, mostly buzzing.|phones;mic
+295|~ Titan Laptop|gadget|salv:circuit6+powercell2|||69000|Exotic workstation. Runs on fruit and pure confidence.|laptop;titan
+296|~ Mystic Deck|collectible|set:Casino Decks|||3900|Fortune cards that always predict pasta.|deck;mystic
+297|~ Nightfall Blade|collectible|set:Show Blades|||13800|Midnight-blue display blade with a basil edge.|blade;crescent
+298|~ Moon Watch|valuable|set:Watch Wall|||6600|Shows moon phases and nap times.|watch;moon
+299|~ Bubble Pipe Gum|snack|stam:25;set:Gum Wall|||3100|Collector tin of bubble-gum pipes.|gumtin;pipe
+300|~ Pocket Flask Juice|snack|stam:30;set:Corner Juice||2|3500|Warm potato cider in an antique flask.|bottle;flask

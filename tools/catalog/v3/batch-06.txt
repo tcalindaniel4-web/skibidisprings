@@ -1,0 +1,25 @@
+126|~ Comic Book|collectible|set:Rizz Comics|||4300|Issue six: Uncle Buff bench-presses the internet.|comic;buff
+127|~ DP-9 Mk I|weapon|wpn:DP-9/1;legacy|||3400|Light nine-round sidearm with a milky white slide.|gun;dp9;mk1
+128|~ DP-9 Mk II|weapon|wpn:DP-9/2;legacy|||5200|Threaded barrel and a pasteurised trigger pull.|gun;dp9;mk2
+129|~ Workshop Drill|part|bench:drill;salv:motor2+powercell1|||13800|Bench drill for the armory. It does not open safes.|drill;press
+130|~ Legendary Rifle Mk I|weapon|wpn:DRM-14/1;buy:600000/150000@6|||150000|Heavy marksman rifle that eats its vegetables. Hits hard, fires slowly.|gun;drm;mk1
+131|~ Legendary Rifle Mk II|weapon|wpn:DRM-14/2;up:SS130|||230000|Bipod grip and a stalk-smooth bolt.|gun;drm;mk2
+132|~ Legendary Rifle Mk III|weapon|wpn:DRM-14/3;up:SS131|||340000|Calibrated barrel and a crowned scope. The whole garden.|gun;drm;mk3
+133|~ Drone Remote|gadget|salv:circuit3+powercell1|||11800|Two sticks, one slipper-shaped antenna. Pairs with police drones on SSPD duty.|remote;drone
+134|~ Studio Headphones|gadget|salv:circuit2+fabric1|||4000|Purrs softly between tracks.|phones;studio
+135|~ Perfume Gold|collectible|set:Scent Shelf|||12800|The luxury bottle of the shelf. Notes of sunbeam and nap.|perfume;crown
+136|~ Detail Sander|part|bench:finish;salv:motor1|||1300|Small workbench tool that restores vehicle paint faster.|sander;palm
+137|~ Champion Card|collectible|set:Street Legends|||11200|Foil print from the year the donut won everything.|tcard;foil
+138|~ Night Juice|snack|stam:30;set:Corner Juice||2|3700|Dark berry juice that glows in eight bits.|bottle;moon
+139|~ Engine Computer I|part|car:ecu1;salv:circuit2|||2400|Stage 1 tuning chip. Better throttle for hatchbacks and sedans.|ecu;t1
+140|~ Shock Wire|kit|kit:fence2b;buy:260000/42000@5||4|42000|Perimeter upgrade that briefly slows whoever climbs it.|fence;electric
+141|~ Green Fuse|tool|fuse:1;buy:10000/3500@1|||3500|Adds 1 defense to one wall, door or building socket.|fuse;t1
+142|~ Epic Fuse|tool|fuse:5;buy:2500000/350000@7|||350000|Adds 5 defense to one socket. Hums in tune.|fuse;t3
+143|~ Exotic Fuse|tool|fuse:20|||900000|Adds 20 defense to one socket. Found only in major heists.|fuse;t4
+144|~ Rare Fuse|tool|fuse:3;buy:250000/45000@4|||45000|Adds 3 defense to one socket.|fuse;t2
+145|~ Circuit Board|material|mat:circuit1;buy:0/650@1||20|650|The green heart of every machine, with skid marks.|circuit;board
+146|~ Emerald|valuable|set:Vault Stones|||18500|Pumpkin-vine green. One of the five Vault Stones.|gemcase;step
+147|~ Studio Camera|gadget|set:Photo Pros;salv:circuit1+glass1|||1700|Sharp portrait camera that only knows one pose: flex.|camera;flash
+148|~ Festival Permit|record|office:200|||600|Expired street festival permit. The Title Office pays a small fee for old paperwork.|paper;stamp
+149|~ Case File|record|evid:1|||550|Evidence folder. Police can log it for XP, others can sell it.|folder;evidence
+150|~ Prototype Tool|part|bench:mk3;salv:alloy2+circuit2|||16200|One-off adapter that saves one Calibration Chip on a Mk III upgrade.|adapter;proto

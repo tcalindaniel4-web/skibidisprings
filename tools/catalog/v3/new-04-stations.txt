@@ -1,0 +1,20 @@
+SS566|Finance|Common|Loose Cash • Coco Cash|cash|dirty:250|1x1|10|250|Dirty notes from a drawer. Money Launder turns them into real money.|cash;loose
+SS567|Finance|Uncommon|Cash Bundle • Coco Cash|cash|dirty:2500|1x1|10|2500|Banded dirty bills. Lost on death, safe once counted.|cash;band
+SS568|Finance|Legendary|Vault Cash Block • Coco Cash|cash|dirty:25000|2x1|4|25000|Shrink-wrapped block straight from the bank vault.|cash;block
+SS569|Finance|Uncommon|Counting Desk II|kit|kit:counting2;buy:60000/25000@3|kit||25000|Counts 200,000 per hour at a 22 percent fee.|counter;t2
+SS570|Finance|Legendary|Counting Room IV|kit|kit:counting4;buy:1000000/350000@7|kit||350000|Counts one million per hour at an 18 percent fee.|counter;t4
+SS571|Finance|Legendary|Counting Room V|kit|kit:counting5;buy:3500000/1200000@9|kit||1200000|Counts 2.5 million per hour at a 16 percent fee.|counter;t5
+SS572|Finance|Uncommon|Counting Speed Module|module|counting:speed;buy:90000/30000@4|1x1||30000|Counting Desk module. Fifteen percent faster batches.|chipmod;speed
+SS573|Finance|Epic|Counting Capacity Module|module|counting:capacity;buy:240000/70000@5|1x1||70000|Counting Desk module. Half again as much cash per batch.|chipmod;capacity
+SS574|Finance|Legendary|Counting Efficiency Module|module|counting:efficiency;buy:1600000/450000@8|1x1||450000|Counting Desk module. Lowers the fee by one point.|chipmod;efficiency
+SS575|Finance|Uncommon|Counting Storage Module|module|counting:storage;buy:75000/24000@4|1x1||24000|Counting Desk module. A second batch waits in line.|chipmod;storage
+SS576|Finance|Epic|Silent Motor|module|counting:silent;buy:320000/90000@5|2x1||90000|Counting Desk module. Nobody hears the bills fly.|motor;silent
+SS577|Finance|Epic|Backup Power|module|counting:power;buy:420000/120000@6|2x2||120000|Keeps every station running during a blackout.|battery;backup
+SS578|Finance|Epic|Station Shield|module|counting:security;buy:520000/140000@6|2x1||140000|Raiders need twice as long at the protected station.|shieldmod;plate
+SS579|Finance|Legendary|Compliance Kit|module|utility:insurance;buy:2600000/600000@8|2x2||600000|Insurance desk. Refunds ten percent of raided goods once a day.|folder;seal
+SS580|Collection|Uncommon|Display Shelf|kit|kit:collection1b;buy:36000/14000@2|kit||14000|Wall shelf with warm light for single finds.|rack;display
+SS581|Collection|Epic|Moonlit Display Case|kit|kit:collection3;buy:1300000/350000@7|kit||350000|Silver-lit case for the rarest finds of the season.|table;moon
+SS582|Collection|Legendary|Vault Gallery|kit|kit:collection4;buy:8000000/2500000@9|kit||2500000|Walk-in gallery with ten lit pedestals.|table;gallery
+SS583|Collection|Epic|Mannequin Stand|kit|kit:mannequin;buy:45000/18000@3|kit||18000|Shows a full outfit, vest, mask and bag.|mannequin;stand
+SS584|Collection|Epic|Trophy Plinth|kit|kit:trophy;buy:90000/30000@4|kit||30000|Marble plinth for a statue or an award.|plinth;marble
+SS585|Collection|Uncommon|Wall Frame Set|kit|kit:frames;buy:16000/6000@2|kit||6000|Three frames for prints, paintings and permits.|painting;frames

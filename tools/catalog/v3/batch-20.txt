@@ -1,0 +1,20 @@
+476|~ Spa Drops|material|lab:1;essence:1||5|1900|Relaxing spa drops for potion recipes. Hot tub not included.|vial;dropper
+477|~ Rare Extract|material|lab:2;essence:3||5|4600|Bright green extract. A strong Fusion catalyst.|vial;flask
+478|~ Slipper Tonic Vial|consumable|heal:35/3||5|1300|Rare soothing tonic. Restores 35 health.|vial;stopper
+479|~ Power Drops|consumable|stam:40||5|1100|Vitamin drops with a racing stripe. Restores stamina.|vial;sport
+480|~ Shield Vial|consumable|armorfix:15||5|1500|Bubble tonic that repairs 15 points of a worn vest.|vial;shield
+481|~ Vitamin E|consumable|heal:20/2||5|900|Soft golden capsules. Restores 20 health.|pills;capsule
+482|~ Vulture-50 Mk I|weapon|wpn:Vulture-50/1;legacy|||92000|Huge legendary pistol with a tiny donut charm.|gun;vulture;mk1
+483|~ Vulture-50 Mk II|weapon|wpn:Vulture-50/2;up:SS482|||130000|Ported barrel and a golden trigger.|gun;vulture;mk2
+484|~ Service Hangar|kit|kit:hangar;buy:9000000/2600000@9|||2600000|Largest garage stage. Holds trucks and helicopters.|house;hangar
+485|~ Water Pump|part|farm:water;salv:motor1+steel1|||4400|Counts as one irrigation step. Pumps coconut-fresh water.|pump;water
+486|~ Weapon Parts|material|mat:weapon1;buy:0/900@1||20|900|Springs, pins and screws for every weapon upgrade.|wparts;set
+487|~ Wish Ring|valuable|set:Harbor Luxe|||76000|Exotic ring. Wishes are processed within three to five business days.|ring;wish
+488|~ Carved Figure|collectible|set:Old Idols|||1500|Hand-carved banana rider, mid-drift.|totem;rider
+489|~ Carved Totem|collectible|set:Old Idols|||1700|Three pumpkin faces, all asleep.|totem;faces
+490|~ Workshop Hall|kit|kit:workshop;buy:360000/110000@4|||110000|Home for benches, printers and your best tools.|house;workshop
+491|~ Tower Console|gadget|salv:circuit2|||2800|Tall console that hums like tapioca.|console;tower
+492|~ VR Set|gadget|salv:circuit4+glass2|||11200|Goggles and one very sweaty strap.|vr;goggles
+493|~ Yacht Key|key|key:yacht|||98000|Exotic key on a floating cork. Opens one captain's locker at the marina.|yachtkey;float
+494|~ Comet Gum|snack|stam:25;set:Gum Wall||5|2700|Fizzes like re-entry.|gum;comet
+495|~ Arcade Console|gadget|salv:circuit3|||5000|Colour-cycling console with built-in soup timer.|console;arcade

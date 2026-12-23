@@ -1,0 +1,25 @@
+151|~ Ventilator|part|farm:air1;salv:motor1|||1700|Keeps a farm bed cool. Basic grow speed helper before the UV Lamp.|fan;stand
+152|~ Timber Panel|kit|kit:fence2;buy:12000/4500@2||4|4500|Second perimeter kit. Ten painted picket segments.|fence;picket
+153|~ Field Ration|snack|stam:35|||2200|A full meal in a pouch. Contains suspicious feathers.|ration;pouch
+154|~ Range Cooker|kit|kit:stove2;buy:45000/16000@4|||16000|Kitchen module. Cooks three snacks at a time.|stove;range
+155|~ Sunset Nectar|snack|stam:20;set:Corner Juice||2|1500|Tropical nectar that insists on dancing.|bottle;tall
+156|~ First Aid Cabinet|kit|kit:medstation;buy:18000/7000@2|||7000|Medical station for your base. Heals slowly and stores supplies.|cabinet;medical
+157|~ Flash Popper|tool|throw:flash;buy:60000/3500@4||3|3500|Bright confetti flash that briefly dazzles nearby players.|popper;flash
+158|~ Perfume Dot|collectible|set:Scent Shelf|||1500|Smells like a clean desktop. Honk.exe has stopped responding.|perfume;pixel
+159|~ Flip Phone|gadget|salv:circuit2|||3700|Snaps shut loudly. Auntie Lag answers three minutes later.|phone;flip
+160|~ Soft Cuffs|tool|cosmetic:cuffs;salv:steel1|||3900|Fluffy costume cuffs. Not police equipment.|cuffs;soft
+161|~ Confetti Bomb|tool|throw:confetti||3|8800|Loud, harmless and very colourful. Great for celebrations.|popper;round
+162|~ Bargain Figurine|collectible|set:Attic Finds|||420|Hand-painted, slightly melted, deeply loved.|bust;banana
+163|~ Tuner Coupe Papers|vehicle|car:Hatchback|||9000|Ownership papers for a light coupe. Redeem once the class is researched.|carcase;coupe
+164|~ Cube Console|gadget|salv:circuit3|||4900|Royal gaming cube. The throne controller is missing.|console;cube
+165|~ Slim Phone|gadget|salv:circuit1+glass1|||1900|So thin it needs a moustache to be found.|phone;slim
+166|~ Fog Popper|tool|throw:fog;buy:120000/6000@5||3|6000|Orange carrot fog that hides a doorway for ten seconds.|popper;fog
+167|~ Glass Cutter|tool|cut:glass;buy:150000/22000@5|||22000|Opens one display case without breaking it. One use, no alarm noise.|cutter;glass
+168|~ Pulse Meter|gadget|salv:circuit1;lab:1|||3400|Finger scanner that sometimes returns a Wi-Fi password.|medical;meter
+169|~ Gold Bar|valuable|set:Vault Bullion|||26000|Al dente on the outside, solid gold inside.|goldbar;pasta
+170|~ Golden Cat|collectible|set:Old Idols|||6900|Waves one paw and somehow wins every argument.|statue;cat
+171|~ Golden Record|collectible|set:Gold Records|||64000|Three hours of galactic purring, certified gold.|record;gold
+172|~ Jaguar Reserve|snack|stam:50;set:Royal Reserve|||12500|Golden bottle kept in the penguin mafia's coolest cellar.|bottle;jaguar
+173|~ Retro Toaster|material|salv:alloy1+motor1|||520|Still toasts potatoes. Contains a motor and good metal.|toaster;retro
+174|~ Party Rocket Shell|collectible|set:Spark Club|||9900|Empty firework shell from the harbour show. Display only.|rocketshell;big
+175|~ Grow Tent|kit|kit:farm3;buy:600000/200000@5|||200000|Rare Grow Station. Supports sprouts up to Rare.|farm;tent

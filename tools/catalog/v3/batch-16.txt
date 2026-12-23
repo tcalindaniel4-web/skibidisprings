@@ -1,0 +1,25 @@
+376|~ Legendary Key 6|key|key:legendary||2|24000|Opens one private vault door. Each large safe inside still needs its own Mini Drill.|roomkey;crown6
+377|~ Legendary Key 13|key|key:legendary||2|24000|The feared thirteenth cut. Opens one private vault door, once.|roomkey;crown13
+378|~ Rose Juice|snack|stam:30;set:Corner Juice||2|3600|Rose petals floating in zero gravity.|bottle;rose
+379|~ Sports Sedan Papers|vehicle|car:SportsCar|||52000|Ownership papers for a fast sedan, chilled and formal.|carcase;sedan
+380|~ Grand Tourer Papers|vehicle|car:SportsCar|||79000|Ownership papers for a grand tourer with potato-leather seats.|carcase;gt
+381|~ Hood Emblem|part|car:emblem;cosmetic:car|||9700|Chrome salamander for the hood. Cosmetic only.|emblem;wing
+382|~ Ruby|valuable|set:Vault Stones|||17800|Deep red and permanently away from keyboard.|gemcase;oval
+383|~ Green Key 11|key|key:green||5|1300|Opens one small home safe. Used up when it opens.|safekey;eleven
+384|~ Green Key 6|key|key:green||5|1300|Slim key with a glitchy whisker. One small safe, one use.|safekey;six
+385|~ Green Key 4|key|key:green||5|1300|Square little key for one small safe.|safekey;four
+386|~ Green Key 8|key|key:green||5|1300|Two rings, one small safe.|safekey;eight
+387|~ Green Key 9|key|key:green||5|1300|Nine lives, one use. Opens a small safe.|safekey;nine
+388|~ Green Key 14|key|key:green||5|1300|Longest key of the series. Opens a small safe.|safekey;fourteen
+389|~ Green Key 13|key|key:green||5|1300|Unlucky for the safe. Opens one small safe.|safekey;thirteen
+390|~ Green Key 12|key|key:green||5|1300|Clock-face bow. Opens one small safe.|safekey;twelve
+391|~ Green Key 7|key|key:green||5|1300|Clover bow. Opens one small safe.|safekey;seven
+392|~ Green Key 10|key|key:green||5|1300|Perfectly average. Opens one small safe.|safekey;ten
+393|~ Green Key 5|key|key:green||5|1300|Paw-print bow. Opens one small safe.|safekey;five
+394|~ Green Key 2|key|key:green||5|1300|Twin-tooth key for one small safe.|safekey;two
+395|~ Green Key 1|key|key:green;buy:4000/1300@1||5|1300|The first key every beginner looks for. Opens one small safe.|safekey;one
+396|~ Green Key 3|key|key:green||5|1300|Three bumps and a scratch. Opens one small safe.|safekey;three
+397|~ Sergeant's Badge|collectible|set:Retired Badges|||1700|Retired badge, slightly sandy. Display only.|badge;sergeant
+398|~ Green Expansion Permit|permit|permit:10|||4200|Takes ten minutes off a running Settlement expansion.|permit;green
+399|~ Purple Expansion Permit|permit|permit:20|||15000|Takes twenty minutes off a running Settlement expansion.|permit;purple
+400|~ Gold Expansion Permit|permit|permit:40|||48000|Takes forty minutes off a running Settlement expansion.|permit;gold

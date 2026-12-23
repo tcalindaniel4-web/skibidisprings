@@ -1,0 +1,25 @@
+001|~ Playing Cards|collectible|set:Casino Decks|||900|Fifty-two cards and a winking donut joker. Part of the five Casino Decks.|deck;red
+002|~ Action Cam I|gadget|set:Action Cams;salv:circuit1|||1100|Entry-level helmet cam with an empty memory card. Sell it or strip the board.|actioncam;mk1
+003|~ Action Cam I (Full Card)|gadget|set:Action Cams;salv:circuit1|||1900|Same cam, but the card holds a ghost waving in room 404. Collectors pay for the footage.|actioncam;mk1;card
+004|~ Action Cam II|gadget|set:Action Cams;salv:circuit2|||3600|Stabilised lens that still fogs up near donuts. Empty card.|actioncam;mk2
+005|~ Action Cam II (Full Card)|gadget|set:Action Cams;salv:circuit2|||5200|Records by itself on every third drift. The full card raises its price.|actioncam;mk2;card
+006|~ Action Cam III|gadget|set:Action Cams;salv:circuit3+glass1|||9800|Cinema sensor with a purple duck stuck in the menu. Empty card.|actioncam;mk3
+007|~ Action Cam III (Full Card)|gadget|set:Action Cams;salv:circuit3+glass1|||13500|Signed by the bank's night guard. Completes the Action Cams set.|actioncam;mk3;card
+008|~ Sticker Album|collectible|set:Display Albums|||1500|Holds the everyday finds of a collection. One of three Display Albums.|album;coin
+009|~ Show Blade|collectible|set:Show Blades|||1800|Blunt display blade with a cookie-crumb grip. For the wall, not for fights.|blade;kukri
+010|~ Medkit|consumable|heal:100/6;buy:5000/1200@1||3|1200|Restores all health over six seconds. Moving away cancels it.|medkit;red
+011|~ Pocket Dash Cam|gadget|salv:circuit1+glass1|||950|Budget car camera that only films bananas on the road.|dashcam;clip
+012|~ Air Freshener|collectible|set:Scent Shelf|||700|Pumpkin-spice tree for the mirror. Belongs on the Scent Shelf.|freshener;tree
+013|~ Budget Laptop|gadget|salv:circuit2+glass1|||2100|Slow, loud and proud of its seal sticker. Good source of circuit boards.|laptop;thin
+014|~ Headphones|gadget|salv:circuit1+fabric1|||1300|The bass sounds like tapioca pearls bouncing. Resell or salvage.|phones;round
+015|~ Room Alarm|tool|alarm:location;buy:8000/2500@1|||2500|Wall siren that flashes when someone enters one chosen building.|siren;room
+016|~ Personal Alarm|tool|alarm:personal;buy:50000/10000@3|||10000|Pings your phone the moment your base is breached.|siren;personal
+017|~ Clan Alarm|tool|alarm:clan;buy:400000/60000@5|||60000|Alerts every clan member in the server when your base is raided.|siren;clan
+018|~ Fruit Punch|snack|stam:15;set:Corner Juice||5|180|Cheap carton punch. Refills a little stamina.|bottle;carton
+019|~ Necklace|valuable|set:Cosmic Soup|||1700|Sausage links on a silver chain, orbiting a tiny moon.|necklace;links
+020|~ Ring|valuable|set:Cosmic Soup|||1500|The stone cycles through the colours of a very confident soup.|ring;bowl
+021|~ Reserve Juice|snack|stam:45;set:Royal Reserve|||11000|Aged twelve minutes in a golden pond. Strong stamina refill or a proud shelf piece.|bottle;goose
+022|~ Amethyst|valuable|set:Vault Stones|||16500|Certified fluffy. One of the five Vault Stones.|gemcase;hex
+023|~ Earrings|valuable|set:Mango Parade|||14500|Two mangoes that dance when nobody looks.|earrings;drop
+024|~ Signet Ring|valuable|set:Mango Parade|||2300|Corn-gold band of the Polenta Gang. Opens no doors, only conversations.|ring;signet
+025|~ AP-Scalar Mk I|weapon|wpn:AP-Scalar/1;buy:520000/110000@6|||110000|Legendary close-range SMG with a glazed barrel. Very fast, short reach.|gun;scalar;mk1
