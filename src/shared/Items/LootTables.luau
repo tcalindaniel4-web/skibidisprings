@@ -16,7 +16,7 @@ LootTables.Odds = {
 
 -- Item categories a kind of furniture prefers.
 LootTables.Themes = {
-	Kitchen = { "Snacks", "Medical", "Collectibles" },
+	Kitchen = { "Snacks", "Snacks", "Medical", "Collectibles" },
 	Bedroom = { "Collectibles", "Valuables", "Medical", "Keys", "Masks" },
 	Wardrobe = { "Armor", "Sports Bags", "Masks", "Materials", "Collectibles" },
 	Workshop = { "Tools", "Materials", "Vehicle Parts", "Modules" },
@@ -62,15 +62,10 @@ function LootTables.Pick(odds: { number }, theme: string?, rng: Random): string
 	local tier = tierOf(odds, rng)
 	local wanted = theme and LootTables.Themes[theme]
 	if wanted and rng:NextNumber() < THEMED then
-		local list: { string } = {}
-		for _, category in wanted do
-			local shelf = shelves[category]
-			if shelf then
-				table.move(shelf[tier], 1, #shelf[tier], #list + 1, list)
-			end
-		end
-		if #list > 0 then
-			return list[rng:NextInteger(1, #list)]
+		-- The first shelf of a theme is the most likely one.
+		local shelf = shelves[wanted[math.min(#wanted, 1 + math.floor(rng:NextNumber() ^ 1.8 * #wanted))]]
+		if shelf and #shelf[tier] > 0 then
+			return shelf[tier][rng:NextInteger(1, #shelf[tier])]
 		end
 	end
 	local pool = pools[tier]

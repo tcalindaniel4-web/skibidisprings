@@ -61,7 +61,7 @@ playText.Text="LOADING"
 playText.TextSize=21
 local missions=button(home,"MISSIONS",0,375,282,50)
 local settings=button(home,"SETTINGS",0,436,282,50)
-local info=button(home,"COMENZI",0,497,282,50)
+local info=button(home,"CONTROLS",0,497,282,50)
 local wallet=label(home,"",790,26,350,34,23,"FFE699")
 wallet.TextXAlignment=Enum.TextXAlignment.Right
 local hint=label(home,"",0,556,550,36,14,"FFD6EB")
@@ -242,7 +242,7 @@ play.Activated:Connect(start)
 missions.Activated:Connect(function() draw("MISSIONS") end)
 settings.Activated:Connect(function() draw("SETTINGS") end)
 open.Activated:Connect(function() draw("BATTLE PASS") end)
-info.Activated:Connect(function() draw("COMENZI") end)
+info.Activated:Connect(function() draw("CONTROLS") end)
 close.Activated:Connect(function() draw(nil) end)
 Input.InputBegan:Connect(function(key,used)
 	if used or Input:GetFocusedTextBox() then return end
