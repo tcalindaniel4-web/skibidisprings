@@ -84,13 +84,68 @@ local function hands(joints: any, kit: Kit, torso: CFrame, index: number, side: 
 	end
 end
 
+-- What the body shows while the server keeps the hands busy with a person or a box (attribute HandsBusy, and BusyPoint
+-- for the place the hands work at). No clips: like everything here it is drawn on top of the movement pose.
+--   Low 0..1 knees bent; Bend forward lean; Spread distance of the hands to the point; Move and Beat how they work
+local STATES = {
+	Surrendered = { Low = 0, Bend = -0.05, Spread = 0, Move = 0, Beat = 0 },
+	Downed = { Low = 1, Bend = 0.8, Spread = 0, Move = 0, Beat = 0 },
+	Revive = { Low = 0.95, Bend = 0.4, Spread = 0.16, Move = 0.14, Beat = 7 },
+	Cuff = { Low = 0.95, Bend = 0.2, Spread = 0.2, Move = 0.05, Beat = 5 },
+	FuseBox = { Low = 0, Bend = 0.12, Spread = 0.2, Move = 0.04, Beat = 9 },
+}
+local started: { [Model]: { Name: string, At: number } } = {}
+
+local function applyState(c: Model, s: any, kit: Kit): boolean
+	local name = c:GetAttribute("HandsBusy") :: string?
+	local state = name and (STATES :: any)[name]
+	if not name or not state then
+		started[c] = nil
+		return false
+	end
+	local record = started[c]
+	if not record or record.Name ~= name then
+		record = { Name = name, At = os.clock() }
+		started[c] = record
+	end
+	local t = os.clock() - record.At
+	local weight = ease(t / 0.35)
+	local joints = s.joints
+	local at = c:GetAttribute("BusyPoint") :: Vector3?
+	local point = if at then s.root.CFrame:PointToObjectSpace(at) else Vector3.new(0, 0, -1.6)
+	-- cuffs go on standing when the hands of the suspect are up
+	local low = if name == "Cuff" and point.Y > -0.8 then 0 else state.Low
+	if low > 0 and s.mode == nil then
+		for _, index in LEGS do
+			joints[index].Transform = joints[index].Transform:Lerp(kit.low[index], low * weight)
+		end
+	end
+	local yaw = if at then math.clamp(math.atan2(-point.X, -point.Z), -0.8, 0.8) else 0
+	joints[2].Transform *= CFrame.fromOrientation(-state.Bend * weight, yaw * 0.4 * weight, 0)
+	if joints[1]:IsA("AnimationConstraint") then
+		local torso = kit.childFrame(kit.childFrame(CFrame.identity, joints[1]), joints[2])
+		for _, side in { -1, 1 } do
+			local goal, along
+			if name == "Surrendered" then
+				goal, along = Vector3.new(side * 0.95, 2.5, -0.3), Vector3.new(side * 0.1, 1, -0.05)
+			elseif name == "Downed" then
+				goal = if side < 0 then (torso * CFrame.new(-0.1, -0.35, -0.75)).Position else Vector3.new(0.75, -2.6, -1.5)
+			else
+				goal = point + Vector3.new(side * state.Spread, state.Move * math.sin(t * state.Beat + side), 0)
+			end
+			hands(joints, kit, torso, if side < 0 then 4 else 10, side, goal, weight, along)
+		end
+	end
+	return true
+end
+
 -- Returns true while the hands are drawn here.
 function HandPose.Apply(c: Model, s: any, speed: number, kit: Kit): boolean
 	local name = c:GetAttribute("Act") :: string?
 	local action = name and Actions[name]
 	if not name or not action then
 		proxy(c, nil, nil)
-		return false
+		return applyState(c, s, kit)
 	end
 	local root: BasePart = s.root
 	local joints = s.joints
@@ -160,6 +215,7 @@ function HandPose.Apply(c: Model, s: any, speed: number, kit: Kit): boolean
 end
 
 function HandPose.Forget(c: Model)
+	started[c] = nil
 	proxy(c, nil, nil)
 end
 

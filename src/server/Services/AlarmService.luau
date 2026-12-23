@@ -125,6 +125,7 @@ local function stop(player: Player, why: string?)
 		sites[id].Prompt.Enabled = sites[id].Box.State == "Armed" or sites[id].Box.State == "Counting"
 		if player.Character then
 			player.Character:SetAttribute("HandsBusy", nil)
+			player.Character:SetAttribute("BusyPoint", nil)
 		end
 		if player.Parent == Players then
 			Remotes.CityState:FireClient(player, "pulse", { Close = true, Why = why })
@@ -151,7 +152,8 @@ local function work(player: Player, id: string)
 	end
 	working[player] = id
 	site.Prompt.Enabled = false;
-	(player.Character :: Model):SetAttribute("HandsBusy", "FuseBox")
+	(player.Character :: Model):SetAttribute("HandsBusy", "FuseBox");
+	(player.Character :: Model):SetAttribute("BusyPoint", site.Part.Position)
 	Remotes.CityState:FireClient(player, "pulse", { Zones = answer.Zones, Period = answer.Period, Window = answer.Window, From = answer.From, Round = 1, Name = site.Box.Name })
 end
 AlarmService.Work = work -- what the E key does

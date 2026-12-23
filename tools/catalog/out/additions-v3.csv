@@ -29,27 +29,27 @@ SS522,SS522,,Bonbon Bison • Portable Safe,Cargo,Cargo,cargo,Legendary,cargo,1,
 SS523,SS523,,Golden Duck Statue,Cargo,Cargo,cargo,Exotic,cargo,1,250000,World,stolen; sealed:250000,,,,"The museum's most famous duck. Sell only, never processed.",goldduck;base,live,not drawn,new
 SS524,SS524,,Luxury Safe • Penguin Crown,Cargo,Cargo,cargo,Exotic,cargo,1,200000,World,stolen; sealed:200000; process:600000/60,,,,Gold-trimmed safe from a hotel penthouse.,cargosafe;lux,live,not drawn,new
 SS525,SS525,,Museum Crate • Last Brain Cell,Cargo,Cargo,cargo,Legendary,cargo,1,140000,World,stolen; sealed:140000; process:360000/45,,,,Flat crate with a framed original inside.,crate;art,live,not drawn,new
-SS526,SS526,,Banana Sprout,Cargo,Production,cargo,Common,cargo,1,600,World,farm:3/10/Common; buy:0/600@1,0,600,1,"Friendly starter sprout. Three harvests, ten minutes each.",sprout;banana,live,not drawn,new
-SS527,SS527,,Cactus Cappuccino,Cargo,Production,cargo,Common,cargo,1,900,World,farm:3/15/Common; buy:0/900@1,0,900,1,"Hugs like a cactus, smells like coffee. Three harvests.",sprout;cactus,live,not drawn,new
+SS526,SS526,,Banana Sprout,Cargo,Production,cargo,Common,cargo,1,500,World,farm:3/10/Common; buy:0/500@1,0,500,1,"Friendly starter sprout. Three harvests, ten minutes each.",sprout;banana,live,not drawn,new
+SS527,SS527,,Cactus Cappuccino,Cargo,Production,cargo,Common,cargo,1,450,World,farm:3/15/Common; buy:0/450@1,0,450,1,"Hugs like a cactus, smells like coffee. Three harvests.",sprout;cactus,live,not drawn,new
 SS528,SS528,,Tralali Bloom,Cargo,Production,cargo,Uncommon,cargo,1,2600,World,farm:4/20/Uncommon,,,,Singing flower from the beach parks. Four harvests.,sprout;bloom,live,not drawn,new
 SS529,SS529,,Cosmic Broccoli,Cargo,Production,cargo,Epic,cargo,1,9500,World,farm:4/30/Epic,,,,Floats a little when nobody is watching. Four harvests.,sprout;broccoli,live,not drawn,new
 SS530,SS530,,Golden Mango,Cargo,Production,cargo,Legendary,cargo,1,34000,World,farm:5/45/Legendary,,,,Rooftop mango that glows at dusk. Five harvests.,sprout;mango,live,not drawn,new
 SS531,SS531,,Forbidden Melon,Cargo,Production,cargo,Exotic,cargo,1,120000,World,farm:5/60/Exotic,,,,Whispers dance moves at midnight. Five harvests.,sprout;melon,live,not drawn,new
 SS532,SS532,,Small Aura Battery,Cargo,Production,cargo,Common,cargo,1,1500,World,aura:1; buy:0/1500@4,0,1500,4,Entry battery for an Aura Factory. One orb.,battery;t1,live,not drawn,new
 SS533,SS533,,Charged Aura Battery,Cargo,Production,cargo,Uncommon,cargo,1,5200,World,aura:3,,,,Buzzing battery from parking levels and workshops. Three orbs.,battery;t2,live,not drawn,new
-SS534,SS534,,Hyper Battery,Cargo,Production,cargo,Epic,cargo,1,14000,World,aura:7,,,,Spins its own fan. Seven orbs.,battery;t3,live,not drawn,new
-SS535,SS535,,Sigma Battery,Cargo,Production,cargo,Legendary,cargo,1,39000,World,aura:16,,,,Sixteen orbs of quiet confidence.,battery;t4,live,not drawn,new
-SS536,SS536,,Golden Reactor,Cargo,Production,cargo,Exotic,cargo,1,110000,World,aura:40,,,,"Forty orbs. Glows through walls, hides from nobody.",battery;t5,live,not drawn,new
-SS537,SS537,,Glitched Reactor,Cargo,Production,cargo,Exotic,cargo,1,135000,World,aura:34; mut:10,,,,Thirty-four orbs and ten extra points of mutation luck.,battery;t6,data,not drawn,new
-SS538,SS538,,Essence Jar,Production,Production,output,Common,1x1,20,480,Bag,essence:1,,,,Glowing jar of Brainrot Essence from common sprouts.,jar;t1,live,not drawn,new
-SS539,SS539,,Bright Essence Jar,Production,Production,output,Uncommon,1x1,20,1500,Bag,essence:3,,,,Essence from uncommon sprouts. Slightly giggly.,jar;t2,live,not drawn,new
+SS534,SS534,,Hyper Battery,Cargo,Production,cargo,Epic,cargo,1,11500,World,aura:7,,,,Spins its own fan. Seven orbs.,battery;t3,live,not drawn,new
+SS535,SS535,,Sigma Battery,Cargo,Production,cargo,Legendary,cargo,1,26000,World,aura:16,,,,Sixteen orbs of quiet confidence.,battery;t4,live,not drawn,new
+SS536,SS536,,Golden Reactor,Cargo,Production,cargo,Exotic,cargo,1,66000,World,aura:40,,,,"Forty orbs. Glows through walls, hides from nobody.",battery;t5,live,not drawn,new
+SS537,SS537,,Glitched Reactor,Cargo,Production,cargo,Exotic,cargo,1,78000,World,aura:34; mut:10,,,,Thirty-four orbs and ten extra points of mutation luck.,battery;t6,data,not drawn,new
+SS538,SS538,,Essence Jar,Production,Production,output,Common,1x1,20,1400,Bag,essence:1,,,,Glowing jar of Brainrot Essence from common sprouts.,jar;t1,live,not drawn,new
+SS539,SS539,,Bright Essence Jar,Production,Production,output,Uncommon,1x1,20,2400,Bag,essence:3,,,,Essence from uncommon sprouts. Slightly giggly.,jar;t2,live,not drawn,new
 SS540,SS540,,Cosmic Essence Jar,Production,Production,output,Epic,1x1,20,4300,Bag,essence:8,,,,Purple swirl from epic sprouts.,jar;t3,live,not drawn,new
 SS541,SS541,,Golden Essence Jar,Production,Production,output,Legendary,1x1,20,11500,Bag,essence:20,,,,Golden syrup from legendary sprouts.,jar;t4,live,not drawn,new
 SS542,SS542,,Forbidden Essence Jar,Production,Production,output,Exotic,1x1,20,34000,Bag,essence:55,,,,The jar looks back at you.,jar;t5,live,not drawn,new
 SS543,SS543,,Aura Orb,Production,Production,output,Epic,1x1,20,1900,Bag,orb:1,,,,Warm floating orb from an Aura Factory.,orb;plain,live,not drawn,new
 SS544,SS544,,Aura Core,Production,Production,output,Legendary,2x2,1,16500,Bag,core:1,,,,Eight orbs pressed into one steady heart.,core;aura,live,not drawn,new
 SS545,SS545,,Aura Shipping Crate,Production,Cargo,cargo,Legendary,cargo,1,52000,World,stolen; sealed:52000,,,,Three Aura Cores packed for the night receivers.,crate;aura,live,not drawn,new
-SS546,SS546,,Spotted Mutation • Banana Bruh,Production,Production,output,Epic,1x2,1,24000,Bag,mutation:1,,,,Fusion collectible with dancing spots.,mutant;spotted,data,not drawn,new
+SS546,SS546,,Spotted Mutation • Banana Bruh,Production,Production,output,Epic,1x2,1,29000,Bag,mutation:1,,,,Fusion collectible with dancing spots.,mutant;spotted,data,not drawn,new
 SS547,SS547,,Neon Mutation • Tralali Glow,Production,Production,output,Legendary,1x2,1,62000,Bag,mutation:2,,,,Fusion collectible that lights a whole gallery.,mutant;neon,data,not drawn,new
 SS548,SS548,,Prism Mutation • Melon Prophet,Production,Production,output,Exotic,2x2,1,190000,Bag,mutation:3,,,,The rarest Fusion result. Speaks only in riddles.,mutant;prism,data,not drawn,new
 SS549,SS549,,Starter Pot,Production,Modules,module,Common,1x1,5,800,Bag,farm:pot1; buy:0/800@1,0,800,1,Clay pot for the free starter pads.,pot;clay,data,not drawn,new

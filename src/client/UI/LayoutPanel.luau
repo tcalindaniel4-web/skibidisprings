@@ -362,6 +362,9 @@ function LayoutPanel.Mount(gui: Instance, frame: () -> CFrame?)
 	footer = Kit.make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 12, 1, -56), Size = UDim2.new(1, -24, 0, 46) }, panel);
 	(remotes:WaitForChild("LayoutState") :: RemoteEvent).OnClientEvent:Connect(function(state: any)
 		LayoutPanel.State = state
+		if not panel.Visible then
+			return -- an answer that comes after the window was closed must not put ghosts back on the land
+		end
 		if state.Show then
 			LayoutPanel.Shown = state.Show
 			drawGhosts()

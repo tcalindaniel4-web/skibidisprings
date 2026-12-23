@@ -1041,6 +1041,7 @@ local function cycle(player)
 	local root = player.Character.HumanoidRootPart
 	root.CFrame = yard.Frame * CFrame.new(0, 4, 0)
 	task.wait(0.4)
+	note("window left open before Build Mode: " .. client("closeWindows"))
 	local seen = client("layouts", "open")
 	ok("the list of plans opens", seen.Open, seen.Error)
 	seen = client("layouts", "save", "1", "Neon Yard")

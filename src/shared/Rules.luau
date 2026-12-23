@@ -101,7 +101,7 @@ Rules.Recipes = {
 	{ Id = "orbs4", Station = "aura", In = { SS535 = 1 }, Out = { SS543 = 16 }, Minutes = 24, Level = 7 },
 	{ Id = "orbs5", Station = "aura", In = { SS536 = 1 }, Out = { SS543 = 40 }, Minutes = 45, Level = 7 },
 	{ Id = "orbs6", Station = "aura", In = { SS537 = 1 }, Out = { SS543 = 34, SS546 = 1 }, Minutes = 40, Level = 7 },
-	{ Id = "core", Station = "assembler", In = { SS543 = 10 }, Out = { SS544 = 1 }, Minutes = 6, Level = 4 },
+	{ Id = "core", Station = "assembler", In = { SS543 = 8 }, Out = { SS544 = 1 }, Minutes = 6, Level = 4 },
 	{ Id = "auracrate", Station = "cargobench", In = { SS544 = 3, SS560 = 1 }, Out = { SS545 = 1 }, Minutes = 5, Level = 4 },
 	-- Fusion Machine
 	{ Id = "bruh", Station = "fusion", In = { SS539 = 4, SS544 = 1 }, Out = { SS546 = 1 }, Minutes = 10, Level = 6 },
@@ -215,6 +215,18 @@ Rules.Clan = {
 		{ Id = "heist", Name = "Vault Friends", Text = "Finish 5 heists together.", Count = 5, XP = 1200 },
 	},
 	Open = false, -- shared clan records are not written on public servers until the owner reviewed them
+}
+
+-- Raids on other bases. The rules are tested, but no service uses them: one server has to own a base before two servers
+-- may touch it, and the owner of the game has to review it first.
+Rules.Raid = {
+	Open = false,
+	Level = 2, -- bases on level 1 land are never raided
+	Seconds = 420,
+	Decode = 12,
+	Share = 0.5, -- of the cash that lies open in one station
+	Least = 1000,
+	Sockets = { Wall = 2, Building = 3 },
 }
 
 Rules.Season = { Id = "S1", Name = "Neon Getaway", Levels = 50, Weeks = 7, XP = 100, Grow = 20 } -- level n needs XP + Grow x (n - 1)

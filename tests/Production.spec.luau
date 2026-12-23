@@ -129,7 +129,7 @@ return function(t: any)
 	data.Inventory.SS543 = 6
 	data.Stash.SS543 = 5
 	t.ok("ten orbs from bag and storage", Works.Start(data, 10, press, "core", NOW, 0, "w5", nil, never).Ok)
-	t.eq("one orb left", (data.Inventory.SS543 or 0) + (data.Stash.SS543 or 0), 1)
+	t.eq("three orbs left", (data.Inventory.SS543 or 0) + (data.Stash.SS543 or 0), 3)
 	Works.Settle(data, 1e5)
 	t.eq("a core", Works.Collect(data, press).Got.SS544, 1)
 	data.Inventory.SS544 = 3

@@ -579,6 +579,9 @@ end
 
 -- The list of saved plans takes the place of the kit list.
 function BuildMode.ShowLayouts(on: boolean)
+	if on and not active then
+		return -- the plans belong to Build Mode; without it nothing would ever close them
+	end
 	ui.Side.Visible = not on
 	if on then
 		drop()

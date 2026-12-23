@@ -1,12 +1,12 @@
-SS538|Production|Common|Essence Jar|output|essence:1|1x1|20|480|Glowing jar of Brainrot Essence from common sprouts.|jar;t1
-SS539|Production|Uncommon|Bright Essence Jar|output|essence:3|1x1|20|1500|Essence from uncommon sprouts. Slightly giggly.|jar;t2
+SS538|Production|Common|Essence Jar|output|essence:1|1x1|20|1400|Glowing jar of Brainrot Essence from common sprouts.|jar;t1
+SS539|Production|Uncommon|Bright Essence Jar|output|essence:3|1x1|20|2400|Essence from uncommon sprouts. Slightly giggly.|jar;t2
 SS540|Production|Epic|Cosmic Essence Jar|output|essence:8|1x1|20|4300|Purple swirl from epic sprouts.|jar;t3
 SS541|Production|Legendary|Golden Essence Jar|output|essence:20|1x1|20|11500|Golden syrup from legendary sprouts.|jar;t4
 SS542|Production|Exotic|Forbidden Essence Jar|output|essence:55|1x1|20|34000|The jar looks back at you.|jar;t5
 SS543|Production|Epic|Aura Orb|output|orb:1|1x1|20|1900|Warm floating orb from an Aura Factory.|orb;plain
 SS544|Production|Legendary|Aura Core|output|core:1|2x2|1|16500|Eight orbs pressed into one steady heart.|core;aura
 SS545|Production|Legendary|Aura Shipping Crate|cargo|stolen;sealed:52000|cargo||52000|Three Aura Cores packed for the night receivers.|crate;aura
-SS546|Production|Epic|Spotted Mutation • Banana Bruh|output|mutation:1|1x2|1|24000|Fusion collectible with dancing spots.|mutant;spotted
+SS546|Production|Epic|Spotted Mutation • Banana Bruh|output|mutation:1|1x2|1|29000|Fusion collectible with dancing spots.|mutant;spotted
 SS547|Production|Legendary|Neon Mutation • Tralali Glow|output|mutation:2|1x2|1|62000|Fusion collectible that lights a whole gallery.|mutant;neon
 SS548|Production|Exotic|Prism Mutation • Melon Prophet|output|mutation:3|2x2|1|190000|The rarest Fusion result. Speaks only in riddles.|mutant;prism
 SS549|Production|Common|Starter Pot|module|farm:pot1;buy:0/800@1|1x1|5|800|Clay pot for the free starter pads.|pot;clay

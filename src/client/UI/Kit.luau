@@ -870,6 +870,16 @@ function Kit.window(title: string, accent: Color3, size: Vector2): Window
 	return window
 end
 
+-- Closes the window that is open, whichever it is. Returns its title frame's name, or nil when nothing was open.
+function Kit.closeWindow(): string?
+	local window = currentWindow
+	if window then
+		window.Close()
+		return (window.Root.Parent :: Instance).Name
+	end
+	return nil
+end
+
 UserInputService.InputBegan:Connect(function(input: InputObject)
 	if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then
 		if currentWindow then

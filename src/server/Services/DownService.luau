@@ -42,6 +42,7 @@ end
 local function hands(character: Model, busy: string?, cap: number?)
 	character:SetAttribute("HandsBusy", busy)
 	character:SetAttribute("SpeedCap", cap)
+	character:SetAttribute("BusyPoint", nil)
 end
 
 local function finish(player: Player)
@@ -154,6 +155,7 @@ function DownService.Help(by: Player, target: Player): boolean
 	end
 	helping[by] = target
 	hands(character, kind, 0)
+	character:SetAttribute("BusyPoint", other.Position + (if down.Kind == "Downed" then Vector3.new(0, -1.4, 0) else Vector3.new(0, 0.4, 0)))
 	Remotes.PatrolState:FireClient(by, "hands", { Kind = kind, From = now(), Until = now() + seconds, Name = target.DisplayName })
 	Remotes.PatrolState:FireClient(target, "hands", { Kind = kind .. "d", From = now(), Until = now() + seconds, Name = by.DisplayName })
 	if kind == "Cuff" and DownService.Cuffing then

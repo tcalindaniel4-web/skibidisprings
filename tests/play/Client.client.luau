@@ -93,6 +93,22 @@ function commands.hold()
 	end
 	return table.concat(text, ", ")
 end
+-- Where the hands are, seen from the body: used for hands up, helping and cuffs.
+function commands.pose()
+	local character = player.Character
+	local root, head = character.HumanoidRootPart, character.Head
+	local at = character:GetAttribute("BusyPoint")
+	local seen = { Head = root.CFrame:PointToObjectSpace(head.Position).Y }
+	for _, name in { "LeftHand", "RightHand" } do
+		local part = hand(name)
+		seen[name] = root.CFrame:PointToObjectSpace(part.Position).Y
+		seen[name .. "Gap"] = if at then (part.Position - at).Magnitude else -1
+	end
+	return seen
+end
+function commands.closeWindows()
+	return require(UI.Kit).closeWindow() or "none"
+end
 function commands.rig()
 	local kinds = {}
 	for _, item in player.Character:GetDescendants() do
